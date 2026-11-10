@@ -647,6 +647,10 @@ registerDashboardRoutes(app, {
   revalidateDrawingAccess: socketHandlers.revalidateDrawingAccess,
   revalidateCollectionAccess: socketHandlers.revalidateCollectionAccess,
   io,
+  agentOps: {
+    rateLimitMaxRequests: config.agentOpsRateLimitMax,
+    rateLimitWindowMs: config.agentOpsRateLimitWindowMs,
+  },
 });
 registerFileRoutes(app, { prisma, requireAuth, optionalAuth, asyncHandler });
 registerStorageRoutes(app, {
