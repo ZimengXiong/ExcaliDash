@@ -15,9 +15,9 @@ import {
   ExcalidrawElement,
   addBoundElement,
   applyStylePatch,
-  centerOf,
   centreLabelOn,
   createArrowElement,
+  fitLabelInContainer,
   createShapeElement,
   createTextElement,
   removeBoundElement,
@@ -116,7 +116,7 @@ const applyAddShape = (scene: Scene, op: Extract<Op, { op: "add_shape" }>) => {
   if (op.label !== undefined) {
     const text = sanitizeElementText(op.label);
     const label = createTextElement(0, 0, text, el.id);
-    centreLabelOn(label, op.x + w / 2, op.y + h / 2);
+    fitLabelInContainer(label, el, text);
     addBoundElement(el, { id: label.id, type: "text" });
     scene.add(label);
     createdIds.push(label.id);
@@ -249,24 +249,55 @@ const applySetText = (scene: Scene, op: Extract<Op, { op: "set_text" }>) => {
   if (!el) return { error: notFound(op.id) };
   const text = sanitizeElementText(op.text);
 
+  const container =
+    el.type === "text" && typeof el.containerId === "string"
+      ? scene.getLive(el.containerId)
+      : undefined;
+  if (container && !Array.isArray(container.points)) {
+    if (fitLabelInContainer(el, container, text)) scene.markChanged(container);
+    scene.markChanged(el);
+    return {};
+  }
+
   if (el.type === "text") {
     el.text = text;
     el.originalText = text;
+    const size = createTextElement(0, 0, text, null, el.fontSize ?? 20);
+    el.width = size.width;
+    el.height = size.height;
     scene.markChanged(el);
     return {};
   }
 
   const label = scene.boundLabelOf(el);
   if (label) {
-    label.text = text;
-    label.originalText = text;
+    if (Array.isArray(el.points)) {
+      label.text = text;
+      label.originalText = text;
+      const old = { x: label.x + label.width / 2, y: label.y + label.height / 2 };
+      const size = createTextElement(0, 0, text, el.id, label.fontSize ?? 20);
+      label.width = size.width;
+      label.height = size.height;
+      centreLabelOn(label, old.x, old.y);
+    } else if (fitLabelInContainer(label, el, text)) {
+      scene.markChanged(el);
+    }
     scene.markChanged(label);
     return {};
   }
 
-  const c = centerOf(el);
   const created = createTextElement(0, 0, text, el.id);
-  centreLabelOn(created, c.cx, c.cy);
+  if (Array.isArray(el.points)) {
+    const anchor = arrowLabelAnchor(
+      (el.points as [number, number][]).map(([x, y]) => ({
+        x: (el.x ?? 0) + x,
+        y: (el.y ?? 0) + y,
+      })),
+    );
+    centreLabelOn(created, anchor.x, anchor.y);
+  } else {
+    fitLabelInContainer(created, el, text);
+  }
   addBoundElement(el, { id: created.id, type: "text" });
   scene.markChanged(el);
   scene.add(created);
