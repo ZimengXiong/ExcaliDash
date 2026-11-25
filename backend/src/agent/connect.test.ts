@@ -127,6 +127,48 @@ describe("connect", () => {
     expect(label.y + label.height / 2).toBeCloseTo(40, -1);
   });
 
+  it("wraps a long shape label inside the container and grows it to fit", () => {
+    const out = run(
+      [],
+      [
+        {
+          op: "add_shape",
+          shape: "ellipse",
+          x: 40,
+          y: 165,
+          w: 170,
+          h: 90,
+          label: "Local Git Repository and Remote Origin",
+        },
+      ],
+    );
+    const shape = out.elements.find((e) => e.type === "ellipse")!;
+    const label = out.elements.find((e) => e.type === "text")!;
+    expect(label.originalText).toBe("Local Git Repository and Remote Origin");
+    expect(label.text.split("\n").length).toBeGreaterThan(1);
+    // Inside Excalidraw's usable box for an ellipse.
+    expect(label.width).toBeLessThanOrEqual(shape.width * Math.SQRT1_2);
+    expect(label.height).toBeLessThanOrEqual(shape.height * Math.SQRT1_2);
+    expect(shape.x).toBe(40);
+    expect(shape.y).toBe(165);
+    expect(label.x + label.width / 2).toBeCloseTo(shape.x + shape.width / 2, -1);
+    expect(label.y + label.height / 2).toBeCloseTo(shape.y + shape.height / 2, -1);
+  });
+
+  it("re-fits and re-centres a shape label changed by set_text", () => {
+    const first = run(
+      [],
+      [{ op: "add_shape", shape: "rectangle", x: 0, y: 0, w: 200, h: 80, label: "A" }],
+    );
+    const box = first.elements.find((e) => e.type === "rectangle")!;
+    const out = run(first.elements, [
+      { op: "set_text", id: box.id, text: "A much longer label" },
+    ]);
+    const label = out.elements.find((e) => e.type === "text")!;
+    expect(label.x + label.width / 2).toBeCloseTo(100, -1);
+    expect(label.width).toBeGreaterThan(100);
+  });
+
   it("keeps a self-connection visible as an unbound arc", () => {
     const out = run(
       [box("a", 0, 0)],

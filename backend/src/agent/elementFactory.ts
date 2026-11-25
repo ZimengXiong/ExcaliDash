@@ -70,6 +70,25 @@ export const createShapeElement = (
   return el;
 };
 
+const LINE_HEIGHT = 1.25;
+// Rough average glyph width of Excalidraw's hand-drawn font, as a fraction of
+// the font size. Only used to size and wrap labels before the editor measures.
+const CHAR_WIDTH = 0.55;
+// Excalidraw's BOUND_TEXT_PADDING: the space it keeps between a label and its
+// container on every side.
+const BOUND_TEXT_PADDING = 5;
+
+const measureText = (text: string, fontSize: number) => {
+  const lines = text.split("\n");
+  return {
+    width: Math.max(
+      10,
+      lines.reduce((m, l) => Math.max(m, l.length), 0) * fontSize * CHAR_WIDTH,
+    ),
+    height: Math.ceil(fontSize * LINE_HEIGHT * lines.length),
+  };
+};
+
 export const createTextElement = (
   x: number,
   y: number,
@@ -79,15 +98,7 @@ export const createTextElement = (
   // measurement used, so it has to be settable rather than fixed at 20.
   fontSize = 20,
 ): ExcalidrawElement => {
-  const lineHeight = 1.25;
-  const lines = text.length === 0 ? 1 : text.split("\n").length;
-  const width = Math.max(
-    10,
-    text.split("\n").reduce((m, l) => Math.max(m, l.length), 0) *
-      fontSize *
-      0.6,
-  );
-  const height = Math.ceil(fontSize * lineHeight * lines);
+  const { width, height } = measureText(text, fontSize);
   const el = baseElement("text", x, y, width, height);
   el.text = text;
   el.originalText = text;
@@ -96,9 +107,101 @@ export const createTextElement = (
   el.textAlign = containerId ? "center" : "left";
   el.verticalAlign = containerId ? "middle" : "top";
   el.containerId = containerId;
-  el.lineHeight = lineHeight;
+  el.lineHeight = LINE_HEIGHT;
   el.autoResize = true;
   return el;
+};
+
+/** Greedy word wrap to at most `maxChars` per line; overlong words are split. */
+const wrapText = (text: string, maxChars: number): string => {
+  const out: string[] = [];
+  for (const paragraph of text.split("\n")) {
+    let line = "";
+    for (const raw of paragraph.split(" ")) {
+      let word = raw;
+      // The width per character is an estimate, so a word only slightly over
+      // the limit is kept whole: splitting "(Terminal)" into "(Terminal" and
+      // ")" looks far worse than a few pixels of overhang.
+      while (word.length > Math.ceil(maxChars * 1.25)) {
+        if (line) {
+          out.push(line);
+          line = "";
+        }
+        out.push(word.slice(0, maxChars));
+        word = word.slice(maxChars);
+      }
+      if (!line) line = word;
+      else if (line.length + 1 + word.length <= maxChars) line += " " + word;
+      else {
+        out.push(line);
+        line = word;
+      }
+    }
+    out.push(line);
+  }
+  return out.join("\n");
+};
+
+// The box Excalidraw lets a bound label use inside each container shape
+// (getBoundTextMaxWidth / getBoundTextMaxHeight).
+const innerSize = (type: string, width: number, height: number) => {
+  const pad = BOUND_TEXT_PADDING * 2;
+  if (type === "ellipse")
+    return {
+      width: Math.round((width / 2) * Math.SQRT2) - pad,
+      height: Math.round((height / 2) * Math.SQRT2) - pad,
+    };
+  if (type === "diamond")
+    return {
+      width: Math.round(width / 2) - pad,
+      height: Math.round(height / 2) - pad,
+    };
+  return { width: width - pad, height: height - pad };
+};
+
+/**
+ * Give a shape's label `text`, laid out the way Excalidraw lays out bound text:
+ * wrapped to the container's inner width, the container grown downwards if the
+ * text is taller than it, and the label centred in it.
+ *
+ * Excalidraw only re-flows a bound label when its container is edited, so a
+ * label stored at the wrong size or position stays wrong until someone touches
+ * the shape. Returns true when the container had to grow.
+ */
+export const fitLabelInContainer = (
+  label: ExcalidrawElement,
+  container: ExcalidrawElement,
+  text: string,
+): boolean => {
+  const fontSize = typeof label.fontSize === "number" ? label.fontSize : 20;
+  const type = String(container.type);
+  const inner = innerSize(type, container.width ?? 0, container.height ?? 0);
+  const maxChars = Math.max(1, Math.floor(inner.width / (fontSize * CHAR_WIDTH)));
+  const wrapped = wrapText(text, maxChars);
+  const size = measureText(wrapped, fontSize);
+  label.text = wrapped;
+  label.originalText = text;
+  label.width = size.width;
+  label.height = size.height;
+
+  let grew = false;
+  if (size.height > inner.height) {
+    const needed = size.height + BOUND_TEXT_PADDING * 2;
+    container.height = Math.ceil(
+      type === "ellipse"
+        ? needed * Math.SQRT2
+        : type === "diamond"
+          ? needed * 2
+          : needed,
+    );
+    grew = true;
+  }
+  centreLabelOn(
+    label,
+    (container.x ?? 0) + (container.width ?? 0) / 2,
+    (container.y ?? 0) + (container.height ?? 0) / 2,
+  );
+  return grew;
 };
 
 export const createArrowElement = (
