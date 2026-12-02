@@ -34,6 +34,52 @@ const mergeFilesUnion = (
   return merged;
 };
 
+const BOARD_DEFAULT_STYLE_KEY = "defaultElementStyle";
+
+const parseAppStateRecord = (raw: string): Record<string, unknown> | null => {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+};
+
+// The board's default style for new shapes changes only through a save that
+// names it. Editor tabs opened before it was set, older frontends and API
+// clients sending a fresh appState all omit the key, so an omitted key keeps
+// the stored value and an explicit null clears it. `keepCurrent` ignores the
+// incoming value entirely (history restore: rolling back the scene must not
+// roll back a board setting, just as it keeps the board's name).
+export const carryBoardDefaultElementStyle = (
+  currentAppState: string,
+  incomingAppState: string,
+  { keepCurrent = false }: { keepCurrent?: boolean } = {},
+): string => {
+  const incoming = parseAppStateRecord(incomingAppState);
+  if (!incoming) return incomingAppState;
+  const next = { ...incoming };
+  if (keepCurrent || !(BOARD_DEFAULT_STYLE_KEY in incoming)) {
+    const stored = parseAppStateRecord(currentAppState)?.[
+      BOARD_DEFAULT_STYLE_KEY
+    ];
+    if (stored !== undefined && stored !== null) {
+      next[BOARD_DEFAULT_STYLE_KEY] = stored;
+    } else if (BOARD_DEFAULT_STYLE_KEY in incoming) {
+      delete next[BOARD_DEFAULT_STYLE_KEY];
+    } else {
+      return incomingAppState;
+    }
+  } else if (incoming[BOARD_DEFAULT_STYLE_KEY] === null) {
+    delete next[BOARD_DEFAULT_STYLE_KEY];
+  } else {
+    return incomingAppState;
+  }
+  return JSON.stringify(next);
+};
+
 // Live (non-deleted) element count per drawing at a committed version, so
 // the coalescing check below normally avoids parsing the stored scene.
 // Process-local and advisory: a miss just falls back to parsing.
@@ -130,7 +176,8 @@ type ApplySceneUpdateArgs = {
   versionGuard: number | "optimistic";
   snapshotCompressionEnabled?: boolean;
   maxRetries?: number;
-  mutate: () => SceneMutation | Promise<SceneMutation>;
+  // Receives the committed scene the guarded write is based on.
+  mutate: (current: CurrentScene) => SceneMutation | Promise<SceneMutation>;
   resultSelect?: Prisma.DrawingSelect;
   // Autosave coalescing. Without it (history restore, imports) every update
   // snapshots the previous state.
@@ -185,7 +232,7 @@ export const applySceneUpdateTx = async (
           throw versionConflictError;
         }
 
-        const mutation = await mutate();
+        const mutation = await mutate(current);
 
         if (mutation.requiredFileIds?.length) {
           const requiredIds = new Set(mutation.requiredFileIds);
