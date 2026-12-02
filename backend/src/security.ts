@@ -403,7 +403,11 @@ export const defaultElementStyleSchema = z
     fontFamily: z.number().int().min(1).max(1000).optional(),
     fontSize: z.number().finite().min(1).max(500).optional(),
   })
-  .strict();
+  .strict()
+  // Only null clears a default; an empty object would clear it silently.
+  .refine((style) => Object.keys(style).length > 0, {
+    message: "defaultElementStyle needs at least one field; use null to clear",
+  });
 
 export const appStateSchema = z
   .object({

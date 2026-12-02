@@ -8,6 +8,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
+import JSZip from "jszip";
 import { PrismaClient } from "../generated/client";
 import { config } from "../config";
 import { sanitizeDrawingData } from "../security";
@@ -66,6 +67,7 @@ describe("default element style validation", () => {
     ["a font family name", { fontFamily: "Comic Sans" }],
     ["a huge font size", { fontSize: 100000 }],
     ["a non-object style", "sloppy"],
+    ["an empty style (only null clears)", {}],
   ])("rejects %s", (_label, style) => {
     expect(() =>
       sanitizeAppState({ defaultElementStyle: style as any }),
@@ -271,6 +273,137 @@ describe("board and personal default element style", () => {
     expect(duplicate.body.appState.defaultElementStyle).toEqual(architectStyle);
   });
 
+  it("rejects an empty board default instead of treating it as a clear", async () => {
+    const id = await createDrawing({
+      viewBackgroundColor: "#ffffff",
+      defaultElementStyle: architectStyle,
+    });
+    const saved = await saveAppState(id, {
+      viewBackgroundColor: "#ffffff",
+      defaultElementStyle: {},
+    });
+    expect(saved.status).toBe(400);
+    expect((await readAppState(id)).defaultElementStyle).toEqual(
+      architectStyle,
+    );
+  });
+
+  it("does not let a view-only collaborator set or clear the board default", async () => {
+    const id = await createDrawing({
+      viewBackgroundColor: "#ffffff",
+      defaultElementStyle: architectStyle,
+    });
+    const viewer = await prisma.user.upsert({
+      where: { email: "default-style-viewer@test.local" },
+      update: {},
+      create: {
+        email: "default-style-viewer@test.local",
+        passwordHash: "unused-test-hash",
+        name: "Style viewer",
+        isActive: true,
+      },
+    });
+    await prisma.drawingPermission.create({
+      data: {
+        drawingId: id,
+        granteeUserId: viewer.id,
+        permission: "view",
+        createdByUserId: ownerId,
+      },
+    });
+    const viewerToken = jwt.sign(
+      { userId: viewer.id, email: viewer.email, type: "access" },
+      config.jwtSecret,
+      { expiresIn: "1h" },
+    );
+    const viewerSave = (style: unknown) =>
+      agent
+        .put(`/drawings/${id}`)
+        .set("User-Agent", userAgent)
+        .set("Authorization", `Bearer ${viewerToken}`)
+        .set(csrfHeader, csrfToken)
+        .send({
+          elements: [],
+          appState: {
+            viewBackgroundColor: "#ffffff",
+            defaultElementStyle: style,
+          },
+        });
+
+    expect((await viewerSave({ roughness: 2 })).status).not.toBe(200);
+    expect((await viewerSave(null)).status).not.toBe(200);
+    expect((await readAppState(id)).defaultElementStyle).toEqual(
+      architectStyle,
+    );
+  });
+
+  const importBackup = async (id: string, appState: unknown) => {
+    const zip = new JSZip();
+    zip.file(
+      "excalidash.manifest.json",
+      JSON.stringify({
+        format: "excalidash",
+        formatVersion: 1,
+        exportedAt: new Date().toISOString(),
+        unorganizedFolder: "Unorganized",
+        collections: [],
+        drawings: [
+          {
+            id,
+            name: "Restored backup",
+            version: 1,
+            collectionId: null,
+            filePath: "Unorganized/drawing.excalidraw",
+          },
+        ],
+      }),
+    );
+    zip.file(
+      "Unorganized/drawing.excalidraw",
+      JSON.stringify({ elements: [], appState, files: {} }),
+    );
+    return authed(agent.post("/import/excalidash")).attach(
+      "archive",
+      await zip.generateAsync({ type: "nodebuffer" }),
+      "backup.excalidash",
+    );
+  };
+
+  it("replaces an existing board default with the one in a backup import", async () => {
+    const backupStyle = { roughness: 2, fontFamily: 8 };
+    const id = await createDrawing({
+      viewBackgroundColor: "#ffffff",
+      defaultElementStyle: architectStyle,
+    });
+    const imported = await importBackup(id, {
+      viewBackgroundColor: "#ffffff",
+      defaultElementStyle: backupStyle,
+    });
+    expect(imported.status).toBe(200);
+    expect((await readAppState(id)).defaultElementStyle).toEqual(backupStyle);
+
+    // A backup taken before a default existed restores that state too.
+    expect(
+      (await importBackup(id, { viewBackgroundColor: "#ffffff" })).status,
+    ).toBe(200);
+    expect(await readAppState(id)).toEqual({ viewBackgroundColor: "#ffffff" });
+  });
+
+  it("rejects a backup import with an invalid board default", async () => {
+    const id = await createDrawing({
+      viewBackgroundColor: "#ffffff",
+      defaultElementStyle: architectStyle,
+    });
+    const imported = await importBackup(id, {
+      viewBackgroundColor: "#ffffff",
+      defaultElementStyle: { roughness: 9 },
+    });
+    expect(imported.status).toBe(400);
+    expect((await readAppState(id)).defaultElementStyle).toEqual(
+      architectStyle,
+    );
+  });
+
   it("stores, rejects and resets the personal default in preferences", async () => {
     const save = (body: unknown) =>
       authed(agent.put("/auth/preferences")).send(body);
@@ -290,6 +423,11 @@ describe("board and personal default element style", () => {
       (await save({ defaultElementStyle: { fontSize: 20, extra: true } }))
         .status,
     ).toBe(400);
+    expect((await save({ defaultElementStyle: {} })).status).toBe(400);
+    fetched = await authed(agent.get("/auth/preferences"));
+    expect(fetched.body.preferences.defaultElementStyle).toEqual(
+      architectStyle,
+    );
 
     expect((await save({ defaultElementStyle: null })).status).toBe(200);
     fetched = await authed(agent.get("/auth/preferences"));
