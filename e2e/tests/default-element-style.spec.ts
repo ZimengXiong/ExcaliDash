@@ -140,4 +140,62 @@ test.describe("Default style for new shapes", () => {
       roughness: 0,
     });
   });
+  test("a custom color is saved once picked, and reset clears the default", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/settings");
+    const settings = page.getByTestId("default-element-style");
+    await settings.getByLabel("Custom stroke").fill("#123456");
+    await expect
+      .poll(async () => (await readPreferences(request)).defaultElementStyle)
+      .toEqual({ strokeColor: "#123456" });
+
+    await settings
+      .getByRole("button", { name: "Reset to app default" })
+      .click();
+    await expect
+      .poll(
+        async () =>
+          (await readPreferences(request)).defaultElementStyle ?? "cleared",
+      )
+      .toBe("cleared");
+  });
+
+  test("a personal default that loads after the board opened still applies", async ({
+    page,
+    request,
+  }) => {
+    await savePreferences(request, {
+      defaultElementStyle: { roughness: 0, strokeColor: "#2f9e44" },
+    });
+    const drawing = await createDrawing(request, {
+      name: `DefaultStyleLate_${Date.now()}`,
+    });
+    createdDrawingIds.push(drawing.id);
+
+    // Hold the preferences read until the editor is up, as on a browser that
+    // has never stored them locally.
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/auth/preferences", async (route) => {
+      if (route.request().method() !== "GET") return route.fallback();
+      await released;
+      await route.fallback();
+    });
+    await openEditor(page, drawing.id);
+    release();
+    await page.waitForFunction(
+      () =>
+        JSON.parse(localStorage.getItem("excalidash-preferences") || "{}")
+          .defaultElementStyle?.roughness === 0,
+    );
+    expect(await drawRectangle(page)).toMatchObject({
+      count: 1,
+      roughness: 0,
+      strokeColor: "#2f9e44",
+    });
+  });
 });

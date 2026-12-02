@@ -217,25 +217,48 @@ describe("board and personal default element style", () => {
     expect(await readAppState(id)).toEqual({ viewBackgroundColor: "#ffffff" });
   });
 
-  it("keeps the current board default when history is restored", async () => {
-    const id = await createDrawing({ viewBackgroundColor: "#ffffff" });
-    await saveAppState(id, { viewBackgroundColor: "#ffffff" });
-    await saveAppState(id, {
-      viewBackgroundColor: "#ffffff",
-      defaultElementStyle: architectStyle,
-    });
-    const snapshots = await prisma.drawingSnapshot.findMany({
+  const restoreOldestSnapshot = async (id: string) => {
+    const [oldest] = await prisma.drawingSnapshot.findMany({
       where: { drawingId: id },
       orderBy: { version: "asc" },
     });
-    expect(snapshots.length).toBeGreaterThan(0);
+    expect(oldest).toBeDefined();
     const restored = await authed(
-      agent.post(`/drawings/${id}/history/${snapshots[0].id}/restore`),
+      agent.post(`/drawings/${id}/history/${oldest.id}/restore`),
     );
     expect(restored.status).toBe(200);
-    expect((await readAppState(id)).defaultElementStyle).toEqual(
-      architectStyle,
-    );
+  };
+
+  it("keeps the current board default when history is restored", async () => {
+    const cartoonStyle = { roughness: 2, strokeColor: "#e03131" };
+    // The first save snapshots the board while it still has the architect
+    // default; the restore brings that scene back but not its default.
+    const id = await createDrawing({
+      viewBackgroundColor: "#ffffff",
+      defaultElementStyle: architectStyle,
+    });
+    await saveAppState(id, {
+      viewBackgroundColor: "#f8f9fa",
+      defaultElementStyle: cartoonStyle,
+    });
+    await restoreOldestSnapshot(id);
+    expect(await readAppState(id)).toEqual({
+      viewBackgroundColor: "#ffffff",
+      defaultElementStyle: cartoonStyle,
+    });
+  });
+
+  it("does not bring back a cleared board default when history is restored", async () => {
+    const id = await createDrawing({
+      viewBackgroundColor: "#ffffff",
+      defaultElementStyle: architectStyle,
+    });
+    await saveAppState(id, {
+      viewBackgroundColor: "#ffffff",
+      defaultElementStyle: null,
+    });
+    await restoreOldestSnapshot(id);
+    expect(await readAppState(id)).toEqual({ viewBackgroundColor: "#ffffff" });
   });
 
   it("copies the board default to a duplicated board", async () => {
