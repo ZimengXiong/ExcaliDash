@@ -62,9 +62,8 @@ export const carryBoardDefaultElementStyle = (
   if (!incoming) return incomingAppState;
   const next = { ...incoming };
   if (keepCurrent || !(BOARD_DEFAULT_STYLE_KEY in incoming)) {
-    const stored = parseAppStateRecord(currentAppState)?.[
-      BOARD_DEFAULT_STYLE_KEY
-    ];
+    const stored =
+      parseAppStateRecord(currentAppState)?.[BOARD_DEFAULT_STYLE_KEY];
     if (stored !== undefined && stored !== null) {
       next[BOARD_DEFAULT_STYLE_KEY] = stored;
     } else if (BOARD_DEFAULT_STYLE_KEY in incoming) {

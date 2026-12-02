@@ -245,9 +245,7 @@ describe("board and personal default element style", () => {
     });
     const duplicate = await authed(agent.post(`/drawings/${id}/duplicate`));
     expect(duplicate.status).toBe(200);
-    expect(duplicate.body.appState.defaultElementStyle).toEqual(
-      architectStyle,
-    );
+    expect(duplicate.body.appState.defaultElementStyle).toEqual(architectStyle);
   });
 
   it("stores, rejects and resets the personal default in preferences", async () => {
