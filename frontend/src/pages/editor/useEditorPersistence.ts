@@ -139,6 +139,7 @@ export const useEditorPersistence = ({
         elements: readonly any[],
         appState: any,
         files?: Record<string, any>,
+        appStatePatch?: Record<string, unknown>,
       ) => Promise<void>)
     | null
   >(null);
@@ -158,11 +159,14 @@ export const useEditorPersistence = ({
   const [autosaveFailing, setAutosaveFailing] = useState(false);
   const autosaveFailureCountRef = useRef(0);
 
+  // `appStatePatch` adds keys an ordinary save never sends (the board default
+  // style), including on the retry after a version conflict.
   saveDataRef.current = async (
     drawingId: string,
     elements: readonly any[],
     appState: any,
     files?: Record<string, any>,
+    appStatePatch?: Record<string, unknown>,
   ) => {
     const session = drawingSessionRef.current;
     const editor = refs.excalidrawAPI.current;
@@ -173,9 +177,12 @@ export const useEditorPersistence = ({
     if (!canEditRef.current || !drawingId || !isCurrent()) return;
     try {
       const revision = refs.localSceneRevision.current;
-      const persistableAppState = getPersistedAppState(
-        editor?.getAppState?.() ?? refs.latestAppState.current ?? appState,
-      );
+      const persistableAppState = {
+        ...getPersistedAppState(
+          editor?.getAppState?.() ?? refs.latestAppState.current ?? appState,
+        ),
+        ...appStatePatch,
+      };
       // Queued arguments may predate a previous conflict merge. Sample the live
       // scene when the queued save starts, including its deletion tombstones.
       const liveElements = editor?.getSceneElementsIncludingDeleted?.();
@@ -316,9 +323,10 @@ export const useEditorPersistence = ({
                 isCurrent,
               );
               if (!reconciled) return;
-              const reconciledAppState = getPersistedAppState(
-                reconciled.appState,
-              );
+              const reconciledAppState = {
+                ...getPersistedAppState(reconciled.appState),
+                ...appStatePatch,
+              };
               await persistScene(
                 attempt + 1,
                 reconciled.elements,
@@ -379,7 +387,11 @@ export const useEditorPersistence = ({
       elements: readonly any[],
       appState: any,
       files?: Record<string, any>,
-      options?: { suppressErrors?: boolean; onlyIfDirty?: boolean },
+      options?: {
+        suppressErrors?: boolean;
+        onlyIfDirty?: boolean;
+        appStatePatch?: Record<string, unknown>;
+      },
     ) => {
       // Restore owns the scene until reload (or failure). Existing saves may
       // drain, but late broadcast/file timers must not enqueue another save.
@@ -397,7 +409,13 @@ export const useEditorPersistence = ({
           )
             return;
           try {
-            await saveDataRef.current(drawingId, elements, appState, files);
+            await saveDataRef.current(
+              drawingId,
+              elements,
+              appState,
+              files,
+              options?.appStatePatch,
+            );
             // A successful save (autosave or explicit) clears the indicator.
             if (
               drawingSessionRef.current === session &&

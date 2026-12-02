@@ -800,3 +800,59 @@ describe("follow mode", () => {
     expect(emitted(sockets[0], "visible-bounds")).toEqual([]);
   });
 });
+describe("board default style from saved scenes", () => {
+  const style = { strokeColor: "#1971c2", roughness: 0 };
+  const mountWithStyleListener = async () => {
+    const h = makeHarness();
+    const onBoardDefaultStyle = vi.fn();
+    Object.assign(h.input, {
+      currentDrawingVersionRef: ref<number | null>(1),
+      onBoardDefaultStyle,
+    });
+    await mount(h.Harness);
+    return { h, onBoardDefaultStyle };
+  };
+
+  it("reports a peer's new board default without changing this editor's pen", async () => {
+    const { h, onBoardDefaultStyle } = await mountWithStyleListener();
+    sockets[0].handlers.get("element-update")({
+      elements: [],
+      persisted: true,
+      version: 2,
+      appState: {
+        viewBackgroundColor: "#f8f9fa",
+        defaultElementStyle: style,
+      },
+    });
+    await flushFrames();
+    expect(onBoardDefaultStyle).toHaveBeenLastCalledWith(style);
+    const appliedAppState = h.editor.updateScene.mock.calls
+      .map(([scene]: any[]) => scene.appState)
+      .filter(Boolean);
+    expect(appliedAppState).toEqual([{ viewBackgroundColor: "#f8f9fa" }]);
+  });
+
+  it("treats a saved scene without the key as a cleared board default", async () => {
+    const { onBoardDefaultStyle } = await mountWithStyleListener();
+    sockets[0].handlers.get("element-update")({
+      elements: [],
+      persisted: true,
+      version: 2,
+      appState: { viewBackgroundColor: "#ffffff" },
+    });
+    await flushFrames();
+    expect(onBoardDefaultStyle).toHaveBeenLastCalledWith(null);
+  });
+
+  it("ignores the board default in an older saved scene", async () => {
+    const { onBoardDefaultStyle } = await mountWithStyleListener();
+    sockets[0].handlers.get("element-update")({
+      elements: [],
+      persisted: true,
+      version: 1,
+      appState: { defaultElementStyle: style },
+    });
+    await flushFrames();
+    expect(onBoardDefaultStyle).not.toHaveBeenCalled();
+  });
+});

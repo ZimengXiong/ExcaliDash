@@ -24,6 +24,8 @@ import { useEditorBroadcast } from "./editor/useEditorBroadcast";
 import { useEditorFileUploads } from "./editor/useEditorFileUploads";
 import { useEditorSceneApi } from "./editor/useEditorSceneApi";
 import { useEditorGridStep } from "./editor/useEditorGridStep";
+import { useEditorDefaultElementStyle } from "./editor/useEditorDefaultElementStyle";
+import type { DefaultElementStyle } from "../utils/defaultElementStyle";
 import { useKeyboardLayoutFix } from "./editor/useKeyboardLayoutFix";
 import { DEFAULT_GRID_STEP } from "../components/GridStepSelector";
 
@@ -69,6 +71,8 @@ const ExcalidrawEditor: React.FC = () => {
   );
   const [gridStep, setGridStep] = usePreference("gridStep", DEFAULT_GRID_STEP);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [boardDefaultStyle, setBoardDefaultStyle] =
+    useState<DefaultElementStyle | null>(null);
   const historyButtonRef = useRef<HTMLButtonElement>(null);
   const shareButtonRef = useRef<HTMLButtonElement>(null);
   const [historyPreview, setHistoryPreview] =
@@ -158,6 +162,7 @@ const ExcalidrawEditor: React.FC = () => {
     currentDrawingVersionRef,
     onReadOnly: handleReadOnly,
     latestAppStateRef,
+    onBoardDefaultStyle: setBoardDefaultStyle,
   });
   const { scanNow: scanFileUploads } = useEditorFileUploads({
     canEdit,
@@ -227,6 +232,18 @@ const ExcalidrawEditor: React.FC = () => {
     resolveSafeSnapshot,
     onReadOnly: handleReadOnly,
   });
+  const {
+    resolveInitialStyleAppState,
+    handleSetBoardDefaultStyle,
+    handleClearBoardDefaultStyle,
+  } = useEditorDefaultElementStyle({
+    drawingId: id,
+    canEdit,
+    isReady,
+    excalidrawAPI,
+    enqueueSceneSave,
+    setBoardDefaultStyle,
+  });
   const { broadcastChanges, flushBroadcastChanges } = useEditorBroadcast({
     drawingId: id,
     excalidrawAPI,
@@ -284,6 +301,7 @@ const ExcalidrawEditor: React.FC = () => {
     setLoadError,
     recordElementVersion,
     normalizeImageElementStatus,
+    resolveInitialStyleAppState,
   });
   useLibraryImportFromUrl({ excalidrawAPIRef: excalidrawAPI, isReady, user });
   const canvasHandlerRefs = React.useMemo(
@@ -419,6 +437,9 @@ const ExcalidrawEditor: React.FC = () => {
         onHistoryOpen={() => setIsHistoryOpen(true)}
         onToggleAutoHide={handleToggleAutoHide}
         onToggleTheme={toggleTheme}
+        hasBoardDefaultStyle={boardDefaultStyle !== null}
+        onSetBoardDefaultStyle={() => void handleSetBoardDefaultStyle()}
+        onClearBoardDefaultStyle={() => void handleClearBoardDefaultStyle()}
       />
       <EditorDialogs
         drawingId={id}

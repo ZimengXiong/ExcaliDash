@@ -21,6 +21,11 @@ import {
 } from "./shared";
 import * as api from "../../api";
 import { reconcileElements } from "../../utils/sync";
+import {
+  BOARD_DEFAULT_STYLE_KEY,
+  normalizeDefaultElementStyle,
+  type DefaultElementStyle,
+} from "../../utils/defaultElementStyle";
 
 type SceneBounds = [number, number, number, number];
 
@@ -47,6 +52,9 @@ type UseEditorCollaborationInput = {
   // Kept in step with persisted appState applied from saved-scene broadcasts,
   // so the next local change is not mistaken for a background/grid edit.
   latestAppStateRef?: MutableRefObject<any>;
+  // The board default style from each newer saved scene. It only feeds the
+  // menu: the pen of someone already drawing never changes mid-session.
+  onBoardDefaultStyle?: (style: DefaultElementStyle | null) => void;
 };
 
 // gridStep is persisted too, but the editor shows each user's own preference
@@ -107,6 +115,7 @@ export const useEditorCollaboration = ({
   currentDrawingVersionRef,
   onReadOnly,
   latestAppStateRef,
+  onBoardDefaultStyle,
 }: UseEditorCollaborationInput) => {
   const [socketMe, setSocketMe] = useState<UserIdentity>(me);
   const socketMeRef = useRef<UserIdentity>(socketMe);
@@ -654,6 +663,13 @@ export const useEditorCollaboration = ({
               Object.keys(persistedAppState).length > 0
                 ? persistedAppState
                 : null;
+            // A saved scene carries the whole committed appState, so a
+            // missing key means the board default was cleared.
+            if (appState && typeof appState === "object") {
+              onBoardDefaultStyle?.(
+                normalizeDefaultElementStyle(appState[BOARD_DEFAULT_STYLE_KEY]),
+              );
+            }
           }
         }
         if (
@@ -796,6 +812,7 @@ export const useEditorCollaboration = ({
     currentDrawingVersionRef,
     onReadOnly,
     latestAppStateRef,
+    onBoardDefaultStyle,
   ]);
 
   const onPointerUpdate = useCallback(
