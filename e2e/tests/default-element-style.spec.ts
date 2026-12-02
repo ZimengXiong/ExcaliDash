@@ -146,10 +146,26 @@ test.describe("Default style for new shapes", () => {
   }) => {
     await page.goto("/settings");
     const settings = page.getByTestId("default-element-style");
-    await settings.getByLabel("Custom stroke").fill("#123456");
+    const customStroke = settings.getByLabel("Custom stroke");
+    const strokeInput = await customStroke.elementHandle();
+    await customStroke.fill("#123456");
     await expect
       .poll(async () => (await readPreferences(request)).defaultElementStyle)
       .toEqual({ strokeColor: "#123456" });
+    // A second pick lands on the same input: remounting it would close a
+    // modeless OS color panel after the first change.
+    await customStroke.fill("#654321");
+    await expect
+      .poll(async () => (await readPreferences(request)).defaultElementStyle)
+      .toEqual({ strokeColor: "#654321" });
+    expect(await strokeInput!.evaluate((input) => input.isConnected)).toBe(
+      true,
+    );
+    // Background starts transparent; black must still register as a change.
+    await settings.getByLabel("Custom background").fill("#000000");
+    await expect
+      .poll(async () => (await readPreferences(request)).defaultElementStyle)
+      .toEqual({ strokeColor: "#654321", backgroundColor: "#000000" });
 
     await settings
       .getByRole("button", { name: "Reset to app default" })

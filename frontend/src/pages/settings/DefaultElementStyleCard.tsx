@@ -3,7 +3,7 @@
  * mirroring Excalidraw's style panel, saved as the defaultElementStyle
  * preference.
  */
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import clsx from "clsx";
 import { Shapes } from "lucide-react";
 import {
@@ -68,15 +68,29 @@ const ColorField = ({
 }) => {
   const isCustom = !picks.includes(value);
   const inputRef = useRef<HTMLInputElement>(null);
+  const onChangeRef = useRef(onChange);
+  useLayoutEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+  // The native picker only takes #rrggbb. Otherwise show a preset hex, so
+  // that any non-preset color (black and white included) is a change.
+  const pickerValue = /^#[0-9a-f]{6}$/i.test(value)
+    ? value
+    : (picks.find((color) => /^#[0-9a-f]{6}$/i.test(color)) ?? "#000000");
   // React's onChange on a color input fires on every drag step; the native
   // change event fires once the color is chosen, so preferences save once.
+  // Bound once to the same node: remounting it would close a modeless OS
+  // color panel (macOS) after the first pick.
   useEffect(() => {
     const input = inputRef.current;
     if (!input) return;
-    const commit = () => onChange(input.value);
+    const commit = () => onChangeRef.current(input.value);
     input.addEventListener("change", commit);
     return () => input.removeEventListener("change", commit);
-  }, [onChange]);
+  }, []);
+  useEffect(() => {
+    if (inputRef.current) inputRef.current.value = pickerValue;
+  }, [pickerValue]);
   return (
     <Field label={label}>
       {picks.map((color) => (
@@ -108,12 +122,10 @@ const ColorField = ({
       >
         <input
           ref={inputRef}
-          key={value}
           type="color"
           aria-label={`Custom ${label.toLowerCase()}`}
           className="h-4 w-5 cursor-pointer border-0 bg-transparent p-0"
-          // The native picker only takes #rrggbb.
-          defaultValue={/^#[0-9a-f]{6}$/i.test(value) ? value : "#000000"}
+          defaultValue={pickerValue}
         />
       </label>
     </Field>
