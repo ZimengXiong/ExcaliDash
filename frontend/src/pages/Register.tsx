@@ -6,6 +6,7 @@ import { Logo } from "../components/Logo";
 import * as api from "../api";
 import { getPasswordPolicy, validatePassword } from "../utils/passwordPolicy";
 import { PasswordRequirements } from "../components/PasswordRequirements";
+import { PasswordInput } from "../components/PasswordInput";
 import { AuthStatusErrorPanel } from "../components/AuthStatusErrorPanel";
 
 export const Register: React.FC = () => {
@@ -253,10 +254,9 @@ export const Register: React.FC = () => {
               <label htmlFor="password" className="sr-only">
                 Password
               </label>
-              <input
+              <PasswordInput
                 id="password"
                 name="password"
-                type="password"
                 autoComplete="new-password"
                 required
                 minLength={passwordPolicy.minLength}
