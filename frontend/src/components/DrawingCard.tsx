@@ -1,5 +1,5 @@
 import React, { memo, useState, useEffect, useCallback } from "react";
-import { PenTool, Check, Clock } from "lucide-react";
+import { PenTool, Check, Clock, Pencil } from "lucide-react";
 import type { DrawingSummary, Collection } from "../types";
 import { formatDistanceToNow } from "date-fns";
 import clsx from "clsx";
@@ -260,21 +260,40 @@ export const DrawingCard = memo(function DrawingCard({
                 />
               </div>
             ) : (
-              <h3
-                className="text-sm sm:text-base font-bold text-slate-800 dark:text-neutral-100 truncate cursor-text select-none group-hover:text-neutral-900 dark:group-hover:text-white transition-colors"
-                title={drawing.name}
-                onDoubleClick={(e) => {
-                  e.stopPropagation();
-                  const canRename =
-                    !isTrash &&
-                    (!isShared ||
-                      drawing.accessLevel === "edit" ||
-                      drawing.accessLevel === "owner");
-                  if (canRename) startRename();
-                }}
-              >
-                {drawing.name}
-              </h3>
+              <div className="flex items-center justify-between gap-1.5">
+                <h3
+                  className="min-w-0 flex-1 text-sm sm:text-base font-bold text-slate-800 dark:text-neutral-100 truncate cursor-text select-none group-hover:text-neutral-900 dark:group-hover:text-white transition-colors"
+                  title={drawing.name}
+                  onDoubleClick={(e) => {
+                    e.stopPropagation();
+                    const canRename =
+                      !isTrash &&
+                      (!isShared ||
+                        drawing.accessLevel === "edit" ||
+                        drawing.accessLevel === "owner");
+                    if (canRename) startRename();
+                  }}
+                >
+                  {drawing.name}
+                </h3>
+                {!isTrash &&
+                  (!isShared ||
+                    drawing.accessLevel === "edit" ||
+                    drawing.accessLevel === "owner") && (
+                    <button
+                      type="button"
+                      aria-label={`Rename ${drawing.name}`}
+                      title={`Rename ${drawing.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        startRename();
+                      }}
+                      className="shrink-0 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-neutral-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200 transition-colors"
+                    >
+                      <Pencil size={13} aria-hidden="true" />
+                    </button>
+                  )}
+              </div>
             )}
           </div>
 
