@@ -74,6 +74,9 @@ type EditorViewProps = {
   onHistoryOpen: () => void;
   onToggleAutoHide: () => void;
   onToggleTheme: () => void;
+  hasBoardDefaultStyle: boolean;
+  onSetBoardDefaultStyle: () => void;
+  onClearBoardDefaultStyle: () => void;
 };
 
 const CollaboratorAvatar = ({
@@ -175,6 +178,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
   onHistoryOpen,
   onToggleAutoHide,
   onToggleTheme,
+  hasBoardDefaultStyle,
+  onSetBoardDefaultStyle,
+  onClearBoardDefaultStyle,
 }) => (
   <div
     className="h-screen flex flex-col bg-white dark:bg-neutral-950 overflow-hidden"
@@ -369,6 +375,19 @@ export const EditorView: React.FC<EditorViewProps> = ({
             <MainMenu.DefaultItems.ClearCanvas />
             <MainMenu.DefaultItems.ChangeCanvasBackground />
             <MainMenu.DefaultItems.Help />
+            {canEdit && id && !isHistoryOpen ? (
+              <>
+                <MainMenu.Separator />
+                <MainMenu.Item onSelect={onSetBoardDefaultStyle}>
+                  Set current style as board default
+                </MainMenu.Item>
+                {hasBoardDefaultStyle ? (
+                  <MainMenu.Item onSelect={onClearBoardDefaultStyle}>
+                    Clear board default
+                  </MainMenu.Item>
+                ) : null}
+              </>
+            ) : null}
             <MainMenu.Separator />
             <MainMenu.ItemCustom>
               <GridStepSelector gridStep={gridStep} onChange={onSetGridStep} />
