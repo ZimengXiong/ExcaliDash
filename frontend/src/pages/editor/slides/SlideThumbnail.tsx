@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
-import { renderSlideSvg, svgToDataUrl } from "./renderSlide";
+import { renderSlidePng } from "./renderSlide";
 
 type SlideThumbnailProps = {
   api: ExcalidrawImperativeAPI;
@@ -13,11 +13,15 @@ type SlideThumbnailProps = {
 };
 
 const THUMBNAIL_DEBOUNCE_MS = 400;
+/** Longest side of a thumbnail in pixels: sharp across the panel widths. */
+const THUMBNAIL_MAX_SIZE = 960;
 
 /**
- * Small preview of one frame, rendered with exportToSvg({ exportingFrame }) so
- * it matches what the presenter will show. Debounced so dragging elements in
- * the frame does not re-render on every pointer move.
+ * Small preview of one frame, rendered from the same element set as the
+ * presenter. Drawn as a PNG on a canvas in this page, so the editor's loaded
+ * fonts apply (an SVG in an <img> cannot use them and falls back to a default
+ * font). Debounced so dragging elements in the frame does not re-render on
+ * every pointer move.
  */
 export const SlideThumbnail: React.FC<SlideThumbnailProps> = ({
   api,
@@ -33,11 +37,10 @@ export const SlideThumbnail: React.FC<SlideThumbnailProps> = ({
     let cancelled = false;
     const timer = window.setTimeout(async () => {
       try {
-        const svg = await renderSlideSvg(api, frameId, { inlineFonts: false });
-        if (!svg) return;
-        if (cancelled) return;
+        const png = await renderSlidePng(api, frameId, THUMBNAIL_MAX_SIZE);
+        if (!png || cancelled) return;
         setFailed(false);
-        setSrc(svgToDataUrl(svg));
+        setSrc(png);
       } catch (error) {
         console.warn("[slides] thumbnail render failed", frameId, error);
         if (!cancelled) setFailed(true);

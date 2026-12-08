@@ -68,24 +68,41 @@ type SlidesSidebarProps = {
  * buttons, include/exclude, jump to the frame and edit speaker notes. Must be
  * rendered as a child of <Excalidraw>.
  */
-export const SlidesSidebar: React.FC<SlidesSidebarProps> = ({
+export const SlidesSidebar: React.FC<SlidesSidebarProps> = (props) => {
+  const { sidebarRef, docked, setDocked, ...width } = usePanelWidth();
+  // Excalidraw renders a sidebar's children only while it is open, so the
+  // slide list is not recomputed on every canvas change while it is closed.
+  return (
+    <Sidebar
+      name={SLIDES_SIDEBAR_NAME}
+      className="excalidash-slides-sidebar"
+      ref={sidebarRef}
+      docked={docked}
+      onDock={setDocked}
+    >
+      <SlidesPanelBody {...props} {...width} />
+    </Sidebar>
+  );
+};
+
+type PanelWidthControls = Pick<
+  ReturnType<typeof usePanelWidth>,
+  "width" | "setWidth" | "previewWidth" | "getPanelWidth"
+>;
+
+const SlidesPanelBody: React.FC<SlidesSidebarProps & PanelWidthControls> = ({
   api,
   canEdit,
   drawingName,
+  width,
+  setWidth,
+  previewWidth,
+  getPanelWidth,
 }) => {
   const t = useSlidesT();
   const { slides, contentKeys, renderKey } = useSlides(api);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
-  const {
-    width,
-    setWidth,
-    previewWidth,
-    sidebarRef,
-    docked,
-    setDocked,
-    getPanelWidth,
-  } = usePanelWidth();
   const [resizing, setResizing] = useState(false);
   // Width reached during a drag; committed (one render) on pointer up.
   const dragWidthRef = useRef<number | null>(null);
@@ -145,13 +162,7 @@ export const SlidesSidebar: React.FC<SlidesSidebarProps> = ({
   const visibleCount = getVisibleSlides(slides).length;
 
   return (
-    <Sidebar
-      name={SLIDES_SIDEBAR_NAME}
-      className="excalidash-slides-sidebar"
-      ref={sidebarRef}
-      docked={docked}
-      onDock={setDocked}
-    >
+    <>
       <div
         className="excalidash-slides-resize"
         role="separator"
@@ -384,7 +395,7 @@ export const SlidesSidebar: React.FC<SlidesSidebarProps> = ({
           })}
         </ol>
       </div>
-    </Sidebar>
+    </>
   );
 };
 
