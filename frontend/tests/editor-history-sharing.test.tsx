@@ -65,6 +65,10 @@ vi.mock("../src/context/AuthContext", () => ({
 vi.mock("../src/components/LanguageSelector", () => ({
   LanguageSelector: () => null,
 }));
+vi.mock("../src/pages/editor/slides/SlidesPanel", () => ({
+  SlidesSidebar: () => null,
+  SlidesTrigger: () => null,
+}));
 vi.mock("../src/components/GridStepSelector", () => ({
   GridStepSelector: () => null,
 }));

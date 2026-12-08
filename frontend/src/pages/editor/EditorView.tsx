@@ -22,6 +22,7 @@ import { UserAvatar as ProfileAvatar } from "../../components/UserAvatar";
 import type { UserIdentity } from "../../utils/identity";
 import { UIOptions, validateEmbeddableUrl } from "./shared";
 import type { Peer } from "./useEditorCollaboration";
+import { SlidesSidebar, SlidesTrigger } from "./slides/SlidesPanel";
 
 type EditorViewProps = {
   id?: string;
@@ -65,6 +66,8 @@ type EditorViewProps = {
   onRenameStart: () => void;
   onRenameSubmit: () => void;
   onSetExcalidrawAPI: (api: any) => void;
+  /** Excalidraw API once the editor is ready, for the Slides panel. */
+  slidesAPI: any;
   onSetLangCode: (langCode: string) => void;
   gridStep: number;
   onSetGridStep: (gridStep: number) => void;
@@ -166,6 +169,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
   onRenameStart,
   onRenameSubmit,
   onSetExcalidrawAPI,
+  slidesAPI,
   onSetLangCode,
   gridStep,
   onSetGridStep,
@@ -360,7 +364,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
           UIOptions={UIOptions}
           validateEmbeddable={validateEmbeddableUrl}
           viewModeEnabled={!canEdit || isHistoryOpen}
+          renderTopRightUI={() => <SlidesTrigger />}
         >
+          <SlidesSidebar
+            api={slidesAPI}
+            canEdit={canEdit && !isHistoryOpen}
+          />
           <MainMenu>
             <MainMenu.Item onSelect={onToggleTheme} shortcut="Shift+Alt+D">
               {theme === "dark" ? "Light mode" : "Dark mode"}
