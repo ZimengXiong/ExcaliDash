@@ -221,6 +221,7 @@ export type ElementLike = {
   height: number;
   angle?: number;
   frameId?: string | null;
+  containerId?: string | null;
   isDeleted?: boolean;
   points?: readonly (readonly [number, number])[];
 };
@@ -265,10 +266,48 @@ export const getFrameContent = <E extends ElementLike>(
 ): E[] => {
   const fx2 = frame.x + frame.width;
   const fy2 = frame.y + frame.height;
-  return elements.filter((element) => {
-    if (!element || element.isDeleted || element.id === frame.id) return false;
-    if (element.frameId) return element.frameId === frame.id;
+  const included = new Set<string>();
+  for (const element of elements) {
+    if (!element || element.isDeleted || element.id === frame.id) continue;
+    if (element.frameId) {
+      if (element.frameId === frame.id) included.add(element.id);
+      continue;
+    }
     const [x1, y1, x2, y2] = getApproxBounds(element);
-    return x1 <= fx2 && x2 >= frame.x && y1 <= fy2 && y2 >= frame.y;
-  });
+    if (x1 <= fx2 && x2 >= frame.x && y1 <= fy2 && y2 >= frame.y) {
+      included.add(element.id);
+    }
+  }
+  // Labels follow their container (their own x/y may be stale).
+  for (const element of elements) {
+    if (
+      element &&
+      !element.isDeleted &&
+      element.containerId &&
+      included.has(element.containerId)
+    ) {
+      included.add(element.id);
+    }
+  }
+  return elements.filter((element) => element && included.has(element.id));
+};
+
+/**
+ * Approximate centre of an arrow's label in scene coordinates: the middle
+ * point for an odd number of points, else the middle of the middle segment
+ * (Excalidraw's rule for straight arrows; curved ones are close enough for
+ * deciding which slide a label belongs to). Null for degenerate arrows.
+ */
+export const getArrowLabelCenter = (
+  arrow: Pick<ElementLike, "x" | "y" | "points">,
+): [number, number] | null => {
+  const points = arrow.points;
+  if (!points || points.length < 2) return null;
+  if (points.length % 2 === 1) {
+    const middle = points[Math.floor(points.length / 2)];
+    return [arrow.x + middle[0], arrow.y + middle[1]];
+  }
+  const a = points[points.length / 2 - 1];
+  const b = points[points.length / 2];
+  return [arrow.x + (a[0] + b[0]) / 2, arrow.y + (a[1] + b[1]) / 2];
 };

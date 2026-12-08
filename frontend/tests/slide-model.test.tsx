@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   computeOrderPatches,
+  getArrowLabelCenter,
   getApproxBounds,
   getFrameContent,
   getSlideMeta,
@@ -209,6 +210,28 @@ describe("frame content", () => {
     ]);
   });
 
+  it("keeps the label of an included arrow even when its saved position is elsewhere", () => {
+    const arrow = el("arrow", 10, 10, { frameId: "f" });
+    const staleLabel = {
+      ...el("label", 5000, 5000),
+      type: "text",
+      frameId: "f",
+      containerId: "arrow",
+    };
+    const looseShape = el("loose", 20, 20);
+    const looseLabel = {
+      ...el("loose-label", 9000, 9000),
+      type: "text",
+      containerId: "loose",
+    };
+    const ids = getFrameContent(
+      [f, staleLabel, arrow, looseLabel, looseShape],
+      f,
+    ).map((e) => e.id);
+    // scene order kept
+    expect(ids).toEqual(["label", "arrow", "loose-label", "loose"]);
+  });
+
   it("uses points for linear elements and widens rotated ones", () => {
     expect(
       getApproxBounds({
@@ -249,6 +272,35 @@ describe("frame content", () => {
   });
 });
 
+describe("arrow label centre", () => {
+  it("uses the middle point, or the middle of the middle segment", () => {
+    expect(
+      getArrowLabelCenter({
+        x: 100,
+        y: 50,
+        points: [
+          [0, 0],
+          [40, 10],
+          [80, 0],
+        ],
+      }),
+    ).toEqual([140, 60]);
+    expect(
+      getArrowLabelCenter({
+        x: 100,
+        y: 50,
+        points: [
+          [0, 0],
+          [20, 0],
+          [60, 40],
+          [80, 40],
+        ],
+      }),
+    ).toEqual([140, 70]);
+    expect(getArrowLabelCenter({ x: 0, y: 0, points: [[0, 0]] })).toBeNull();
+  });
+});
+
 const fixturesDir =
   process.env.EXCALIDASH_SLIDES_REF_DATA ||
   join(homedir(), "excalidash-slides-data", "fixtures");
@@ -280,6 +332,31 @@ describe("fixtures", () => {
       expect(slides).toHaveLength(4);
       const ys = slides.map((s) => s.frame.y);
       expect([...ys].sort((a, b) => a - b)).toEqual(ys);
+    },
+  );
+
+  it.skipIf(!existsSync(join(fixturesDir, hld)))(
+    `${hld}: arrow labels with stale positions stay on their slide`,
+    () => {
+      const elements = loadFixture(hld) as (FrameLike & {
+        text?: string;
+        containerId?: string | null;
+      })[];
+      for (const slide of getSlides(elements)) {
+        const content = new Set(
+          getFrameContent(elements, slide.frame).map((e) => e.id),
+        );
+        for (const element of elements) {
+          if (
+            element.type === "text" &&
+            !element.isDeleted &&
+            element.containerId &&
+            content.has(element.containerId)
+          ) {
+            expect(content.has(element.id), element.text).toBe(true);
+          }
+        }
+      }
     },
   );
 

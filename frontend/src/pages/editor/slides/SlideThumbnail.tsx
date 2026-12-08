@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { elementsOverlappingBBox, exportToSvg } from "@excalidraw/excalidraw";
-import type { NonDeletedExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
+import { renderSlideSvg, svgToDataUrl } from "./renderSlide";
 
 type SlideThumbnailProps = {
   api: ExcalidrawImperativeAPI;
@@ -33,45 +32,12 @@ export const SlideThumbnail: React.FC<SlideThumbnailProps> = ({
   useEffect(() => {
     let cancelled = false;
     const timer = window.setTimeout(async () => {
-      const elements = api.getSceneElements();
-      const frame = elements.find(
-        (element) => element.id === frameId && element.type === "frame",
-      );
-      if (!frame || frame.type !== "frame") return;
-      const appState = api.getAppState();
       try {
-        const svg = await exportToSvg({
-          // Same element set as Excalidraw's own "export frame": children
-          // plus unattached elements overlapping the frame.
-          elements: [
-            frame,
-            ...elementsOverlappingBBox({
-              elements,
-              bounds: frame,
-              type: "overlap",
-            }).filter(
-              (element: NonDeletedExcalidrawElement) =>
-                element.id !== frameId &&
-                (!element.frameId || element.frameId === frameId),
-            ),
-          ],
-          appState: {
-            exportBackground: true,
-            viewBackgroundColor: appState.viewBackgroundColor,
-            exportWithDarkMode: appState.theme === "dark",
-          },
-          files: api.getFiles(),
-          exportingFrame: frame,
-          exportPadding: 0,
-          skipInliningFonts: true,
-        });
+        const svg = await renderSlideSvg(api, frameId, { inlineFonts: false });
+        if (!svg) return;
         if (cancelled) return;
         setFailed(false);
-        setSrc(
-          `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-            new XMLSerializer().serializeToString(svg),
-          )}`,
-        );
+        setSrc(svgToDataUrl(svg));
       } catch (error) {
         console.warn("[slides] thumbnail render failed", frameId, error);
         if (!cancelled) setFailed(true);

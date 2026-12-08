@@ -9,6 +9,7 @@ import {
   EyeOff,
   GripVertical,
   LocateFixed,
+  Play,
   Presentation,
 } from "lucide-react";
 import clsx from "clsx";
@@ -22,6 +23,7 @@ import {
   type Slide,
 } from "./slideModel";
 import { focusFrame } from "./focusFrame";
+import { startPresentation } from "./presenterStore";
 import { SlideThumbnail } from "./SlideThumbnail";
 import { useSlidesT } from "./slidesI18n";
 import { applyFrameCustomData, useSlides } from "./useSlides";
@@ -197,6 +199,16 @@ export const SlidesSidebar: React.FC<SlidesSidebarProps> = ({
               {slides.length}
             </span>
           ) : null}
+          <button
+            type="button"
+            onClick={() => startPresentation()}
+            disabled={visibleCount === 0}
+            title={t("present")}
+            className="ml-2 flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Play size={14} fill="currentColor" />
+            {t("present")}
+          </button>
         </div>
       </Sidebar.Header>
       <div className="excalidash-slides-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4 pt-2">
@@ -283,6 +295,13 @@ export const SlidesSidebar: React.FC<SlidesSidebarProps> = ({
                       />
                     </span>
                   ) : null}
+                  <IconButton
+                    title={t("presentFromHere")}
+                    disabled={slide.hidden}
+                    onClick={() => startPresentation(slide.frameId)}
+                  >
+                    <Play size={16} />
+                  </IconButton>
                   <IconButton title={t("goTo")} onClick={() => goTo(slide)}>
                     <LocateFixed size={16} />
                   </IconButton>
