@@ -25,6 +25,8 @@ describe("presenter keys", () => {
     expect(keyToCommand({ key: "B" })).toBe("black");
     expect(keyToCommand({ key: "Escape" })).toBe("exit");
     expect(keyToCommand({ key: "f" })).toBe("fullscreen");
+    expect(keyToCommand({ key: "p" })).toBe("presenterView");
+    expect(keyToCommand({ key: "P" })).toBe("presenterView");
     expect(keyToCommand({ key: "x" })).toBeNull();
   });
 

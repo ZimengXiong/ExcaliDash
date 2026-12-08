@@ -114,10 +114,6 @@
   height: 100%;
 }
 
-.excalidash-presenter-slide {
-  object-fit: contain;
-}
-
 .excalidash-presenter-slide--fade {
   animation: excalidash-presenter-fade 250ms ease-out;
 }
@@ -171,10 +167,57 @@
   pointer-events: none;
 }
 
-/* Inline slide SVG: fill the stage; the viewBox keeps the frame's aspect
-   (default preserveAspectRatio = xMidYMid meet, i.e. fit and centre). */
+/* Inline slide SVG: largest box with the frame's proportions that fits the
+   stage, centred; content outside the frame is clipped. */
+.excalidash-presenter-slide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+
 .excalidash-presenter-slide > svg {
   display: block;
-  width: 100%;
-  height: 100%;
+  overflow: hidden;
+  width: min(100cqw, 100cqh * var(--slide-ratio, 1.7778));
+  height: min(100cqh, 100cqw / var(--slide-ratio, 1.7778));
+}
+
+.excalidash-presenter-notice {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: rgba(180, 83, 9, 0.9);
+  color: #fff;
+  font-size: 0.875rem;
+}
+
+/* Presenter-view window (a popup the editor renders into). */
+.excalidash-presenter-view-body {
+  margin: 0;
+  background: #171717;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+
+/* Presenter-view button when a second screen is attached. */
+.excalidash-presenter-control--highlight {
+  background: rgba(99, 102, 241, 0.85);
+  box-shadow: 0 0 0 2px rgba(165, 180, 252, 0.9);
+}
+
+.excalidash-presenter-control--highlight:hover {
+  background: rgba(79, 70, 229, 0.95);
+}
+
+.excalidash-presenter-notice--info {
+  background: rgba(67, 56, 202, 0.92);
 }

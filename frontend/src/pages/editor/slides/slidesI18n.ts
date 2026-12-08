@@ -36,6 +36,34 @@ const en = {
   black: "Black screen (B)",
   fullscreen: "Full screen (F)",
   exit: "Exit (Esc)",
+  presenterViewTitle: "Presenter view",
+  popupBlocked:
+    "The presenter view window was blocked. Allow pop-ups for this site, then press P again.",
+  openPresenterView: "Presenter view (P)",
+  openPresenterViewSecond:
+    "Presenter view (P): slides on the second screen, notes on this one",
+  pressFForFullscreen:
+    "Presenter view is open. Click here and press F to return to full screen.",
+  screensReady:
+    "Second screen allowed. Press P again to put the slides on it and open the presenter view here.",
+  secondScreenHint: "Second screen detected: open presenter view (P)",
+  viewWaiting: "Waiting for the slideshow…",
+  viewEnded: "The slideshow has ended.",
+  viewNoSession: "Open the presenter view from a slideshow (press P).",
+  slidesNotFullscreen:
+    "Slides are not full screen: click the slides window and press F.",
+  endShow: "End show",
+  elapsed: "Elapsed time",
+  timerPause: "Pause timer",
+  timerResume: "Resume timer",
+  timerReset: "Restart timer",
+  currentSlide: "Current",
+  nextSlide: "Next",
+  noNotes: "No notes for this slide.",
+  notesSmaller: "Smaller notes",
+  notesLarger: "Larger notes",
+  rendering: "Rendering…",
+  blackActive: "Black screen",
   readOnly: "Read-only: slide order and notes cannot be changed.",
   resize: "Drag to resize the panel (double-click to reset)",
 };

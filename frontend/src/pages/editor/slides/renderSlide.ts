@@ -1,4 +1,8 @@
-import { elementsOverlappingBBox, exportToSvg } from "@excalidraw/excalidraw";
+import {
+  elementsOverlappingBBox,
+  exportToBlob,
+  exportToSvg,
+} from "@excalidraw/excalidraw";
 import type {
   ExcalidrawFrameElement,
   NonDeletedExcalidrawElement,
@@ -146,6 +150,42 @@ const warnAboutMissingImages = (
       });
     }
   }
+};
+
+/**
+ * Renders one frame as a PNG data URL (longest side `maxSize` px). Drawn on a
+ * canvas in this window, so it uses the fonts already loaded here; used for
+ * the presenter-view window, whose document has none of the editor's fonts.
+ */
+export const renderSlidePng = async (
+  api: ExcalidrawImperativeAPI,
+  frameId: string,
+  maxSize: number,
+): Promise<string | null> => {
+  const elements = api.getSceneElements();
+  const frame = elements.find((element) => element.id === frameId);
+  if (!frame || frame.type !== "frame") return null;
+  const appState = api.getAppState();
+  const blob = await exportToBlob({
+    elements: getSlideExportElements(elements, frame),
+    appState: {
+      exportBackground: true,
+      viewBackgroundColor: appState.viewBackgroundColor,
+      exportWithDarkMode: appState.theme === "dark",
+    },
+    files: api.getFiles(),
+    exportingFrame: frame,
+    exportPadding: 0,
+    maxWidthOrHeight: maxSize,
+    mimeType: "image/png",
+  });
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () =>
+      resolve(typeof reader.result === "string" ? reader.result : null);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
 };
 
 export const svgToDataUrl = (svg: SVGSVGElement) =>
