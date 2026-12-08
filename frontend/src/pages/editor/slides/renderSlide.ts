@@ -1,8 +1,10 @@
 import {
   elementsOverlappingBBox,
   exportToBlob,
+  exportToCanvas,
   exportToSvg,
 } from "@excalidraw/excalidraw";
+import { fitRect } from "./deckLayout";
 import type {
   ExcalidrawFrameElement,
   NonDeletedExcalidrawElement,
@@ -186,6 +188,61 @@ export const renderSlidePng = async (
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(blob);
   });
+};
+
+/**
+ * Renders one frame as a full deck page: a `width` x `height` PNG data URL
+ * with the frame fitted and centred on the drawing background (dark mode
+ * included), as the presenter shows it. Null if the frame no longer exists.
+ * Drawn on a canvas in this window, so the editor's fonts apply.
+ */
+export const renderDeckPage = async (
+  api: ExcalidrawImperativeAPI,
+  frameId: string,
+  { width, height }: { width: number; height: number },
+): Promise<string | null> => {
+  const elements = api.getSceneElements();
+  const frame = elements.find((element) => element.id === frameId);
+  if (!frame || frame.type !== "frame") return null;
+  const appState = api.getAppState();
+  const fit = fitRect(frame, { width, height });
+  const slide = await exportToCanvas({
+    elements: getSlideExportElements(elements, frame),
+    appState: {
+      exportBackground: true,
+      viewBackgroundColor: appState.viewBackgroundColor,
+      exportWithDarkMode: appState.theme === "dark",
+    },
+    files: api.getFiles(),
+    exportingFrame: frame,
+    exportPadding: 0,
+    getDimensions: () => ({
+      width: Math.max(1, Math.round(fit.width)),
+      height: Math.max(1, Math.round(fit.height)),
+      scale: fit.scale,
+    }),
+  });
+  const page = document.createElement("canvas");
+  page.width = width;
+  page.height = height;
+  const context = page.getContext("2d");
+  if (!context) return null;
+  // Bars around the slide in the drawing background, with the same dark-mode
+  // filter Excalidraw applies to the slide itself.
+  const background = getSlideBackground(api);
+  context.save();
+  if (background.filter) context.filter = background.filter;
+  context.fillStyle = background.color;
+  context.fillRect(0, 0, width, height);
+  context.restore();
+  context.drawImage(
+    slide,
+    Math.round(fit.x),
+    Math.round(fit.y),
+    Math.round(fit.width),
+    Math.round(fit.height),
+  );
+  return page.toDataURL("image/png");
 };
 
 export const svgToDataUrl = (svg: SVGSVGElement) =>

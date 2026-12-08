@@ -367,7 +367,11 @@ export const EditorView: React.FC<EditorViewProps> = ({
           viewModeEnabled={!canEdit || isHistoryOpen}
           renderTopRightUI={() => <SlidesTrigger />}
         >
-          <SlidesSidebar api={slidesAPI} canEdit={canEdit && !isHistoryOpen} />
+          <SlidesSidebar
+            api={slidesAPI}
+            canEdit={canEdit && !isHistoryOpen}
+            drawingName={drawingName}
+          />
           <SlidesPresenter api={slidesAPI} />
           <MainMenu>
             <MainMenu.Item onSelect={onToggleTheme} shortcut="Shift+Alt+D">
