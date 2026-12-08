@@ -1,0 +1,81 @@
+/* Slides sidebar: Excalidraw fixes .sidebar width via --right-sidebar-width
+   (302px). The user-chosen width is set inline from JS (usePanelWidth);
+   this is only the value before that runs. */
+.excalidraw .sidebar.excalidash-slides-sidebar {
+  width: 440px;
+  max-width: 85vw;
+  border-left: 2px solid var(--color-primary, #6965db);
+}
+
+.excalidash-slides-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 8px;
+  z-index: 2;
+  cursor: ew-resize;
+  touch-action: none;
+  background: transparent;
+  transition: background-color 120ms;
+}
+
+.excalidash-slides-resize:hover,
+.excalidash-slides-resize:focus-visible,
+.excalidash-slides-resize[data-dragging="true"] {
+  background: var(--color-primary, #6965db);
+  outline: none;
+}
+
+/* Excalidraw hides labels of custom sidebar triggers; show ours. */
+.excalidraw .sidebar-trigger.excalidash-slides-trigger .sidebar-trigger__label {
+  display: block;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.excalidraw.excalidraw--mobile
+  .sidebar-trigger.excalidash-slides-trigger
+  .sidebar-trigger__label {
+  display: none;
+}
+
+/* Slide list scrollbar: Excalidraw makes all scrollbars 4px wide and pale;
+   the slide list gets a wide, high-contrast one that is easy to grab. */
+.excalidraw .excalidash-slides-scroll {
+  scrollbar-gutter: stable;
+}
+
+.excalidraw .excalidash-slides-scroll::-webkit-scrollbar {
+  width: 14px;
+}
+
+.excalidraw .excalidash-slides-scroll::-webkit-scrollbar-track {
+  background: var(--color-surface-low, rgba(0, 0, 0, 0.05));
+  border-left: 1px solid var(--sidebar-border-color, rgba(0, 0, 0, 0.1));
+}
+
+.excalidraw .excalidash-slides-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-primary, #6965db);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 8px;
+  min-height: 40px;
+}
+
+.excalidraw .excalidash-slides-scroll::-webkit-scrollbar-thumb:hover,
+.excalidraw .excalidash-slides-scroll::-webkit-scrollbar-thumb:active {
+  background: var(--color-primary-darker, #5b57d1);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* Firefox has no ::-webkit-scrollbar; use its standard properties there only
+   (in Chrome, scrollbar-color would disable the rules above). */
+@supports not selector(::-webkit-scrollbar) {
+  .excalidraw .excalidash-slides-scroll {
+    scrollbar-width: auto;
+    scrollbar-color: var(--color-primary, #6965db)
+      var(--color-surface-low, rgba(0, 0, 0, 0.05));
+  }
+}
