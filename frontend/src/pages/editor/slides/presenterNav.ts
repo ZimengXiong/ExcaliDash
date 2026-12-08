@@ -6,7 +6,14 @@
  */
 
 export type PresenterCommand =
-  "next" | "prev" | "first" | "last" | "black" | "exit" | "fullscreen";
+  | "next"
+  | "prev"
+  | "first"
+  | "last"
+  | "black"
+  | "exit"
+  | "fullscreen"
+  | "presenterView";
 
 const KEY_COMMANDS: Record<string, PresenterCommand> = {
   ArrowRight: "next",
@@ -20,8 +27,6 @@ const KEY_COMMANDS: Record<string, PresenterCommand> = {
   ArrowUp: "prev",
   PageUp: "prev",
   Backspace: "prev",
-  p: "prev",
-  P: "prev",
   Home: "first",
   End: "last",
   b: "black",
@@ -30,6 +35,8 @@ const KEY_COMMANDS: Record<string, PresenterCommand> = {
   Escape: "exit",
   f: "fullscreen",
   F: "fullscreen",
+  p: "presenterView",
+  P: "presenterView",
 };
 
 /**

@@ -195,7 +195,6 @@ export const computeOrderPatches = (
 };
 
 export const DECK_RATIO_16_9 = 16 / 9;
-export const DECK_RATIO_4_3 = 4 / 3;
 
 /**
  * True when a frame's ratio (width/height) differs from the deck ratio by more
