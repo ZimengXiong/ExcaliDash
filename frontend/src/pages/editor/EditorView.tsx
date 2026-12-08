@@ -23,6 +23,7 @@ import type { UserIdentity } from "../../utils/identity";
 import { UIOptions, validateEmbeddableUrl } from "./shared";
 import type { Peer } from "./useEditorCollaboration";
 import { SlidesSidebar, SlidesTrigger } from "./slides/SlidesPanel";
+import { PresentMenuItem, SlidesPresenter } from "./slides/Presenter";
 
 type EditorViewProps = {
   id?: string;
@@ -366,14 +367,13 @@ export const EditorView: React.FC<EditorViewProps> = ({
           viewModeEnabled={!canEdit || isHistoryOpen}
           renderTopRightUI={() => <SlidesTrigger />}
         >
-          <SlidesSidebar
-            api={slidesAPI}
-            canEdit={canEdit && !isHistoryOpen}
-          />
+          <SlidesSidebar api={slidesAPI} canEdit={canEdit && !isHistoryOpen} />
+          <SlidesPresenter api={slidesAPI} />
           <MainMenu>
             <MainMenu.Item onSelect={onToggleTheme} shortcut="Shift+Alt+D">
               {theme === "dark" ? "Light mode" : "Dark mode"}
             </MainMenu.Item>
+            <PresentMenuItem />
             <MainMenu.DefaultItems.SaveAsImage />
             <MainMenu.DefaultItems.ClearCanvas />
             <MainMenu.DefaultItems.ChangeCanvasBackground />
