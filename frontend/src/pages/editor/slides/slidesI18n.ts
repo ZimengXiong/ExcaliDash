@@ -64,6 +64,15 @@ const en = {
   notesLarger: "Larger notes",
   rendering: "Rendering…",
   blackActive: "Black screen",
+  export: "Export",
+  deckFormat: "Slide format",
+  exportPdf: "Download included slides as PDF",
+  exportPptx:
+    "Download included slides as PowerPoint (.pptx) with speaker notes",
+  exportProgress: "Rendering {done}/{total}…",
+  exportedPdf: "PDF with {count} slides downloaded.",
+  exportedPptx: "PowerPoint file with {count} slides downloaded.",
+  exportFailed: "Export failed. See the browser console for details.",
   readOnly: "Read-only: slide order and notes cannot be changed.",
   resize: "Drag to resize the panel (double-click to reset)",
 };

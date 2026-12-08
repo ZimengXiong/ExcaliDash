@@ -24,6 +24,7 @@ import {
 } from "./slideModel";
 import { focusFrame } from "./focusFrame";
 import { startPresentation } from "./presenterStore";
+import { DeckExportBar } from "./DeckExportBar";
 import { SlideThumbnail } from "./SlideThumbnail";
 import { useSlidesT } from "./slidesI18n";
 import { applyFrameCustomData, useSlides } from "./useSlides";
@@ -58,6 +59,8 @@ export const SlidesTrigger: React.FC = () => {
 type SlidesSidebarProps = {
   api: ExcalidrawImperativeAPI | null;
   canEdit: boolean;
+  /** Used as the file name of PDF / PPTX exports. */
+  drawingName: string;
 };
 
 /**
@@ -68,6 +71,7 @@ type SlidesSidebarProps = {
 export const SlidesSidebar: React.FC<SlidesSidebarProps> = ({
   api,
   canEdit,
+  drawingName,
 }) => {
   const t = useSlidesT();
   const { slides, contentKeys, renderKey } = useSlides(api);
@@ -221,6 +225,13 @@ export const SlidesSidebar: React.FC<SlidesSidebarProps> = ({
             {t("count", { visible: visibleCount, total: slides.length })}
           </p>
         )}
+        {slides.length > 0 ? (
+          <DeckExportBar
+            api={api}
+            drawingName={drawingName}
+            visibleCount={visibleCount}
+          />
+        ) : null}
         {!canEdit && slides.length > 0 ? (
           <p className="text-xs text-amber-700 dark:text-amber-300">
             {t("readOnly")}
