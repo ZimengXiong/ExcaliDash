@@ -82,6 +82,7 @@ Open http://localhost:6767 and create the administrator account. Drawings persis
 - [Accounts, Auth Modes & API Keys](https://excalidash.xyz/guide/authentication): Auth modes, user accounts, password reset email, and scoped REST/Socket.IO API keys.
 - [Configuration & Preferences](https://excalidash.xyz/guide/configuration): Environment variables, Compose overrides, signing secrets, language, appearance, and image optimization.
 - [Real-Time Collaboration & Sharing](https://excalidash.xyz/guide/collaboration): View/edit roles, expiring links, live cursors, follow mode, and API key Socket.IO sync.
+- [Slides & Presenting](https://excalidash.xyz/guide/slides): Frames as slides, speaker notes, full-screen presenting, presenter view on a second screen, and PDF/PPTX export.
 - [Storage, Version History & Backups](https://excalidash.xyz/guide/storage-backups): Docker volumes, drawing snapshots, .excalidash exports, and scheduled SQLite backups.
 - [Local Development](https://excalidash.xyz/develop): Run the backend, frontend, and docs locally with Node.js 24, SQLite, ESLint, and Playwright.
 

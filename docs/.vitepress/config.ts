@@ -457,6 +457,7 @@ export default defineConfig({
           { text: "Accounts & API keys", link: "/guide/authentication" },
           { text: "Configuration", link: "/guide/configuration" },
           { text: "Collaboration & sharing", link: "/guide/collaboration" },
+          { text: "Slides & presenting", link: "/guide/slides" },
           { text: "Storage & backups", link: "/guide/storage-backups" },
         ],
       },

@@ -28,6 +28,11 @@ const Profile = lazy(() =>
 const Admin = lazy(() =>
   import("./pages/Admin").then((m) => ({ default: m.Admin })),
 );
+const PresenterViewPage = lazy(() =>
+  import("./pages/editor/slides/PresenterViewPage").then((m) => ({
+    default: m.PresenterViewPage,
+  })),
+);
 const Login = lazy(() =>
   import("./pages/Login").then((m) => ({ default: m.Login })),
 );
@@ -202,6 +207,10 @@ function App() {
                       }
                     />
                     <Route path="/shared/:id" element={<EditorRoute />} />
+                    <Route
+                      path="/presenter-view"
+                      element={<PresenterViewPage />}
+                    />
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>
                 </Suspense>

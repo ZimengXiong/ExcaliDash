@@ -1,0 +1,223 @@
+/* Slides sidebar: Excalidraw fixes .sidebar width via --right-sidebar-width
+   (302px). The user-chosen width is set inline from JS (usePanelWidth);
+   this is only the value before that runs. */
+.excalidraw .sidebar.excalidash-slides-sidebar {
+  width: 440px;
+  max-width: 85vw;
+  border-left: 2px solid var(--color-primary, #6965db);
+}
+
+.excalidash-slides-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 8px;
+  z-index: 2;
+  cursor: ew-resize;
+  touch-action: none;
+  background: transparent;
+  transition: background-color 120ms;
+}
+
+.excalidash-slides-resize:hover,
+.excalidash-slides-resize:focus-visible,
+.excalidash-slides-resize[data-dragging="true"] {
+  background: var(--color-primary, #6965db);
+  outline: none;
+}
+
+/* Excalidraw hides labels of custom sidebar triggers; show ours. */
+.excalidraw .sidebar-trigger.excalidash-slides-trigger .sidebar-trigger__label {
+  display: block;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.excalidraw.excalidraw--mobile
+  .sidebar-trigger.excalidash-slides-trigger
+  .sidebar-trigger__label {
+  display: none;
+}
+
+/* Slide list scrollbar: Excalidraw makes all scrollbars 4px wide and pale;
+   the slide list gets a wide, high-contrast one that is easy to grab. */
+.excalidraw .excalidash-slides-scroll {
+  scrollbar-gutter: stable;
+}
+
+.excalidraw .excalidash-slides-scroll::-webkit-scrollbar {
+  width: 14px;
+}
+
+.excalidraw .excalidash-slides-scroll::-webkit-scrollbar-track {
+  background: var(--color-surface-low, rgba(0, 0, 0, 0.05));
+  border-left: 1px solid var(--sidebar-border-color, rgba(0, 0, 0, 0.1));
+}
+
+.excalidraw .excalidash-slides-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-primary, #6965db);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 8px;
+  min-height: 40px;
+}
+
+.excalidraw .excalidash-slides-scroll::-webkit-scrollbar-thumb:hover,
+.excalidraw .excalidash-slides-scroll::-webkit-scrollbar-thumb:active {
+  background: var(--color-primary-darker, #5b57d1);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* Firefox has no ::-webkit-scrollbar; use its standard properties there only
+   (in Chrome, scrollbar-color would disable the rules above). */
+@supports not selector(::-webkit-scrollbar) {
+  .excalidraw .excalidash-slides-scroll {
+    scrollbar-width: auto;
+    scrollbar-color: var(--color-primary, #6965db)
+      var(--color-surface-low, rgba(0, 0, 0, 0.05));
+  }
+}
+
+/* Presenter: full-screen overlay, outside .excalidraw (portalled to body). */
+.excalidash-presenter {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  color: #fff;
+  outline: none;
+  user-select: none;
+}
+
+.excalidash-presenter--idle {
+  cursor: none;
+}
+
+/* Fixed 16:9 deck, as large as the screen allows. */
+.excalidash-presenter-stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  overflow: hidden;
+}
+
+.excalidash-presenter-background,
+.excalidash-presenter-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.excalidash-presenter-slide--fade {
+  animation: excalidash-presenter-fade 250ms ease-out;
+}
+
+@keyframes excalidash-presenter-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .excalidash-presenter-slide--fade {
+    animation: none;
+  }
+}
+
+.excalidash-presenter-black {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+
+.excalidash-presenter-message {
+  position: absolute;
+  inset: auto 0 45% 0;
+  text-align: center;
+  font-size: 1.25rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.excalidash-presenter-controls {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  background: rgba(20, 20, 20, 0.8);
+  color: #fff;
+  transition: opacity 200ms;
+}
+
+.excalidash-presenter--idle .excalidash-presenter-controls {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Inline slide SVG: largest box with the frame's proportions that fits the
+   stage, centred; content outside the frame is clipped. */
+.excalidash-presenter-slide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+
+.excalidash-presenter-slide > svg {
+  display: block;
+  overflow: hidden;
+  width: min(100cqw, 100cqh * var(--slide-ratio, 1.7778));
+  height: min(100cqh, 100cqw / var(--slide-ratio, 1.7778));
+}
+
+.excalidash-presenter-notice {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: rgba(180, 83, 9, 0.9);
+  color: #fff;
+  font-size: 0.875rem;
+}
+
+/* Presenter-view window (a popup the editor renders into). */
+.excalidash-presenter-view-body {
+  margin: 0;
+  background: #171717;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+
+/* Presenter-view button when a second screen is attached. */
+.excalidash-presenter-control--highlight {
+  background: rgba(99, 102, 241, 0.85);
+  box-shadow: 0 0 0 2px rgba(165, 180, 252, 0.9);
+}
+
+.excalidash-presenter-control--highlight:hover {
+  background: rgba(79, 70, 229, 0.95);
+}
+
+.excalidash-presenter-notice--info {
+  background: rgba(67, 56, 202, 0.92);
+}
