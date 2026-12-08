@@ -244,8 +244,3 @@ export const renderDeckPage = async (
   );
   return page.toDataURL("image/png");
 };
-
-export const svgToDataUrl = (svg: SVGSVGElement) =>
-  `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-    new XMLSerializer().serializeToString(svg),
-  )}`;
