@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { ShieldCheck, User, UserCog } from "lucide-react";
 import { PasswordRequirements } from "../../components/PasswordRequirements";
 import { PlayfulSelect } from "../../components/PlayfulSelect";
@@ -31,6 +31,7 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
   onSubmit,
   onCancel,
 }) => {
+  const idPrefix = useId();
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
@@ -88,10 +89,14 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
           </p>
         )}
         <div>
-          <label className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2">
+          <label
+            htmlFor={`${idPrefix}-email`}
+            className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2"
+          >
             Email
           </label>
           <input
+            id={`${idPrefix}-email`}
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -100,10 +105,14 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
           />
         </div>
         <div>
-          <label className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2">
+          <label
+            htmlFor={`${idPrefix}-name`}
+            className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2"
+          >
             Name
           </label>
           <input
+            id={`${idPrefix}-name`}
             type="text"
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -112,10 +121,14 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
           />
         </div>
         <div>
-          <label className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2">
+          <label
+            htmlFor={`${idPrefix}-username`}
+            className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2"
+          >
             Username (optional)
           </label>
           <input
+            id={`${idPrefix}-username`}
             type="text"
             value={username}
             onChange={(event) => setUsername(event.target.value)}
@@ -123,10 +136,16 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
           />
         </div>
         <div>
-          <label className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2">
+          <label
+            id={`${idPrefix}-account-type-label`}
+            htmlFor={`${idPrefix}-account-type`}
+            className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2"
+          >
             Account Type
           </label>
           <button
+            id={`${idPrefix}-account-type`}
+            aria-labelledby={`${idPrefix}-account-type-label ${idPrefix}-account-type`}
             type="button"
             onClick={() => {
               const next = !oidcOnly;
@@ -150,10 +169,14 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
         </div>
         {!oidcOnly && (
           <div>
-            <label className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2">
+            <label
+              htmlFor={`${idPrefix}-password`}
+              className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2"
+            >
               Temporary Password
             </label>
             <input
+              id={`${idPrefix}-password`}
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -171,9 +194,9 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
           </div>
         )}
         <div>
-          <label className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2">
+          <span className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2">
             Role
-          </label>
+          </span>
           <PlayfulSelect
             ariaLabel="Role"
             value={role}
@@ -192,10 +215,16 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
         </div>
         <div className="flex flex-col sm:flex-row items-center gap-4 pt-4">
           <div className="flex-1 w-full">
-            <label className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2">
+            <label
+              id={`${idPrefix}-reset-label`}
+              htmlFor={`${idPrefix}-reset`}
+              className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2"
+            >
               Password Reset
             </label>
             <button
+              id={`${idPrefix}-reset`}
+              aria-labelledby={`${idPrefix}-reset-label ${idPrefix}-reset`}
               type="button"
               onClick={() => !oidcOnly && setMustReset(!mustReset)}
               disabled={oidcOnly}
@@ -213,10 +242,16 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
             </button>
           </div>
           <div className="flex-1 w-full">
-            <label className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2">
+            <label
+              id={`${idPrefix}-status-label`}
+              htmlFor={`${idPrefix}-status`}
+              className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2"
+            >
               Account Status
             </label>
             <button
+              id={`${idPrefix}-status`}
+              aria-labelledby={`${idPrefix}-status-label ${idPrefix}-status`}
               type="button"
               onClick={() => setActive(!active)}
               className={`w-full px-4 py-3 rounded-xl border-2 font-bold transition-all text-sm ${
