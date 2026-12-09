@@ -208,7 +208,6 @@ export const createAuthMiddleware = ({
     if (configuredOidcAdminGroups.size === 0) return false;
     if (payload.impersonatorId) return false;
     if (payload.authProvider === "oidc") return true;
-    if (payload.authProvider === "local") return false;
     const linkedOidcIdentity = await prisma.authIdentity.findUnique({
       where: { provider_userId: { provider: "oidc", userId } },
       select: { id: true },

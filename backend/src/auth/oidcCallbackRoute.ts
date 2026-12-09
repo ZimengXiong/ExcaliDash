@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { Prisma } from "../generated/client";
 import { logAuditEvent } from "../utils/audit";
+import { canUseLocalPasswordFlows } from "./localPassword";
 import type { RegisterOidcRoutesDeps } from "./oidcRoutes";
 import { hashTokenForStorage } from "./tokenSecurity";
 import {
@@ -15,6 +16,18 @@ import {
   readClaimByPath,
   readStringClaim,
 } from "./oidcRouteHelpers";
+
+type OidcCallbackErrorCode =
+  "provisioning_disabled" | "local_account_conflict" | "identity_conflict";
+
+class OidcCallbackError extends Error {
+  readonly code: OidcCallbackErrorCode;
+
+  constructor(code: OidcCallbackErrorCode) {
+    super(code);
+    this.code = code;
+  }
+}
 
 type OidcUser = {
   id: string;
@@ -239,21 +252,62 @@ export const registerOidcCallbackRoute = (
             where: { id: linkedIdentity.id },
             data: { lastLoginAt: new Date(), emailAtLink: normalizedEmail },
           });
-          return linkedIdentity.user;
+          let linkedUser: OidcUser = linkedIdentity.user;
+          if (linkedUser.isActive && adminGroups.size > 0) {
+            const nextRole = shouldBeAdmin ? "ADMIN" : "USER";
+            if (linkedUser.role !== nextRole) {
+              linkedUser = await tx.user.update({
+                where: { id: linkedUser.id },
+                data: { role: nextRole },
+                select: userSelect,
+              });
+            }
+          }
+          return linkedUser;
         }
         const existingUser = await tx.user.findUnique({
           where: { email: normalizedEmail },
-          select: userSelect,
+          select: { ...userSelect, passwordHash: true },
         });
         if (existingUser && !existingUser.isActive) {
-          return existingUser;
+          const { passwordHash: _passwordHash, ...inactiveUser } = existingUser;
+          void _passwordHash;
+          return inactiveUser;
         }
         let resolvedUser: OidcUser;
         if (existingUser) {
-          resolvedUser = existingUser;
+          if (
+            canUseLocalPasswordFlows(existingUser) ||
+            existingUser.passwordHash.trim().length > 0
+          ) {
+            throw new OidcCallbackError("local_account_conflict");
+          }
+          const existingProviderIdentity = await tx.authIdentity.findUnique({
+            where: {
+              provider_userId: {
+                provider: OIDC_PROVIDER_KEY,
+                userId: existingUser.id,
+              },
+            },
+            select: { id: true },
+          });
+          if (existingProviderIdentity) {
+            throw new OidcCallbackError("identity_conflict");
+          }
+          await tx.refreshToken.updateMany({
+            where: { userId: existingUser.id, revoked: false },
+            data: { revoked: true },
+          });
+          await tx.apiKey.updateMany({
+            where: { userId: existingUser.id, revokedAt: null },
+            data: { revokedAt: new Date() },
+          });
+          const { passwordHash: _passwordHash, ...oidcOnlyUser } = existingUser;
+          void _passwordHash;
+          resolvedUser = oidcOnlyUser;
         } else {
           if (!jitProvisioningEnabled) {
-            throw new Error("OIDC provisioning disabled");
+            throw new OidcCallbackError("provisioning_disabled");
           }
           const activeUsers = await tx.user.count({
             where: { isActive: true },
@@ -280,37 +334,16 @@ export const registerOidcCallbackRoute = (
           });
           await ensureTrashCollection(tx, resolvedUser.id);
         }
-        const existingProviderIdentity = await tx.authIdentity.findUnique({
-          where: {
-            provider_userId: {
-              provider: OIDC_PROVIDER_KEY,
-              userId: resolvedUser.id,
-            },
+        await tx.authIdentity.create({
+          data: {
+            userId: resolvedUser.id,
+            provider: OIDC_PROVIDER_KEY,
+            issuer,
+            subject,
+            emailAtLink: normalizedEmail,
+            lastLoginAt: new Date(),
           },
-          select: { id: true, issuer: true, subject: true },
         });
-        if (existingProviderIdentity) {
-          await tx.authIdentity.update({
-            where: { id: existingProviderIdentity.id },
-            data: {
-              issuer,
-              subject,
-              emailAtLink: normalizedEmail,
-              lastLoginAt: new Date(),
-            },
-          });
-        } else {
-          await tx.authIdentity.create({
-            data: {
-              userId: resolvedUser.id,
-              provider: OIDC_PROVIDER_KEY,
-              issuer,
-              subject,
-              emailAtLink: normalizedEmail,
-              lastLoginAt: new Date(),
-            },
-          });
-        }
         if (adminGroups.size > 0) {
           const nextRole = shouldBeAdmin ? "ADMIN" : "USER";
           if (resolvedUser.role !== nextRole) {
@@ -370,16 +403,8 @@ export const registerOidcCallbackRoute = (
       }
       return res.redirect(flow.returnTo || "/");
     } catch (error) {
-      if (
-        error instanceof Error &&
-        /OIDC provisioning disabled/i.test(error.message)
-      ) {
-        return redirectToLoginWithError(
-          req,
-          res,
-          "provisioning_disabled",
-          flow.returnTo,
-        );
+      if (error instanceof OidcCallbackError) {
+        return redirectToLoginWithError(req, res, error.code, flow.returnTo);
       }
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
