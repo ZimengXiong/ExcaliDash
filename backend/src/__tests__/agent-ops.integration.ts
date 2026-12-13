@@ -280,6 +280,10 @@ describe("Agent ops engine", () => {
     expect(payload.origin).toBe("agent-ops");
     expect(payload.drawingId).toBe(drawing.id);
     expect(typeof payload.opsBatchId).toBe("string");
+    // Same relay contract as a saved-scene broadcast: an open editor adopts
+    // the committed version instead of saving against a stale one.
+    expect(payload.persisted).toBe(true);
+    expect(payload.version).toBe(res.body.version);
     // The new arrow plus both re-bound endpoints are in the changed set.
     const ids = payload.elements.map((e: any) => e.id);
     expect(ids).toContain("a");

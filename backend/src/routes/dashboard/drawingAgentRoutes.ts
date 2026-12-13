@@ -147,11 +147,15 @@ export const registerDrawingAgentRoutes = (
         const newVersion = result.drawing.version;
 
         // Ride the existing socket relay so open editors render agent edits
-        // live with zero frontend collab changes. Deleted elements travel as
-        // tombstones (isDeleted:true), matching Excalidraw reconciliation.
+        // live. Deleted elements travel as tombstones (isDeleted:true),
+        // matching Excalidraw reconciliation. Like a saved-scene broadcast it
+        // is marked persisted with the committed version, so an open editor
+        // adopts that version instead of saving against a stale one.
         if (io) {
           io.to(`drawing_${id}`).emit("element-update", {
             drawingId: id,
+            persisted: true,
+            version: newVersion,
             elements: changedElements,
             elementOrder: success.orderChanged
               ? success.elements.map((el) => el.id)
