@@ -410,6 +410,7 @@ export const Settings: React.FC = () => {
             <ApiKeysCard
               disabled={mustResetPassword}
               onSuccess={setSettingsSuccess}
+              refreshToken={apiKeysRefresh}
             />
           </div>
         )}
