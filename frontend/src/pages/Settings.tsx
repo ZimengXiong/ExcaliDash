@@ -396,14 +396,6 @@ export const Settings: React.FC = () => {
             </p>
           </div>
         )}{" "}
-        <div className="space-y-10">
-          <McpConnectCard
-            disabled={mustResetPassword}
-            authEnabled={authEnabled}
-            onSuccess={setSettingsSuccess}
-            onApiKeyCreated={() => setApiKeysRefresh((value) => value + 1)}
-          />
-        </div>
         {/* API keys are per-user, so they only exist with auth on. */}
         {authEnabled !== false && (
           <div className="mb-10">
@@ -414,6 +406,14 @@ export const Settings: React.FC = () => {
             />
           </div>
         )}
+        <div className="mb-10">
+          <McpConnectCard
+            disabled={mustResetPassword}
+            authEnabled={authEnabled}
+            onSuccess={setSettingsSuccess}
+            onApiKeyCreated={() => setApiKeysRefresh((value) => value + 1)}
+          />
+        </div>
         <div>
           <SettingsMainGrid
             exportBackup={() => void exportBackup()}
