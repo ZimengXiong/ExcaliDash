@@ -266,6 +266,9 @@ const shouldEnforceHttps =
 if (shouldEnforceHttps) {
   const httpsRedirectPolicy = createHttpsRedirectPolicy(allowedOrigins);
   app.use((req, res, next) => {
+    // The MCP endpoint calls this API over plain-HTTP loopback. A redirect
+    // would send it to the public origin without its Authorization header.
+    if (isInternalMcpRequest(req)) return next();
     const redirectUrl = getHttpsRedirectUrl(req, httpsRedirectPolicy);
     if (!redirectUrl) return next();
     return res.redirect(redirectUrl);
