@@ -169,6 +169,52 @@ describe("connect", () => {
     expect(label.width).toBeGreaterThan(100);
   });
 
+  it("re-measures free text changed by set_text so it is not clipped", () => {
+    const text = {
+      id: "t",
+      type: "text",
+      x: 10,
+      y: 20,
+      width: 22,
+      height: 25,
+      text: "Hi",
+      originalText: "Hi",
+      fontSize: 20,
+      containerId: null,
+      isDeleted: false,
+    };
+    const out = run([text], [
+      { op: "set_text", id: text.id, text: "A much longer line of text" },
+    ]);
+    const updated = out.elements.find((e) => e.id === text.id)!;
+    expect(updated.width).toBeGreaterThan(text.width * 5);
+    expect(updated.x).toBe(10);
+    expect(updated.y).toBe(20);
+  });
+
+  it("keeps an arrow label centred where it was when set_text lengthens it", () => {
+    const first = run(
+      [box("a", 0, 0), box("b", 400, 0)],
+      [{ op: "connect", fromId: "a", toId: "b", label: "go" }],
+    );
+    const arrow = first.elements.find((e) => e.type === "arrow")!;
+    const before = first.elements.find((e) => e.type === "text")!;
+    const out = run(first.elements, [
+      { op: "set_text", id: arrow.id, text: "go when the build is green" },
+    ]);
+    const label = out.elements.find((e) => e.id === before.id)!;
+    expect(label.width).toBeGreaterThan(before.width * 5);
+    // Positions are rounded to whole pixels.
+    expect(label.x + label.width / 2).toBeCloseTo(
+      before.x + before.width / 2,
+      0,
+    );
+    expect(label.y + label.height / 2).toBeCloseTo(
+      before.y + before.height / 2,
+      0,
+    );
+  });
+
   it("keeps a self-connection visible as an unbound arc", () => {
     const out = run(
       [box("a", 0, 0)],

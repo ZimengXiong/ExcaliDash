@@ -20,6 +20,7 @@ import {
   fitLabelInContainer,
   createShapeElement,
   createTextElement,
+  measureText,
   removeBoundElement,
   touchElement,
 } from "./elementFactory";
@@ -262,7 +263,7 @@ const applySetText = (scene: Scene, op: Extract<Op, { op: "set_text" }>) => {
   if (el.type === "text") {
     el.text = text;
     el.originalText = text;
-    const size = createTextElement(0, 0, text, null, el.fontSize ?? 20);
+    const size = measureText(text, el.fontSize ?? 20);
     el.width = size.width;
     el.height = size.height;
     scene.markChanged(el);
@@ -275,7 +276,7 @@ const applySetText = (scene: Scene, op: Extract<Op, { op: "set_text" }>) => {
       label.text = text;
       label.originalText = text;
       const old = { x: label.x + label.width / 2, y: label.y + label.height / 2 };
-      const size = createTextElement(0, 0, text, el.id, label.fontSize ?? 20);
+      const size = measureText(text, label.fontSize ?? 20);
       label.width = size.width;
       label.height = size.height;
       centreLabelOn(label, old.x, old.y);

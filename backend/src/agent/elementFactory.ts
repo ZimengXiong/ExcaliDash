@@ -78,7 +78,8 @@ const CHAR_WIDTH = 0.55;
 // container on every side.
 const BOUND_TEXT_PADDING = 5;
 
-const measureText = (text: string, fontSize: number) => {
+/** Estimated size of `text` at `fontSize`, as createTextElement lays it out. */
+export const measureText = (text: string, fontSize: number) => {
   const lines = text.split("\n");
   return {
     width: Math.max(
