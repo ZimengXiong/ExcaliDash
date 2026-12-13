@@ -29,6 +29,9 @@ vi.mock("../src/pages/settings/AdvancedSettings", () => ({
 vi.mock("../src/pages/profile/ApiKeysCard", () => ({
   ApiKeysCard: () => null,
 }));
+vi.mock("../src/pages/profile/McpConnectCard", () => ({
+  McpConnectCard: () => null,
+}));
 vi.mock("../src/context/ThemeContext", () => ({
   useTheme: () => ({ theme: "light", toggleTheme: vi.fn() }),
 }));
