@@ -382,6 +382,14 @@ export default defineConfig({
     ["meta", { name: "theme-color", content: "#6965db" }],
     ["link", { rel: "icon", href: "/images/logo.png", type: "image/png" }],
     ["link", { rel: "apple-touch-icon", href: "/images/logo.png" }],
+    [
+      "script",
+      {
+        defer: "",
+        src: "https://analytics.alpacawebservices.com/s.js",
+        "data-website-id": "d4fbed15-0988-4dbb-b467-8cc0243424bc",
+      },
+    ],
   ],
   themeConfig: {
     siteTitle: false,
