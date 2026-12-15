@@ -192,6 +192,85 @@ describe("API key authentication", () => {
     expect(stored?.prefix).toBe(apiKeyToken.slice(0, 16));
   });
 
+  it("accepts API key bearer auth for reading drawing files", async () => {
+    const drawing = await prisma.drawing.create({
+      data: {
+        name: "Drawing with image",
+        userId,
+        elements: "[]",
+        appState: "{}",
+      },
+    });
+    const pngBytes = Buffer.from("89504e470d0a1a0a", "hex");
+    await prisma.drawingFile.create({
+      data: {
+        drawingId: drawing.id,
+        fileId: "file-abc-123",
+        mimeType: "image/png",
+        sizeBytes: pngBytes.length,
+        storage: "db",
+        s3Key: null,
+        data: pngBytes,
+      },
+    });
+
+    const okResponse = await request(app)
+      .get(`/files/${drawing.id}/file-abc-123`)
+      .set("Authorization", `Bearer ${apiKeyToken}`);
+    expect(okResponse.status).toBe(200);
+    expect(okResponse.headers["content-type"]).toContain("image/png");
+    expect(Buffer.from(okResponse.body)).toEqual(pngBytes);
+
+    // Another user's API key cannot read a private drawing's file.
+    const otherUserResponse = await request(app)
+      .get(`/files/${drawing.id}/file-abc-123`)
+      .set("Authorization", `Bearer ${adminApiKeyToken}`);
+    expect(otherUserResponse.status).toBe(404);
+
+    // Non-file-content endpoints under /files remain forbidden for API keys.
+    const configResponse = await request(app)
+      .get("/files/config")
+      .set("Authorization", `Bearer ${apiKeyToken}`);
+    expect(configResponse.status).toBe(403);
+  });
+
+  it("rejects API key file read without drawings:read scope", async () => {
+    const drawing = await prisma.drawing.create({
+      data: {
+        name: "Scoped file drawing",
+        userId,
+        elements: "[]",
+        appState: "{}",
+      },
+    });
+    const pngBytes = Buffer.from("89504e470d0a1a0a", "hex");
+    await prisma.drawingFile.create({
+      data: {
+        drawingId: drawing.id,
+        fileId: "file-scope-check",
+        mimeType: "image/png",
+        sizeBytes: pngBytes.length,
+        storage: "db",
+        s3Key: null,
+        data: pngBytes,
+      },
+    });
+    const collectionsOnly = await createApiKeyFixture(
+      prisma,
+      userId,
+      "Collections only",
+    );
+    await prisma.apiKey.update({
+      where: { id: collectionsOnly.id },
+      data: { scopes: JSON.stringify(["collections:read"]) },
+    });
+
+    const response = await request(app)
+      .get(`/files/${drawing.id}/file-scope-check`)
+      .set("Authorization", `Bearer ${collectionsOnly.token}`);
+    expect(response.status).toBe(404);
+  });
+
   it("rejects invalid API keys", async () => {
     const response = await request(app)
       .post("/collections")

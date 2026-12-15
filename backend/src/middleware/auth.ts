@@ -135,6 +135,13 @@ const getApiKeyRouteResource = (
     }
     return null;
   }
+  if (
+    segments[0] === "files" &&
+    segments.length === 3 &&
+    ["GET", "HEAD"].includes(method)
+  ) {
+    return "drawings";
+  }
   return null;
 };
 const getRequiredApiKeyScope = (req: Request): string | null => {
