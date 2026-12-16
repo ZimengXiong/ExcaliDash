@@ -9,6 +9,7 @@ import {
   makeSvgPreview,
   type LegacyExportDrawing,
 } from "./importHelpers";
+import { isDrawingFile } from "./isDrawingFile";
 
 export const EXCALIDASH_REQUIRED_MESSAGE = "A .excalidash file is required.";
 
@@ -26,9 +27,7 @@ export const importDrawings = async (
     error?: string,
   ) => void,
 ) => {
-  const drawingFiles = files.filter(
-    (f) => f.name.endsWith(".json") || f.name.endsWith(".excalidraw"),
-  );
+  const drawingFiles = files.filter(isDrawingFile);
 
   if (drawingFiles.length === 0) {
     return { success: 0, failed: 0, errors: ["No supported files found."] };
@@ -62,7 +61,7 @@ export const importDrawings = async (
         );
 
         const payload = {
-          name: file.name.replace(/\.(json|excalidraw)$/, ""),
+          name: file.name.slice(0, file.name.lastIndexOf(".")),
           elements: extracted.elements,
           appState: extracted.appState,
           files: extracted.files || null,

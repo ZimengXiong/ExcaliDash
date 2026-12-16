@@ -6,6 +6,7 @@ import React, {
   useMemo,
   type ReactNode,
 } from "react";
+import { isDrawingFile } from "../utils/isDrawingFile";
 import { uuidv4 } from "../utils/uuid";
 
 export type UploadStatus =
@@ -85,9 +86,7 @@ export const UploadProvider: React.FC<{ children: ReactNode }> = ({
 
   const uploadFiles = useCallback(
     async (files: File[], targetCollectionId: string | null) => {
-      const supportedFiles = files.filter(
-        (f) => f.name.endsWith(".json") || f.name.endsWith(".excalidraw"),
-      );
+      const supportedFiles = files.filter(isDrawingFile);
       const unsupportedFiles = files.filter((f) => !supportedFiles.includes(f));
 
       const unsupportedTasks: UploadTask[] = unsupportedFiles.map((f) => ({
