@@ -1,4 +1,5 @@
 import express from "express";
+import { containsInsensitive } from "../../config/databaseUrl";
 import {
   buildShareLinkToken,
   hashShareLinkToken,
@@ -40,8 +41,7 @@ export const registerDrawingSharingRoutes = (
       if (!req.user) return res.status(401).json({ error: "Unauthorized" });
 
       const { id } = req.params;
-      const qRaw = typeof req.query.q === "string" ? req.query.q.trim() : "";
-      const q = qRaw.toLowerCase();
+      const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
       if (q.length < 3) return res.json({ users: [] });
 
       const drawing = await prisma.drawing.findUnique({
@@ -57,9 +57,9 @@ export const registerDrawingSharingRoutes = (
           isActive: true,
           id: { not: req.user.id },
           OR: [
-            { email: { contains: q } },
-            { name: { contains: q } },
-            { username: { contains: q } },
+            { email: containsInsensitive(q) },
+            { name: containsInsensitive(q) },
+            { username: containsInsensitive(q) },
           ],
         },
         select: { id: true, name: true, email: true },
