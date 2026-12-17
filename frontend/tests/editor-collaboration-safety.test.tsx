@@ -443,6 +443,28 @@ describe("remote collaboration staging", () => {
     await flushFrames();
     expect(h.refs.latestElementsRef.current).toEqual([first, second]);
   });
+  it("adopts the version and order of a persisted agent-ops packet", async () => {
+    const h = makeHarness();
+    const currentDrawingVersionRef = ref<number | null>(3);
+    Object.assign(h.input, { currentDrawingVersionRef });
+    await mount(h.Harness);
+    const first = element("first", 1);
+    const second = element("second", 1);
+    h.setLive([first, second]);
+    sockets[0].handlers.get("element-update")({
+      elements: [element("second", 2)],
+      elementOrder: ["second", "first"],
+      persisted: true,
+      version: 4,
+      origin: "agent-ops",
+    });
+    await flushFrames();
+    expect(h.refs.latestElementsRef.current.map((el) => el.id)).toEqual([
+      "second",
+      "first",
+    ]);
+    expect(currentDrawingVersionRef.current).toBe(4);
+  });
   it("ignores an old drawing's delayed image hydration after navigation", async () => {
     const h = makeHarness();
     await mount(h.Harness);

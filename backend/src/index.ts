@@ -40,6 +40,7 @@ import {
 import { createDrawingsCacheStore } from "./server/drawingsCache";
 import { registerCsrfProtection } from "./server/csrf";
 import { registerSocketHandlers } from "./server/socket";
+import { isInternalMcpRequest, registerMcpRoutes } from "./server/mcp";
 import {
   createHttpsRedirectPolicy,
   getHttpsRedirectUrl,
@@ -265,6 +266,9 @@ const shouldEnforceHttps =
 if (shouldEnforceHttps) {
   const httpsRedirectPolicy = createHttpsRedirectPolicy(allowedOrigins);
   app.use((req, res, next) => {
+    // The MCP endpoint calls this API over plain-HTTP loopback. A redirect
+    // would send it to the public origin without its Authorization header.
+    if (isInternalMcpRequest(req)) return next();
     const redirectUrl = getHttpsRedirectUrl(req, httpsRedirectPolicy);
     if (!redirectUrl) return next();
     return res.redirect(redirectUrl);
@@ -338,8 +342,13 @@ const generalRateLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   validate: { trustProxy: false, xForwardedForHeader: false },
+  // API calls the MCP endpoint makes on a client's behalf; the client's MCP
+  // request itself is already counted.
+  skip: (req) => isInternalMcpRequest(req),
 });
 app.use(generalRateLimiter);
+// Bearer-only, so it needs no CSRF token; registered before CSRF checks.
+const mcpEndpoint = registerMcpRoutes(app);
 registerCsrfProtection({
   app,
   isAllowedOrigin,
@@ -641,6 +650,10 @@ registerDashboardRoutes(app, {
   revalidateDrawingAccess: socketHandlers.revalidateDrawingAccess,
   revalidateCollectionAccess: socketHandlers.revalidateCollectionAccess,
   io,
+  agentOps: {
+    rateLimitMaxRequests: config.agentOpsRateLimitMax,
+    rateLimitWindowMs: config.agentOpsRateLimitWindowMs,
+  },
 });
 registerFileRoutes(app, { prisma, requireAuth, optionalAuth, asyncHandler });
 registerStorageRoutes(app, {
@@ -705,6 +718,7 @@ if (isMain) {
     shuttingDown = true;
     console.log(`[shutdown] Received ${signal}, shutting down gracefully`);
     clearInterval(snapshotCleanupTimer);
+    void mcpEndpoint.close();
     const forceExit = setTimeout(() => {
       console.error("[shutdown] Forced exit after timeout");
       process.exit(1);

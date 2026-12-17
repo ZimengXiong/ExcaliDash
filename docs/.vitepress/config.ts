@@ -441,6 +441,7 @@ export default defineConfig({
             text: "PostgreSQL & S3 storage",
             link: "/guides/excalidraw-postgresql-s3",
           },
+          { text: "MCP server", link: "/guide/mcp" },
         ],
       },
       {

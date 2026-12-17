@@ -628,6 +628,7 @@ export const useEditorCollaboration = ({
         persisted,
         version,
         appState,
+        origin,
       }: {
         elements: any[];
         files?: Record<string, any>;
@@ -635,6 +636,7 @@ export const useEditorCollaboration = ({
         persisted?: boolean;
         version?: number;
         appState?: Record<string, unknown>;
+        origin?: string;
       }) => {
         stageElements(elements, persisted === true);
         stageFiles(files, persisted === true);
@@ -656,8 +658,11 @@ export const useEditorCollaboration = ({
                 : null;
           }
         }
+        // A saved-scene echo repeats an order this editor may since have
+        // changed locally, so it is ignored. Agent ops are persisted too, but
+        // only carry an order when the agent itself just reordered elements.
         if (
-          !persisted &&
+          (!persisted || origin === "agent-ops") &&
           Array.isArray(elementOrder) &&
           elementOrder.length > 0
         ) {
