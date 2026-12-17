@@ -162,6 +162,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }}
                 className="ui-icon-button h-7 w-7 border-transparent bg-transparent text-slate-400 shadow-none opacity-70 hover:opacity-100 group-hover/header:opacity-100 dark:border-transparent dark:bg-transparent dark:text-neutral-500 dark:shadow-none"
                 title={t("sidebar.newCollection")}
+                aria-label={t("sidebar.newCollection")}
               >
                 <Plus size={14} strokeWidth={2.5} />
               </button>
