@@ -15,6 +15,8 @@ import type * as api from "../../api";
 import { PlayfulSelect } from "../../components/PlayfulSelect";
 import { PlayfulSwitch } from "../../components/PlayfulSwitch";
 import { UpdateSettingsCard } from "./UpdateSettingsCard";
+import { DefaultElementStyleCard } from "./DefaultElementStyleCard";
+import type { DefaultElementStyle } from "../../utils/defaultElementStyle";
 import {
   SettingsCard,
   SettingsRow,
@@ -42,6 +44,8 @@ type SettingsMainGridProps = {
   onCompactSidebarChange: (enabled: boolean) => void;
   appendDroppedDrawings: boolean;
   onAppendDroppedDrawingsChange: (enabled: boolean) => void;
+  defaultElementStyle: DefaultElementStyle | null;
+  onDefaultElementStyleChange: (style: DefaultElementStyle | null) => void;
   updateChannel: api.UpdateChannel;
   updateInfo: api.UpdateInfo | null;
   updateLoading: boolean;
@@ -65,6 +69,8 @@ export const SettingsMainGrid = ({
   onCompactSidebarChange,
   appendDroppedDrawings,
   onAppendDroppedDrawingsChange,
+  defaultElementStyle,
+  onDefaultElementStyleChange,
   updateChannel,
   updateInfo,
   updateLoading,
@@ -165,6 +171,11 @@ export const SettingsMainGrid = ({
           ariaLabel="Toggle appending dropped drawings"
         />
       </SettingsRow>
+
+      <DefaultElementStyleCard
+        style={defaultElementStyle}
+        onChange={onDefaultElementStyleChange}
+      />
 
       <SettingsRow
         icon={imageCompression ? <Zap size={20} /> : <ZapOff size={20} />}

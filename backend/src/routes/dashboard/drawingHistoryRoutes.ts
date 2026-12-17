@@ -6,7 +6,11 @@ import {
 } from "../../authz/sharing";
 import { config } from "../../config";
 import { decodeSnapshotField } from "../../snapshots/snapshotCodec";
-import { applySceneUpdateTx, isVersionConflict } from "./sceneUpdate";
+import {
+  applySceneUpdateTx,
+  carryBoardDefaultElementStyle,
+  isVersionConflict,
+} from "./sceneUpdate";
 import type { DrawingRouteContext } from "./drawingRouteContext";
 
 export const registerDrawingHistoryRoutes = (
@@ -174,10 +178,14 @@ export const registerDrawingHistoryRoutes = (
           drawingId: id,
           parseJsonField,
           versionGuard: drawing.version,
-          mutate: () => ({
+          mutate: (current) => ({
             data: {
               elements: restoredElements,
-              appState: restoredAppState,
+              appState: carryBoardDefaultElementStyle(
+                current.appState,
+                restoredAppState,
+                { keepCurrent: true },
+              ),
               files: restoredFiles,
               preview: null,
             },

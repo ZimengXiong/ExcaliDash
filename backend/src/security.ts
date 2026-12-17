@@ -374,8 +374,46 @@ export const elementSchema = z
     }
     return sanitized;
   });
+// Excalidraw accepts any CSS color from its hex input (it tests the value on a
+// DOM style). Allow hex, keywords and rgb()/hsl() forms, nothing that can carry
+// markup or a url().
+const elementStyleColorSchema = z
+  .string()
+  .max(64)
+  .regex(
+    /^(#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]{3,30}|(rgba?|hsla?)\([0-9a-z.,%\s/+-]{1,48}\))$/i,
+  );
+
+/**
+ * Style that new shapes start with ("default style for new shapes"). Stored
+ * on a board as appState.defaultElementStyle and per user as the
+ * defaultElementStyle preference; the editor maps it onto Excalidraw's
+ * currentItem* appState when a board opens. Ranges cover everything
+ * Excalidraw's own style panel and font-size shortcuts can produce.
+ */
+export const defaultElementStyleSchema = z
+  .object({
+    strokeColor: elementStyleColorSchema.optional(),
+    backgroundColor: elementStyleColorSchema.optional(),
+    fillStyle: z.enum(["hachure", "cross-hatch", "solid", "zigzag"]).optional(),
+    strokeWidth: z.number().finite().positive().max(50).optional(),
+    strokeStyle: z.enum(["solid", "dashed", "dotted"]).optional(),
+    roughness: z.number().int().min(0).max(2).optional(),
+    roundness: z.enum(["sharp", "round"]).optional(),
+    fontFamily: z.number().int().min(1).max(1000).optional(),
+    fontSize: z.number().finite().min(1).max(500).optional(),
+  })
+  .strict()
+  // Only null clears a default; an empty object would clear it silently.
+  .refine((style) => Object.keys(style).length > 0, {
+    message: "defaultElementStyle needs at least one field; use null to clear",
+  });
+
 export const appStateSchema = z
   .object({
+    // null clears the board default; omitting it keeps the stored one (see
+    // carryBoardDefaultElementStyle in routes/dashboard/sceneUpdate.ts).
+    defaultElementStyle: defaultElementStyleSchema.nullable().optional(),
     gridSize: z.number().finite().min(0).max(1000).optional().nullable(),
     gridStep: z.number().finite().min(1).max(1000).optional().nullable(),
     viewBackgroundColor: z.string().optional().nullable(),

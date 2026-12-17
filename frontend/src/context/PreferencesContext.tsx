@@ -27,6 +27,7 @@ const KNOWN_KEYS: PreferenceKey[] = [
   "editorAutoHide",
   "compactSidebar",
   "appendDroppedDrawings",
+  "defaultElementStyle",
 ];
 
 const pickKnown = (source: Partial<Preferences>): Preferences => {

@@ -23,6 +23,7 @@ import {
   readImageCompressionThresholdMb,
   writeImageCompressionThresholdMb,
 } from "../utils/imageCompressionSettings";
+const NO_DEFAULT_ELEMENT_STYLE = {};
 export const Settings: React.FC = () => {
   const [collections, setCollections] = useState<Collection[]>([]);
   const navigate = useNavigate();
@@ -39,6 +40,10 @@ export const Settings: React.FC = () => {
   const [appendDroppedDrawings, setAppendDroppedDrawings] = usePreference(
     "appendDroppedDrawings",
     false,
+  );
+  const [defaultElementStyle, setDefaultElementStyle] = usePreference(
+    "defaultElementStyle",
+    NO_DEFAULT_ELEMENT_STYLE,
   );
   const mustResetPassword = Boolean(user?.mustResetPassword);
   const [settingsSuccess, setSettingsSuccess] = useState("");
@@ -419,6 +424,8 @@ export const Settings: React.FC = () => {
             onCompactSidebarChange={setCompactSidebar}
             appendDroppedDrawings={appendDroppedDrawings}
             onAppendDroppedDrawingsChange={setAppendDroppedDrawings}
+            defaultElementStyle={defaultElementStyle}
+            onDefaultElementStyleChange={setDefaultElementStyle}
             updateChannel={updateChannel}
             updateInfo={updateInfo}
             updateLoading={updateLoading}

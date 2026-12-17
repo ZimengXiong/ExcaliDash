@@ -6,6 +6,7 @@ import { API_URL, api, axios } from "./client";
 import type { DrawingSortField, SortDirection } from "./drawings";
 import { getAuthSessionGeneration } from "../utils/authSession";
 import { isOidcAutoLoginSuppressed } from "../utils/oidcLogout";
+import type { DefaultElementStyle } from "../utils/defaultElementStyle";
 
 const USER_KEY = "excalidash-user";
 const AUTH_ENABLED_CACHE_KEY = "excalidash-auth-enabled";
@@ -68,6 +69,8 @@ export interface UserPreferences {
   editorAutoHide?: boolean;
   compactSidebar?: boolean;
   appendDroppedDrawings?: boolean;
+  // null resets to Excalidraw's own defaults.
+  defaultElementStyle?: DefaultElementStyle | null;
 }
 
 export interface ApiKeyMetadata {
