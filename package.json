@@ -29,7 +29,7 @@
     "eslint": "^9.39.1",
     "globals": "^16.5.0",
     "prettier": "^3.9.0",
-    "typescript-eslint": "^8.46.3",
+    "typescript-eslint": "^8.75.0",
     "vitepress": "^1.6.4"
   },
   "overrides": {
