@@ -221,3 +221,10 @@
 .excalidash-presenter-notice--info {
   background: rgba(67, 56, 202, 0.92);
 }
+
+/* Excalidraw sets white-space: nowrap on its textareas; let speaker notes wrap. */
+.excalidraw textarea.excalidash-slides-notes:not(.excalidraw-wysiwyg) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
+}
