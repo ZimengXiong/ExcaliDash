@@ -188,6 +188,15 @@ const ExcalidrawEditor: React.FC = () => {
       setIsReady,
     });
   useEditorGridStep({ excalidrawAPI, isReady, gridStep });
+  // State mirror of the Excalidraw API so the Slides panel re-renders when it is set.
+  const [slidesAPI, setSlidesAPI] = useState<any>(null);
+  const handleSetExcalidrawAPI = useCallback(
+    (excalidrawApi: any) => {
+      setExcalidrawAPI(excalidrawApi);
+      setSlidesAPI(excalidrawApi);
+    },
+    [setExcalidrawAPI],
+  );
   const persistenceRefs = React.useMemo(
     () => ({
       currentDrawingVersion: currentDrawingVersionRef,
@@ -411,7 +420,8 @@ const ExcalidrawEditor: React.FC = () => {
         onRenameCancel={() => setIsRenaming(false)}
         onRenameStart={handleRenameStart}
         onRenameSubmit={handleRenameSubmit}
-        onSetExcalidrawAPI={setExcalidrawAPI}
+        onSetExcalidrawAPI={handleSetExcalidrawAPI}
+        slidesAPI={isReady ? slidesAPI : null}
         onSetLangCode={setLangCode}
         gridStep={gridStep}
         onSetGridStep={setGridStep}
