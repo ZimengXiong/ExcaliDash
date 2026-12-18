@@ -454,7 +454,7 @@ const NotesField: React.FC<{
         if (event.key === "Escape") event.currentTarget.blur();
       }}
       className={clsx(
-        "w-full resize-y rounded-md border border-gray-300 bg-transparent px-2 py-1.5 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-neutral-600",
+        "excalidash-slides-notes w-full resize-y rounded-md border border-gray-300 bg-transparent px-2 py-1.5 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-neutral-600",
         tall && "h-full min-h-24",
       )}
     />
