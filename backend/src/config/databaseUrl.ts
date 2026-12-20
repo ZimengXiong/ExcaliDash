@@ -40,3 +40,8 @@ export const readDatabaseUrl = (): string =>
 
 export const isPostgresDatabase = (): boolean =>
   /^postgres(?:ql)?:/.test(readDatabaseUrl());
+
+export const containsInsensitive = (value: string): { contains: string } =>
+  isPostgresDatabase()
+    ? ({ contains: value, mode: "insensitive" } as { contains: string })
+    : { contains: value };

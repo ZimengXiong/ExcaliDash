@@ -1,4 +1,5 @@
 import express from "express";
+import { containsInsensitive } from "../../config/databaseUrl";
 import { Prisma, type Drawing } from "../../generated/client";
 import { matchesIfNoneMatch } from "../../server/ifNoneMatch";
 import {
@@ -76,7 +77,7 @@ export const registerDrawingListRoutes = (
           : undefined;
 
       if (searchTerm) {
-        where.name = { contains: searchTerm };
+        where.name = containsInsensitive(searchTerm);
       }
 
       let collectionFilterKey = "default";

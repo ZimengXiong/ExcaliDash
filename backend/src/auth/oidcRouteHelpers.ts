@@ -269,6 +269,10 @@ export const getOidcErrorMessage = (errorCode: string): string => {
       return "Your account is inactive.";
     case "provisioning_disabled":
       return "No account found. Ask an admin to create your account or enable OIDC auto-provisioning.";
+    case "local_account_conflict":
+      return "An account with this email already uses local sign-in. Contact an admin to resolve the conflict.";
+    case "identity_conflict":
+      return "This account is already linked to a different OIDC identity. Contact an admin.";
     case "callback_failed":
       return "OIDC callback validation failed.";
     default:

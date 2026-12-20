@@ -742,7 +742,8 @@ export const useEditorCollaboration = ({
     const onMouseEnter = () => handleActivity(true);
     const onMouseLeave = () => handleActivity(false);
     window.addEventListener("focus", onFocus);
-    window.addEventListener("blur", onBlur);
+    // Capture phase: useKeepTextEditingOnWindowBlur stops later listeners.
+    window.addEventListener("blur", onBlur, true);
     document.addEventListener("mouseenter", onMouseEnter);
     document.addEventListener("mouseleave", onMouseLeave);
     const pendingRemoteElements = pendingRemoteElementsRef.current;
@@ -755,7 +756,7 @@ export const useEditorCollaboration = ({
       emitVisibleBounds.cancel();
       socket.off("disconnect", invalidateCatchup);
       window.removeEventListener("focus", onFocus);
-      window.removeEventListener("blur", onBlur);
+      window.removeEventListener("blur", onBlur, true);
       document.removeEventListener("mouseenter", onMouseEnter);
       document.removeEventListener("mouseleave", onMouseLeave);
       socket.off("presence-update");
