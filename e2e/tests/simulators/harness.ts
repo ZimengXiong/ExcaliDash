@@ -271,7 +271,7 @@ export type Session = {
   newPage(): Promise<Page>;
 };
 
-type OpenSession = (
+export type OpenSession = (
   user: SimUser | null,
   options?: { baseURL?: string; context?: BrowserContextOptions },
 ) => Promise<Session>;

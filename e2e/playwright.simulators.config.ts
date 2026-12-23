@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const nodeStallsOnTraceArchives =
+  Number(process.versions.node.split(".")[0]) >= 26;
+
 export default defineConfig({
   testDir: "./tests/simulators",
   globalSetup: "./global-setup-simulators",
@@ -22,7 +25,7 @@ export default defineConfig({
   timeout: 120_000,
   expect: { timeout: 15_000 },
   use: {
-    trace: "retain-on-failure",
+    trace: nodeStallsOnTraceArchives ? "off" : "retain-on-failure",
     screenshot: "only-on-failure",
     headless: process.env.HEADED !== "true",
   },
