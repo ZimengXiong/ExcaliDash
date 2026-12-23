@@ -144,8 +144,15 @@ describe("board and personal default element style", () => {
     return response.body.appState as Record<string, unknown>;
   };
 
-  const saveAppState = (id: string, appState: unknown) =>
-    authed(agent.put(`/drawings/${id}`)).send({ elements: [], appState });
+  const saveAppState = (
+    id: string,
+    appState: unknown,
+    elements: unknown[] = [],
+  ) => authed(agent.put(`/drawings/${id}`)).send({ elements, appState });
+
+  const editedElements = [
+    { id: "r1", type: "rectangle", x: 0, y: 0, width: 10, height: 10 },
+  ];
 
   it("stores a board default and returns it on read", async () => {
     const id = await createDrawing({ viewBackgroundColor: "#ffffff" });
@@ -239,10 +246,15 @@ describe("board and personal default element style", () => {
       viewBackgroundColor: "#ffffff",
       defaultElementStyle: architectStyle,
     });
-    await saveAppState(id, {
-      viewBackgroundColor: "#f8f9fa",
-      defaultElementStyle: cartoonStyle,
-    });
+    const saved = await saveAppState(
+      id,
+      {
+        viewBackgroundColor: "#f8f9fa",
+        defaultElementStyle: cartoonStyle,
+      },
+      editedElements,
+    );
+    expect(saved.status).toBe(200);
     await restoreOldestSnapshot(id);
     expect(await readAppState(id)).toEqual({
       viewBackgroundColor: "#ffffff",
@@ -255,10 +267,15 @@ describe("board and personal default element style", () => {
       viewBackgroundColor: "#ffffff",
       defaultElementStyle: architectStyle,
     });
-    await saveAppState(id, {
-      viewBackgroundColor: "#ffffff",
-      defaultElementStyle: null,
-    });
+    const saved = await saveAppState(
+      id,
+      {
+        viewBackgroundColor: "#ffffff",
+        defaultElementStyle: null,
+      },
+      editedElements,
+    );
+    expect(saved.status).toBe(200);
     await restoreOldestSnapshot(id);
     expect(await readAppState(id)).toEqual({ viewBackgroundColor: "#ffffff" });
   });

@@ -9,6 +9,7 @@ import {
 } from "@excalidraw/excalidraw";
 import type { OnUserFollowedPayload } from "@excalidraw/excalidraw/types";
 import { toast } from "sonner";
+import { translateCurrent } from "../../i18n";
 import type { UserIdentity } from "../../utils/identity";
 import {
   filesNeedRehydration,
@@ -334,7 +335,7 @@ export const useEditorCollaboration = ({
             if (cancelled) return;
             if (drawing.accessLevel === "view") {
               onReadOnly?.();
-              toast.info("Your access changed to view only.");
+              toast.info(translateCurrent("editor.toast.viewOnly"));
             }
           })
           .catch((error) => {
@@ -358,7 +359,7 @@ export const useEditorCollaboration = ({
         if (cancelled || payload?.drawingId !== drawingId) return;
         if (payload.accessLevel === "view") {
           onReadOnly?.();
-          toast.info("Your access changed to view only.");
+          toast.info(translateCurrent("editor.toast.viewOnly"));
         } else if (payload.accessLevel === "none") {
           // Lock the canvas at once; the access-denied route follows. The
           // server's accompanying `error` event carries the user-facing toast.
@@ -779,9 +780,7 @@ export const useEditorCollaboration = ({
     });
     socket.on("drawing-server-update", (payload: { drawingId?: string }) => {
       if (!payload?.drawingId || payload.drawingId !== drawingId) return;
-      toast.info(
-        "Drawing storage changed on the server. Reloading the editor.",
-      );
+      toast.info(translateCurrent("editor.toast.serverStorageChanged"));
       window.location.reload();
     });
     const handleActivity = (isActive: boolean) => {

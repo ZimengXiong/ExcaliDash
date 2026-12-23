@@ -420,6 +420,7 @@ export const registerDrawingCreateUpdateRoutes = (
               requiredFileIds: requiredFileIdsForUpdate,
             }),
             resultSelect: minimal ? MINIMAL_RESULT_SELECT : undefined,
+            skipUnchangedSnapshot: true,
             snapshotCoalescing:
               snapshotMinIntervalMs > 0
                 ? {

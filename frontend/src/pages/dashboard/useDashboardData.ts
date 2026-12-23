@@ -25,6 +25,7 @@ type ListParams = {
   search: string;
   sortField: DrawingSortField;
   sortDirection: SortDirection;
+  showHidden: boolean;
 };
 
 const MAX_CACHED_LISTS = 24;
@@ -40,6 +41,7 @@ const dashboardListCacheKey = ({
   search,
   sortField,
   sortDirection,
+  showHidden,
 }: ListParams): string =>
   JSON.stringify([
     selectedCollectionId,
@@ -47,6 +49,7 @@ const dashboardListCacheKey = ({
     search,
     sortField,
     sortDirection,
+    showHidden,
   ]);
 
 const writeDashboardListCache = (
@@ -191,6 +194,7 @@ type UseDashboardDataOptions = {
   sortField: DrawingSortField;
   sortDirection: SortDirection;
   pageSize: number;
+  showHidden: boolean;
   onRefreshSuccess?: () => void;
 };
 
@@ -200,6 +204,7 @@ export const useDashboardData = ({
   sortField,
   sortDirection,
   pageSize,
+  showHidden,
   onRefreshSuccess,
 }: UseDashboardDataOptions) => {
   const params: ListParams = {
@@ -207,6 +212,7 @@ export const useDashboardData = ({
     search: debouncedSearch,
     sortField,
     sortDirection,
+    showHidden: selectedCollectionId === "shared" && showHidden,
   };
   const listKey = dashboardListCacheKey(params);
   const initialCached = dashboardListCache.get(listKey);
@@ -323,7 +329,10 @@ export const useDashboardData = ({
         const offset = append ? nextOffset.current : 0;
         const options = { limit: pageSize, offset, sortField, sortDirection };
         const result = await (selectedCollectionId === "shared"
-          ? api.getSharedDrawings(debouncedSearch, options)
+          ? api.getSharedDrawings(debouncedSearch, {
+              ...options,
+              includeHidden: showHidden,
+            })
           : api.getDrawings(debouncedSearch, selectedCollectionId, options));
         if (!isCurrent() || mutationRevision !== drawingMutationRevision)
           return;
@@ -388,6 +397,7 @@ export const useDashboardData = ({
       debouncedSearch,
       selectedCollectionId,
       pageSize,
+      showHidden,
       sortField,
       sortDirection,
       onRefreshSuccess,

@@ -1,5 +1,6 @@
 import React from "react";
 import { Plus } from "lucide-react";
+import { useLocale } from "../../context/useLocale";
 
 interface NewDrawingControlProps {
   disabled: boolean;
@@ -15,6 +16,7 @@ export const NewDrawingControl: React.FC<NewDrawingControlProps> = ({
   onCreate,
   canCreate,
 }) => {
+  const { t } = useLocale();
   return (
     <button
       onClick={() => {
@@ -24,7 +26,7 @@ export const NewDrawingControl: React.FC<NewDrawingControlProps> = ({
       disabled={disabled}
       className="ui-button-primary h-[42px] flex-1 whitespace-nowrap px-5 sm:flex-none"
     >
-      <Plus size={18} strokeWidth={2.5} /> New Drawing
+      <Plus size={18} strokeWidth={2.5} /> {t("dashboard.newDrawing")}
     </button>
   );
 };

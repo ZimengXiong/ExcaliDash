@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import clsx from "clsx";
 import { InlineEditInput } from "../InlineEditInput";
+import { useLocale } from "../../context/useLocale";
 
 interface SidebarItemProps {
   id: string | null;
@@ -35,6 +36,7 @@ export const SidebarItem: React.FC<SidebarItemProps> = ({
   onEditCancel,
   onDrop,
 }) => {
+  const { t } = useLocale();
   const [isDragOver, setIsDragOver] = useState(false);
 
   return (
@@ -46,7 +48,7 @@ export const SidebarItem: React.FC<SidebarItemProps> = ({
             onChange={(e) => onEditChange?.(e.target.value)}
             onCommit={() => onEditCommit?.()}
             onCancel={() => onEditCancel?.()}
-            aria-label="Collection name"
+            aria-label={t("collection.name")}
             className="ui-input w-full font-medium"
           />
         </div>

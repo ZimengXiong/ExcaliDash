@@ -135,7 +135,7 @@ describe("backup export dialogs", () => {
     expect(link.click).toHaveBeenCalledOnce();
     expect(link.download).toMatch(/^excalidash-recovery-.*\.excalidash$/);
     expect(exportDialog().props.title).toBe("Recovery Copy Exported");
-    expect(exportDialog().props.message).toContain("4 missing image(s)");
+    expect(exportDialog().props.message).toContain("4 missing images");
     expect(exportDialog().props.message).toContain("incomplete backup");
   });
 

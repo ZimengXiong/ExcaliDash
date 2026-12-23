@@ -19,6 +19,8 @@ import {
   normalizeDefaultElementStyle,
   type DefaultElementStyle,
 } from "../../utils/defaultElementStyle";
+import { useLocale } from "../../context/useLocale";
+import type { TranslationKey } from "../../i18n";
 import { SettingsRow, settingsButtonClass } from "./SettingsRow";
 
 // What Excalidraw starts with, shown as selected for fields left unset.
@@ -57,11 +59,13 @@ const Field = ({ label, children }: { label: string; children: ReactNode }) => (
 
 const ColorField = ({
   label,
+  customLabel,
   picks,
   value,
   onChange,
 }: {
   label: string;
+  customLabel: string;
   picks: readonly string[];
   value: string;
   onChange: (color: string) => void;
@@ -118,12 +122,12 @@ const ColorField = ({
       ))}
       <label
         className={clsx(itemClass(isCustom), "cursor-pointer gap-1")}
-        title={`Custom ${label.toLowerCase()}`}
+        title={customLabel}
       >
         <input
           ref={inputRef}
           type="color"
-          aria-label={`Custom ${label.toLowerCase()}`}
+          aria-label={customLabel}
           className="h-4 w-5 cursor-pointer border-0 bg-transparent p-0"
           defaultValue={pickerValue}
         />
@@ -136,6 +140,7 @@ export const DefaultElementStyleCard = ({
   style,
   onChange,
 }: DefaultElementStyleCardProps) => {
+  const { t } = useLocale();
   const saved = normalizeDefaultElementStyle(style);
   const current = { ...EXCALIDRAW_DEFAULTS, ...saved };
   const set = <K extends keyof DefaultElementStyle>(
@@ -146,7 +151,9 @@ export const DefaultElementStyleCard = ({
   const options = <K extends keyof DefaultElementStyle>(
     label: string,
     field: K,
-    choices: readonly { value: DefaultElementStyle[K]; label: string }[],
+    choices: readonly ({ value: DefaultElementStyle[K] } & (
+      { label: string } | { labelKey: TranslationKey }
+    ))[],
   ) => (
     <Field label={label}>
       {choices.map((choice) => (
@@ -157,7 +164,7 @@ export const DefaultElementStyleCard = ({
           aria-pressed={current[field] === choice.value}
           onClick={() => set(field, choice.value)}
         >
-          {choice.label}
+          {"labelKey" in choice ? t(choice.labelKey) : choice.label}
         </button>
       ))}
     </Field>
@@ -168,8 +175,8 @@ export const DefaultElementStyleCard = ({
       <SettingsRow
         icon={<Shapes size={20} />}
         tileClassName="border-black bg-lime-400 text-black dark:border-neutral-700 dark:bg-lime-400 dark:text-black"
-        title="Default style for new shapes"
-        description="A board with its own default (set from the board's menu) uses that instead."
+        title={t("settings.defaultStyle.title")}
+        description={t("settings.defaultStyle.description")}
       >
         <button
           type="button"
@@ -177,29 +184,59 @@ export const DefaultElementStyleCard = ({
           disabled={!saved}
           onClick={() => onChange(null)}
         >
-          Reset to app default
+          {t("settings.defaultStyle.reset")}
         </button>
       </SettingsRow>
       <div className="grid gap-3 px-4 pb-4 sm:px-5">
         <ColorField
-          label="Stroke"
+          label={t("settings.defaultStyle.stroke")}
+          customLabel={t("settings.defaultStyle.customStroke")}
           picks={STROKE_COLOR_PICKS}
           value={current.strokeColor}
           onChange={(color) => set("strokeColor", color)}
         />
         <ColorField
-          label="Background"
+          label={t("settings.defaultStyle.background")}
+          customLabel={t("settings.defaultStyle.customBackground")}
           picks={BACKGROUND_COLOR_PICKS}
           value={current.backgroundColor}
           onChange={(color) => set("backgroundColor", color)}
         />
-        {options("Fill", "fillStyle", FILL_STYLE_OPTIONS)}
-        {options("Stroke width", "strokeWidth", STROKE_WIDTH_OPTIONS)}
-        {options("Stroke style", "strokeStyle", STROKE_STYLE_OPTIONS)}
-        {options("Sloppiness", "roughness", ROUGHNESS_OPTIONS)}
-        {options("Edges", "roundness", ROUNDNESS_OPTIONS)}
-        {options("Font family", "fontFamily", FONT_FAMILY_OPTIONS)}
-        {options("Font size", "fontSize", FONT_SIZE_OPTIONS)}
+        {options(
+          t("settings.defaultStyle.fill"),
+          "fillStyle",
+          FILL_STYLE_OPTIONS,
+        )}
+        {options(
+          t("settings.defaultStyle.strokeWidth"),
+          "strokeWidth",
+          STROKE_WIDTH_OPTIONS,
+        )}
+        {options(
+          t("settings.defaultStyle.strokeStyle"),
+          "strokeStyle",
+          STROKE_STYLE_OPTIONS,
+        )}
+        {options(
+          t("settings.defaultStyle.sloppiness"),
+          "roughness",
+          ROUGHNESS_OPTIONS,
+        )}
+        {options(
+          t("settings.defaultStyle.edges"),
+          "roundness",
+          ROUNDNESS_OPTIONS,
+        )}
+        {options(
+          t("settings.defaultStyle.fontFamily"),
+          "fontFamily",
+          FONT_FAMILY_OPTIONS,
+        )}
+        {options(
+          t("settings.defaultStyle.fontSize"),
+          "fontSize",
+          FONT_SIZE_OPTIONS,
+        )}
       </div>
     </div>
   );

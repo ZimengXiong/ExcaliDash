@@ -111,9 +111,9 @@ describe("autosave snapshot coalescing", () => {
 
   it("always snapshots a save that drops many live elements", async () => {
     const drawing = await createDrawing();
-    await save(drawing.id, 1, { elements: elements(10) });
-    // Deleting 1 of 10 is ordinary editing.
-    await save(drawing.id, 2, { elements: elements(9, 1) });
+    await save(drawing.id, 1, { elements: elements(11) });
+    // Deleting 1 of 11 is ordinary editing.
+    await save(drawing.id, 2, { elements: elements(10, 1) });
     // Tombstoning most of the scene keeps the state before it restorable.
     await save(drawing.id, 3, { elements: elements(2, 8) });
     // Clearing what is left is a wipe too.

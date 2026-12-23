@@ -12,10 +12,9 @@ import { SettingsConfirmModals } from "./settings/SettingsConfirmModals";
 import { ApiKeysCard } from "./profile/ApiKeysCard";
 import { Toaster } from "sonner";
 import { displayFontFamily } from "../utils/displayFont";
-import {
-  EXCALIDASH_REQUIRED_MESSAGE,
-  isExcalidashFile,
-} from "../utils/importUtils";
+import { useLocale } from "../context/useLocale";
+import { translateCurrent, type TranslationKey } from "../i18n";
+import { isExcalidashFile } from "../utils/importUtils";
 import { resetImageCompressionMemo } from "../utils/imageCompression";
 import {
   IMAGE_COMPRESSION_ENABLED_KEY,
@@ -27,6 +26,7 @@ const NO_DEFAULT_ELEMENT_STYLE = {};
 export const Settings: React.FC = () => {
   const [collections, setCollections] = useState<Collection[]>([]);
   const navigate = useNavigate();
+  const { t } = useLocale();
   const { theme, themePreference, setThemePreference } = useTheme();
   const { authEnabled, user, authMode } = useAuth();
   const [editorAutoHide, setEditorAutoHide] = usePreference(
@@ -86,11 +86,16 @@ export const Settings: React.FC = () => {
       missingImages: number;
     };
   }>({ isOpen: false, file: null, info: null });
-  const [backupExportDialog, setBackupExportDialog] = useState({
+  const [backupExportDialog, setBackupExportDialog] = useState<{
+    isOpen: boolean;
+    message: string;
+    canRecover: boolean;
+    titleKey: TranslationKey;
+  }>({
     isOpen: false,
     message: "",
     canRecover: false,
-    title: "Backup Export Failed",
+    titleKey: "settings.backup.exportFailedTitle",
   });
   const [backupImportLoading, setBackupImportLoading] = useState(false);
   const [backupImportSuccess, setBackupImportSuccess] = useState(false);
@@ -98,7 +103,8 @@ export const Settings: React.FC = () => {
     isOpen: boolean;
     message: string;
   }>({ isOpen: false, message: "" });
-  const appVersion = import.meta.env.VITE_APP_VERSION || "Unknown version";
+  const appVersion =
+    import.meta.env.VITE_APP_VERSION || t("settings.unknownVersion");
   const buildLabel = import.meta.env.VITE_APP_BUILD_LABEL;
   const isManagedAuthMode = authMode !== "local";
   const UPDATE_CHANNEL_KEY = "excalidash-update-channel";
@@ -162,7 +168,7 @@ export const Settings: React.FC = () => {
         // Ignore unavailable storage in private/embedded contexts.
       }
     } catch (err: unknown) {
-      let message = "Failed to check for updates";
+      let message = translateCurrent("settings.errors.checkUpdates");
       if (api.isAxiosError(err)) {
         message =
           err.response?.data?.message || err.response?.data?.error || message;
@@ -191,7 +197,7 @@ export const Settings: React.FC = () => {
       }
       window.location.reload();
     } catch (err: unknown) {
-      let message = "Failed to update authentication setting";
+      let message = t("settings.errors.updateAuth");
       if (api.isAxiosError(err)) {
         message =
           err.response?.data?.message || err.response?.data?.error || message;
@@ -232,23 +238,29 @@ export const Settings: React.FC = () => {
         response.headers["x-excalidash-exceeds-limit"] ||
         (blob.size > uploadLimit ? "UPLOAD_MAX_MB" : "");
       const limitWarning = exceededLimit
-        ? `This backup is larger than this server's import limit. Raise ${exceededLimit} before importing it.`
+        ? t("settings.backup.importLimit", { variable: exceededLimit })
         : "";
       if (missingImages > 0 || limitWarning) {
-        const recoveryMessage = `Recovery copy downloaded with ${missingImages} missing image(s). Available drawings, history and stored images were preserved. Missing image bytes cannot be recovered from this file. This is an incomplete backup.`;
         setBackupExportDialog({
           isOpen: true,
           canRecover: false,
-          title:
-            missingImages > 0 ? "Recovery Copy Exported" : "Backup Exported",
-          message: [missingImages > 0 ? recoveryMessage : "", limitWarning]
+          titleKey:
+            missingImages > 0
+              ? "settings.backup.recoveredTitle"
+              : "settings.backup.exportedTitle",
+          message: [
+            missingImages > 0
+              ? t("settings.backup.recoveredMessage", { count: missingImages })
+              : "",
+            limitWarning,
+          ]
             .filter(Boolean)
             .join(" "),
         });
       }
     } catch (err: unknown) {
       console.error("Backup export failed:", err);
-      let message = "Failed to export backup. Please try again.";
+      let message = t("settings.errors.exportBackup");
       let canRecover = false;
       if (api.isAxiosError(err)) {
         let data = err.response?.data;
@@ -270,7 +282,7 @@ export const Settings: React.FC = () => {
         isOpen: true,
         message,
         canRecover,
-        title: "Backup Export Failed",
+        titleKey: "settings.backup.exportFailedTitle",
       });
     }
   };
@@ -278,7 +290,7 @@ export const Settings: React.FC = () => {
     if (!isExcalidashFile(file)) {
       setBackupImportError({
         isOpen: true,
-        message: EXCALIDASH_REQUIRED_MESSAGE,
+        message: t("settings.errors.excalidashRequired"),
       });
       return;
     }
@@ -312,7 +324,7 @@ export const Settings: React.FC = () => {
       });
     } catch (err: unknown) {
       console.error("Backup verify failed:", err);
-      let message = "Failed to verify backup file.";
+      let message = t("settings.errors.verifyBackup");
       if (api.isAxiosError(err)) {
         message =
           err.response?.data?.message || err.response?.data?.error || message;
@@ -348,7 +360,7 @@ export const Settings: React.FC = () => {
       });
     } catch (err: unknown) {
       console.error("Legacy DB verify failed:", err);
-      let message = "Failed to verify legacy database file.";
+      let message = t("settings.errors.verifyLegacyDb");
       if (api.isAxiosError(err)) {
         message =
           err.response?.data?.message || err.response?.data?.error || message;
@@ -395,7 +407,7 @@ export const Settings: React.FC = () => {
           style={{ fontFamily: displayFontFamily }}
         >
           {" "}
-          Settings{" "}
+          {t("sidebar.settings")}{" "}
         </h1>{" "}
         {authToggleError && (
           <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800 rounded-xl">
@@ -493,7 +505,7 @@ export const Settings: React.FC = () => {
               isOpen: false,
               message: "",
               canRecover: false,
-              title: "Backup Export Failed",
+              titleKey: "settings.backup.exportFailedTitle",
             })
           }
           exportRecoveryCopy={() => {
@@ -501,7 +513,7 @@ export const Settings: React.FC = () => {
               isOpen: false,
               message: "",
               canRecover: false,
-              title: "Backup Export Failed",
+              titleKey: "settings.backup.exportFailedTitle",
             });
             void exportBackup(true);
           }}

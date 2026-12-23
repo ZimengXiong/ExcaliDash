@@ -13,6 +13,7 @@ import {
 import type { MutableRefObject } from "react";
 import { CaptureUpdateAction } from "@excalidraw/excalidraw";
 import { toast } from "sonner";
+import { translateCurrent } from "../../i18n";
 import { usePreference } from "../../context/PreferencesContext";
 import {
   BOARD_DEFAULT_STYLE_KEY,
@@ -141,13 +142,13 @@ export const useEditorDefaultElementStyle = ({
     );
     if (!style) return;
     if (await saveBoardDefaultStyle(style)) {
-      toast.success("New shapes on this board will start with this style.");
+      toast.success(translateCurrent("editor.boardDefault.saved"));
     }
   };
 
   const handleClearBoardDefaultStyle = async () => {
     if (await saveBoardDefaultStyle(null)) {
-      toast.success("Board default style cleared.");
+      toast.success(translateCurrent("editor.boardDefault.cleared"));
     }
   };
 

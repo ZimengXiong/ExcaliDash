@@ -173,9 +173,12 @@ export async function getDrawings(
 
 export async function getSharedDrawings(
   search?: string,
-  options?: Omit<DrawingQueryOptions, "includeData">,
+  options?: Omit<DrawingQueryOptions, "includeData"> & {
+    includeHidden?: boolean;
+  },
 ): Promise<PaginatedDrawings<DrawingSummary>> {
   const params = buildDrawingParams(search, undefined, options);
+  if (options?.includeHidden) params.includeHidden = "true";
   const response = await api.get<PaginatedDrawings<DrawingSummary>>(
     "/drawings/shared",
     { params },

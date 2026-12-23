@@ -17,7 +17,9 @@ import clsx from "clsx";
 import type { DrawingSortField, SortDirection } from "../../api";
 import type { Collection } from "../../types";
 import { PlayfulSelect } from "../../components/PlayfulSelect";
+import { PlayfulSwitch } from "../../components/PlayfulSwitch";
 import { NewDrawingControl } from "./NewDrawingControl";
+import { useLocale } from "../../context/useLocale";
 
 type SortOption = {
   field: DrawingSortField;
@@ -41,12 +43,14 @@ type DashboardToolbarProps = {
   currentCollection?: Collection;
   showBulkMoveMenu: boolean;
   selectedCount: number;
+  showHidden: boolean;
   collections: Collection[];
   onSearchChange: (value: string) => void;
   onShowSortMenuChange?: (value: boolean) => void;
   onSortFieldChange: (field: DrawingSortField) => void;
   onSortDirectionToggle: () => void;
   onSelectAll: () => void;
+  onShowHiddenChange: (value: boolean) => void;
   onBulkDeleteClick: () => void;
   onBulkDuplicate: () => void;
   onShowBulkMoveMenuChange: (value: boolean) => void;
@@ -70,11 +74,13 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
   currentCollection,
   showBulkMoveMenu,
   selectedCount,
+  showHidden,
   collections,
   onSearchChange,
   onSortFieldChange,
   onSortDirectionToggle,
   onSelectAll,
+  onShowHiddenChange,
   onBulkDeleteClick,
   onBulkDuplicate,
   onShowBulkMoveMenuChange,
@@ -83,6 +89,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
   onCreateDrawing,
   onViewerActionError,
 }) => {
+  const { t } = useLocale();
   const canModifySelection =
     !isSharedView &&
     (!isSharedCollection || currentCollection?.sharedRole === "edit");
@@ -94,8 +101,8 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
           <input
             ref={searchInputRef}
             type="text"
-            placeholder="Search drawings..."
-            aria-label="Search drawings"
+            placeholder={t("dashboard.searchPlaceholder")}
+            aria-label={t("dashboard.searchLabel")}
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
             className="h-[42px] w-full rounded-xl border-2 border-slate-800 bg-white pl-10 pr-12 text-sm text-slate-900 shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] outline-none transition-shadow placeholder:text-slate-400 focus:shadow-[3px_3px_0px_0px_rgba(79,70,229,0.9)] focus-visible:outline-none dark:border-neutral-600 dark:bg-neutral-900 dark:text-white dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.18)] dark:placeholder:text-neutral-500 dark:focus:shadow-[3px_3px_0px_0px_rgba(129,140,248,0.6)]"
@@ -111,7 +118,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
                 onSearchChange("");
                 searchInputRef.current?.focus();
               }}
-              aria-label="Clear search"
+              aria-label={t("dashboard.clearSearch")}
               className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-neutral-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
             >
               <X size={15} strokeWidth={2.5} />
@@ -124,7 +131,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
         </div>
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
           <PlayfulSelect
-            ariaLabel="Sort drawings"
+            ariaLabel={t("dashboard.sort.label")}
             value={sortConfig.field}
             onChange={(value) => onSortFieldChange(value as DrawingSortField)}
             options={sortOptions.map((option) => ({
@@ -141,13 +148,13 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
             className="ui-icon-button h-[42px] w-[42px] text-indigo-600 dark:text-indigo-400"
             title={
               sortConfig.direction === "asc"
-                ? "Sort Ascending"
-                : "Sort Descending"
+                ? t("dashboard.sort.ascending")
+                : t("dashboard.sort.descending")
             }
             aria-label={
               sortConfig.direction === "asc"
-                ? "Sort ascending"
-                : "Sort descending"
+                ? t("dashboard.sort.ascending")
+                : t("dashboard.sort.descending")
             }
           >
             {sortConfig.direction === "asc" ? (
@@ -160,7 +167,11 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
       </div>
       <div className="flex w-full flex-wrap items-center gap-2 sm:flex-nowrap 2xl:w-auto 2xl:justify-end">
         <div className="flex items-center gap-2 sm:mr-1">
-          <div className="ui-button-group" role="group" aria-label="Selection">
+          <div
+            className="ui-button-group"
+            role="group"
+            aria-label={t("dashboard.selection")}
+          >
             <button
               onClick={onSelectAll}
               disabled={sortedDrawingsCount === 0}
@@ -169,8 +180,16 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
                 (allSelected || hasSelection) &&
                   "text-indigo-600 dark:text-indigo-400",
               )}
-              title={allSelected ? "Deselect All" : "Select All"}
-              aria-label={allSelected ? "Deselect all" : "Select all"}
+              title={
+                allSelected
+                  ? t("dashboard.deselectAll")
+                  : t("dashboard.selectAll")
+              }
+              aria-label={
+                allSelected
+                  ? t("dashboard.deselectAll")
+                  : t("dashboard.selectAll")
+              }
             >
               {allSelected ? <CheckSquare size={18} /> : <Square size={18} />}
             </button>
@@ -178,9 +197,15 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
               onClick={onBulkDeleteClick}
               disabled={!hasSelection || !canModifySelection}
               className="ui-button-group-item hover:bg-rose-50 hover:text-rose-600 enabled:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 dark:enabled:text-rose-400"
-              title={isTrashView ? "Delete Permanently" : "Move to Trash"}
+              title={
+                isTrashView
+                  ? t("dashboard.deletePermanently")
+                  : t("dashboard.moveToTrash")
+              }
               aria-label={
-                isTrashView ? "Delete selected permanently" : "Move to trash"
+                isTrashView
+                  ? t("dashboard.deleteSelectedPermanently")
+                  : t("dashboard.moveToTrash")
               }
             >
               <Trash2 size={18} />
@@ -189,8 +214,8 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
               onClick={onBulkDuplicate}
               disabled={!hasSelection || isTrashView || !canModifySelection}
               className="ui-button-group-item"
-              title="Duplicate Selected"
-              aria-label="Duplicate selected"
+              title={t("dashboard.duplicateSelected")}
+              aria-label={t("dashboard.duplicateSelected")}
             >
               <Copy size={18} />
             </button>
@@ -205,8 +230,8 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
                   showBulkMoveMenu &&
                     "bg-indigo-50 text-indigo-600 dark:bg-neutral-700 dark:text-indigo-300",
                 )}
-                title="Move Selected"
-                aria-label="Move selected"
+                title={t("dashboard.moveSelected")}
+                aria-label={t("dashboard.moveSelected")}
                 aria-expanded={showBulkMoveMenu}
               >
                 <FolderInput size={18} />
@@ -219,14 +244,13 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
                   />
                   <div className="ui-menu absolute left-0 top-full z-50 mt-2 max-h-64 w-56 overflow-y-auto custom-scrollbar animate-in fade-in zoom-in-95 duration-100 sm:left-auto sm:right-0">
                     <div className="px-2.5 py-1.5 text-xs font-semibold text-slate-400 dark:text-neutral-500">
-                      Move {selectedCount}{" "}
-                      {selectedCount === 1 ? "drawing" : "drawings"} to…
+                      {t("dashboard.moveItemsTo", { count: selectedCount })}
                     </div>
                     <button
                       onClick={() => onBulkMove(null)}
                       className="ui-menu-item"
                     >
-                      <Inbox size={14} /> Unorganized
+                      <Inbox size={14} /> {t("sidebar.unorganized")}
                     </button>
                     {collections
                       .filter((collection) => collection.id !== "trash")
@@ -247,14 +271,24 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
           </div>
           {hasSelection && (
             <span className="whitespace-nowrap rounded-lg bg-indigo-50 px-2 py-1 text-xs font-bold tabular-nums text-indigo-700 animate-in fade-in zoom-in-95 duration-150 dark:bg-indigo-500/15 dark:text-indigo-300">
-              {selectedCount} selected
+              {t("dashboard.selectedCount", { count: selectedCount })}
             </span>
           )}
         </div>
+        {isSharedView && (
+          <label className="flex h-[42px] items-center gap-2 whitespace-nowrap text-sm font-bold text-slate-700 dark:text-neutral-300">
+            {t("dashboard.showHidden")}
+            <PlayfulSwitch
+              checked={showHidden}
+              onChange={onShowHiddenChange}
+              ariaLabel={t("dashboard.showHidden")}
+            />
+          </label>
+        )}
         <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
           <input
             type="file"
-            accept=".excalidraw,.json"
+            accept=".excalidraw,.json,.png,.svg"
             multiple
             className="hidden"
             id="dashboard-import"
@@ -269,7 +303,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
                 isSharedCollection &&
                 currentCollection?.sharedRole !== "edit"
               ) {
-                onViewerActionError("Viewers can't import drawings");
+                onViewerActionError(t("dashboard.viewerCannotImport"));
                 return;
               }
               document.getElementById("dashboard-import")?.click();
@@ -282,8 +316,10 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
             )}
           >
             <Upload size={17} strokeWidth={2.5} />
-            <span className="sm:hidden">Import</span>
-            <span className="hidden sm:inline">Import drawings</span>
+            <span className="sm:hidden">{t("dashboard.import")}</span>
+            <span className="hidden sm:inline">
+              {t("dashboard.importDrawings")}
+            </span>
           </button>
           <NewDrawingControl
             disabled={isTrashView || isSharedView}
@@ -293,7 +329,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
                 isSharedCollection &&
                 currentCollection?.sharedRole !== "edit"
               ) {
-                onViewerActionError("Viewers can't create new drawings");
+                onViewerActionError(t("dashboard.viewerCannotCreate"));
                 return false;
               }
               return true;

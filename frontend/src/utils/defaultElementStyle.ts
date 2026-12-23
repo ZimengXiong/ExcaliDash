@@ -39,34 +39,34 @@ export const BACKGROUND_COLOR_PICKS = [
 
 // The style panel's choices, in its order and with its labels.
 export const FILL_STYLE_OPTIONS = [
-  { value: "hachure", label: "Hachure" },
-  { value: "cross-hatch", label: "Cross-hatch" },
-  { value: "solid", label: "Solid" },
+  { value: "hachure", labelKey: "settings.defaultStyle.hachure" },
+  { value: "cross-hatch", labelKey: "settings.defaultStyle.crossHatch" },
+  { value: "solid", labelKey: "settings.defaultStyle.fillSolid" },
 ] as const;
 export const STROKE_WIDTH_OPTIONS = [
-  { value: 1, label: "Thin" },
-  { value: 2, label: "Bold" },
-  { value: 4, label: "Extra bold" },
+  { value: 1, labelKey: "settings.defaultStyle.thin" },
+  { value: 2, labelKey: "settings.defaultStyle.bold" },
+  { value: 4, labelKey: "settings.defaultStyle.extraBold" },
 ] as const;
 export const STROKE_STYLE_OPTIONS = [
-  { value: "solid", label: "Solid" },
-  { value: "dashed", label: "Dashed" },
-  { value: "dotted", label: "Dotted" },
+  { value: "solid", labelKey: "settings.defaultStyle.strokeSolid" },
+  { value: "dashed", labelKey: "settings.defaultStyle.dashed" },
+  { value: "dotted", labelKey: "settings.defaultStyle.dotted" },
 ] as const;
 export const ROUGHNESS_OPTIONS = [
-  { value: 0, label: "Architect" },
-  { value: 1, label: "Artist" },
-  { value: 2, label: "Cartoonist" },
+  { value: 0, labelKey: "settings.defaultStyle.architect" },
+  { value: 1, labelKey: "settings.defaultStyle.artist" },
+  { value: 2, labelKey: "settings.defaultStyle.cartoonist" },
 ] as const;
 export const ROUNDNESS_OPTIONS = [
-  { value: "sharp", label: "Sharp" },
-  { value: "round", label: "Round" },
+  { value: "sharp", labelKey: "settings.defaultStyle.sharp" },
+  { value: "round", labelKey: "settings.defaultStyle.round" },
 ] as const;
 // FONT_FAMILY.Excalifont / Nunito / "Comic Shanns".
 export const FONT_FAMILY_OPTIONS = [
-  { value: 5, label: "Hand-drawn" },
-  { value: 6, label: "Normal" },
-  { value: 8, label: "Code" },
+  { value: 5, labelKey: "settings.defaultStyle.handDrawn" },
+  { value: 6, labelKey: "settings.defaultStyle.normal" },
+  { value: 8, labelKey: "settings.defaultStyle.code" },
 ] as const;
 export const FONT_SIZE_OPTIONS = [
   { value: 16, label: "S" },

@@ -3,6 +3,7 @@ import clsx from "clsx";
 import { AlertTriangle, Folder, Inbox, Loader2, Trash2 } from "lucide-react";
 import { DrawingCard } from "../../components/DrawingCard";
 import type { Collection, DrawingSummary } from "../../types";
+import { useLocale } from "../../context/useLocale";
 
 type DragPreviewProps = {
   preview: { drawings: DrawingSummary[]; count: number } | null;
@@ -80,21 +81,24 @@ type FileDropOverlayProps = {
 
 export const FileDropOverlay: React.FC<FileDropOverlayProps> = ({
   viewTitle,
-}) => (
-  <div className="absolute inset-0 z-50 bg-white/80 backdrop-blur-sm border-4 border-dashed border-indigo-400 rounded-3xl flex flex-col items-center justify-center animate-in fade-in duration-200">
-    <div className="bg-indigo-50 p-6 sm:p-8 rounded-full mb-5 sm:mb-6 shadow-sm">
-      <Inbox size={56} className="text-indigo-600 hidden sm:block" />
-      <Inbox size={44} className="text-indigo-600 sm:hidden" />
+}) => {
+  const { t } = useLocale();
+  return (
+    <div className="absolute inset-0 z-50 bg-white/80 backdrop-blur-sm border-4 border-dashed border-indigo-400 rounded-3xl flex flex-col items-center justify-center animate-in fade-in duration-200">
+      <div className="bg-indigo-50 p-6 sm:p-8 rounded-full mb-5 sm:mb-6 shadow-sm">
+        <Inbox size={56} className="text-indigo-600 hidden sm:block" />
+        <Inbox size={44} className="text-indigo-600 sm:hidden" />
+      </div>
+      <h3 className="text-2xl sm:text-3xl font-bold text-slate-800 mb-2 text-center px-4">
+        {t("dashboard.dropFilesTitle")}
+      </h3>
+      <p className="text-slate-500 text-base sm:text-lg max-w-sm sm:max-w-md text-center px-4">
+        {t("dashboard.dropFilesDescription")}
+        <span className="font-bold text-indigo-600 mx-1">{viewTitle}</span>
+      </p>
     </div>
-    <h3 className="text-2xl sm:text-3xl font-bold text-slate-800 mb-2 text-center px-4">
-      Drop files to import
-    </h3>
-    <p className="text-slate-500 text-base sm:text-lg max-w-sm sm:max-w-md text-center px-4">
-      Drop .excalidraw or .json files here to import them into
-      <span className="font-bold text-indigo-600 mx-1">{viewTitle}</span>
-    </p>
-  </div>
-);
+  );
+};
 
 type DrawingsGridProps = {
   drawings: DrawingSummary[];
@@ -112,6 +116,7 @@ type DrawingsGridProps = {
   onRename: (id: string, name: string) => void;
   onDelete: (id: string) => void;
   onHide: (id: string) => void;
+  onUnhide: (id: string) => void;
   onDuplicate: (id: string) => void;
   onMoveToCollection: (id: string, collectionId: string | null) => void;
   onClick: (drawing: DrawingSummary, event: React.MouseEvent) => void;
@@ -136,6 +141,7 @@ export const DrawingsGrid = memo(function DrawingsGrid({
   onRename,
   onDelete,
   onHide,
+  onUnhide,
   onDuplicate,
   onMoveToCollection,
   onClick,
@@ -143,15 +149,16 @@ export const DrawingsGrid = memo(function DrawingsGrid({
   onDragEnd,
   onPreviewReady,
 }: DrawingsGridProps) {
+  const { t } = useLocale();
   if (isLoading && drawings.length === 0) {
     return (
       <div
         className="flex justify-center items-center h-64 text-indigo-600"
         role="status"
-        aria-label="Loading drawings"
+        aria-label={t("dashboard.loadingDrawings")}
       >
         <Loader2 size={32} className="animate-spin" />
-        <span className="sr-only">Loading drawings</span>
+        <span className="sr-only">{t("dashboard.loadingDrawings")}</span>
       </div>
     );
   }
@@ -180,13 +187,15 @@ export const DrawingsGrid = memo(function DrawingsGrid({
             )}
           </div>
           <p className="text-lg font-bold text-slate-700 dark:text-neutral-200">
-            {isTrashView ? "Your trash is empty" : "No drawings found"}
+            {isTrashView
+              ? t("dashboard.trashEmpty")
+              : t("dashboard.noDrawings")}
           </p>
           {!isTrashView && (
             <p className="text-sm mt-1.5 text-slate-500 dark:text-neutral-400 max-w-xs text-center">
               {emptySearch
-                ? `No results for "${emptySearch}"`
-                : "Create a new drawing to get started!"}
+                ? t("dashboard.noResults", { search: emptySearch })
+                : t("dashboard.getStarted")}
             </p>
           )}
           {emptySearch && (
@@ -194,7 +203,7 @@ export const DrawingsGrid = memo(function DrawingsGrid({
               onClick={onClearSearch}
               className="ui-button-secondary mt-4"
             >
-              Clear search
+              {t("dashboard.clearSearch")}
             </button>
           )}
         </div>
@@ -213,6 +222,7 @@ export const DrawingsGrid = memo(function DrawingsGrid({
             onRename={onRename}
             onDelete={onDelete}
             onHide={isSharedView ? onHide : undefined}
+            onUnhide={isSharedView ? onUnhide : undefined}
             onDuplicate={onDuplicate}
             onMoveToCollection={onMoveToCollection}
             onClick={onClick}

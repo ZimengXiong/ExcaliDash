@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Copy,
   Download,
+  Eye,
   EyeOff,
   FolderInput,
   HardDrive,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import type { Collection, DrawingSummary } from "../../types";
 import { CollectionMoveOptions } from "./CollectionMoveOptions";
+import { useLocale } from "../../context/useLocale";
 
 interface DrawingCardContextMenuProps {
   drawing: DrawingSummary;
@@ -31,6 +33,7 @@ interface DrawingCardContextMenuProps {
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
   onHide?: (id: string) => void;
+  onUnhide?: (id: string) => void;
   onManageStorage: () => void;
   onExport: (e: React.MouseEvent) => Promise<void>;
 }
@@ -54,9 +57,12 @@ export const DrawingCardContextMenu: React.FC<DrawingCardContextMenuProps> = ({
   onDuplicate,
   onDelete,
   onHide,
+  onUnhide,
   onManageStorage,
   onExport,
 }) => {
+  const { t } = useLocale();
+  const toggleHidden = drawing.hidden ? onUnhide : onHide;
   const closeTimer = useRef<number | null>(null);
 
   const openSubmenu = () => {
@@ -100,7 +106,7 @@ export const DrawingCardContextMenu: React.FC<DrawingCardContextMenuProps> = ({
           drawing.accessLevel === "edit" ||
           drawing.accessLevel === "owner") ? (
           <button onClick={onRename} className="ui-menu-item">
-            <PenTool size={14} /> Rename
+            <PenTool size={14} /> {t("drawing.menu.rename")}
           </button>
         ) : null}
         {!isShared ? (
@@ -111,7 +117,7 @@ export const DrawingCardContextMenu: React.FC<DrawingCardContextMenuProps> = ({
           >
             <button className="ui-menu-item justify-between">
               <span className="flex items-center gap-2">
-                <FolderInput size={14} /> Move to...
+                <FolderInput size={14} /> {t("drawing.menu.moveTo")}
               </span>
               <ArrowRight size={12} />
             </button>
@@ -154,14 +160,14 @@ export const DrawingCardContextMenu: React.FC<DrawingCardContextMenuProps> = ({
               }}
               className="ui-menu-item"
             >
-              <Copy size={14} /> Duplicate
+              <Copy size={14} /> {t("drawing.menu.duplicate")}
             </button>
           </>
         ) : null}
         {!isShared && storageAvailable ? (
           <>
             <button onClick={onManageStorage} className="ui-menu-item">
-              <HardDrive size={14} /> Manage storage
+              <HardDrive size={14} /> {t("drawing.menu.manageStorage")}
             </button>
             <div className="ui-menu-separator" />
           </>
@@ -176,7 +182,7 @@ export const DrawingCardContextMenu: React.FC<DrawingCardContextMenuProps> = ({
           ) : (
             <Download size={14} />
           )}
-          {isExporting ? "Exporting..." : "Export"}
+          {isExporting ? t("drawing.menu.exporting") : t("drawing.menu.export")}
         </button>
         {exportError && (
           <div className="mx-1 my-1 rounded-lg border-2 border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-600 dark:border-rose-800 dark:bg-rose-900/20 dark:text-rose-400">
@@ -193,21 +199,24 @@ export const DrawingCardContextMenu: React.FC<DrawingCardContextMenuProps> = ({
               }}
               className="ui-menu-item ui-menu-item-danger"
             >
-              <Trash2 size={14} /> Delete
+              <Trash2 size={14} /> {t("common.delete")}
             </button>
           </>
         ) : null}
-        {isShared && onHide ? (
+        {isShared && toggleHidden ? (
           <>
             <div className="ui-menu-separator" />
             <button
               onClick={() => {
-                onHide(drawing.id);
+                toggleHidden(drawing.id);
                 onClose();
               }}
               className="ui-menu-item"
             >
-              <EyeOff size={14} /> Hide from my list
+              {drawing.hidden ? <Eye size={14} /> : <EyeOff size={14} />}
+              {drawing.hidden
+                ? t("drawing.menu.unhide")
+                : t("drawing.menu.hide")}
             </button>
           </>
         ) : null}
