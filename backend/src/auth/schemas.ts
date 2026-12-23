@@ -4,6 +4,7 @@ import {
   config,
   validatePasswordAgainstPolicy,
 } from "../config";
+import { defaultElementStyleSchema } from "../security";
 
 const passwordPolicyMessage = () =>
   buildPasswordPolicyMessage(config.passwordPolicy);
@@ -153,5 +154,7 @@ export const userPreferencesSchema = z
     editorAutoHide: z.boolean().optional(),
     compactSidebar: z.boolean().optional(),
     appendDroppedDrawings: z.boolean().optional(),
+    // null resets to Excalidraw's own defaults.
+    defaultElementStyle: defaultElementStyleSchema.nullable().optional(),
   })
   .strict();

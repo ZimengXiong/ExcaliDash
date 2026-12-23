@@ -17,6 +17,7 @@ import type { DrawingRouteContext } from "./drawingRouteContext";
 import type { SocketState } from "../../server/socketAccess";
 import {
   applySceneUpdateTx,
+  carryBoardDefaultElementStyle,
   countLiveElements,
   isVersionConflict,
 } from "./sceneUpdate";
@@ -407,8 +408,17 @@ export const registerDrawingCreateUpdateRoutes = (
             versionGuard:
               payload.version !== undefined ? payload.version : "optimistic",
             maxRetries: payload.version === undefined ? 2 : 0,
-            mutate: () => ({
-              data,
+            mutate: (current) => ({
+              data:
+                typeof data.appState === "string"
+                  ? {
+                      ...data,
+                      appState: carryBoardDefaultElementStyle(
+                        current.appState,
+                        data.appState,
+                      ),
+                    }
+                  : data,
               incomingFiles: processedFilesForUpdate,
               requiredFileIds: requiredFileIdsForUpdate,
             }),

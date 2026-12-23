@@ -59,6 +59,10 @@ type SceneLoaderParams = {
     elements?: readonly any[],
     files?: Record<string, any> | null,
   ) => readonly any[];
+  // currentItem* appState for the default style new shapes start with.
+  resolveInitialStyleAppState?: (
+    storedAppState: Record<string, unknown> | null | undefined,
+  ) => Record<string, unknown>;
 };
 
 const buildEmptyScene = () => ({
@@ -89,6 +93,7 @@ export const useEditorSceneLoader = ({
   setLoadError,
   recordElementVersion,
   normalizeImageElementStatus,
+  resolveInitialStyleAppState,
 }: SceneLoaderParams) => {
   const resetRefs = useCallback(() => {
     refs.isBootstrappingScene.current = true;
@@ -136,7 +141,14 @@ export const useEditorSceneLoader = ({
     const loadData = async () => {
       if (!id) {
         if (cancelled) return;
-        setInitialData(buildEmptyScene());
+        const emptyScene = buildEmptyScene();
+        setInitialData({
+          ...emptyScene,
+          appState: {
+            ...emptyScene.appState,
+            ...resolveInitialStyleAppState?.(null),
+          },
+        });
         setIsSceneLoading(false);
         return;
       }
@@ -194,7 +206,10 @@ export const useEditorSceneLoader = ({
         refs.latestAppState.current = hydratedAppState;
         setInitialData({
           elements,
-          appState: hydratedAppState,
+          appState: {
+            ...hydratedAppState,
+            ...resolveInitialStyleAppState?.(data.appState),
+          },
           files,
           scrollToContent: true,
         });
@@ -320,6 +335,7 @@ export const useEditorSceneLoader = ({
     recordElementVersion,
     refs,
     resetRefs,
+    resolveInitialStyleAppState,
     setAccessLevel,
     setDrawingName,
     setInitialData,
