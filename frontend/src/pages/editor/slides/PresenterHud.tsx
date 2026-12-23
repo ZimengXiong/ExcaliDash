@@ -5,9 +5,9 @@ import {
   ChevronRight,
   Maximize,
   Minimize,
-  MonitorSpeaker,
+  MonitorOff,
   NotepadText,
-  Square,
+  ScreenShare,
   X,
 } from "lucide-react";
 import clsx from "clsx";
@@ -15,7 +15,7 @@ import { useLocale } from "../../../context/useLocale";
 
 type PresenterHudProps = {
   controlsRef: React.RefObject<HTMLDivElement>;
-  position: number;
+  index: number;
   total: number;
   notes: string | null;
   notesOpen: boolean;
@@ -36,7 +36,7 @@ type PresenterHudProps = {
 
 export const PresenterHud: React.FC<PresenterHudProps> = ({
   controlsRef,
-  position,
+  index,
   total,
   notes,
   notesOpen,
@@ -77,13 +77,21 @@ export const PresenterHud: React.FC<PresenterHudProps> = ({
         ref={controlsRef}
         className="excalidash-presenter-surface excalidash-presenter-controls"
       >
-        <HudButton title={t("slides.show.previous")} onClick={onPrev}>
+        <HudButton
+          title={t("slides.show.previous")}
+          disabled={index <= 0}
+          onClick={onPrev}
+        >
           <ChevronLeft size={20} />
         </HudButton>
         <span className="min-w-14 text-center text-sm font-bold tabular-nums">
-          {position} / {total}
+          {index < total ? `${index + 1} / ${total}` : t("slides.show.ended")}
         </span>
-        <HudButton title={t("slides.show.next")} onClick={onNext}>
+        <HudButton
+          title={t("slides.show.next")}
+          disabled={index >= total}
+          onClick={onNext}
+        >
           <ChevronRight size={20} />
         </HudButton>
         <HudSeparator />
@@ -104,7 +112,7 @@ export const PresenterHud: React.FC<PresenterHudProps> = ({
           highlight={secondScreen}
           onClick={onOpenView}
         >
-          <MonitorSpeaker size={18} />
+          <ScreenShare size={18} />
         </HudButton>
         <HudSeparator />
         <HudButton
@@ -119,7 +127,7 @@ export const PresenterHud: React.FC<PresenterHudProps> = ({
           pressed={black}
           onClick={onToggleBlack}
         >
-          <Square size={16} fill="currentColor" />
+          <MonitorOff size={18} />
         </HudButton>
         <HudButton
           title={t("slides.show.fullscreen")}
@@ -137,7 +145,7 @@ export const PresenterHud: React.FC<PresenterHudProps> = ({
 };
 
 const HudSeparator: React.FC = () => (
-  <span className="mx-1 h-6 w-0.5 shrink-0 rounded-full bg-slate-200 max-[480px]:hidden dark:bg-neutral-700" />
+  <span className="mx-1 h-6 w-0.5 shrink-0 rounded-full bg-slate-200 max-[480px]:hidden dark:bg-neutral-600" />
 );
 
 const HudButton: React.FC<{
@@ -145,21 +153,24 @@ const HudButton: React.FC<{
   onClick: () => void;
   pressed?: boolean;
   highlight?: boolean;
+  disabled?: boolean;
   children: React.ReactNode;
-}> = ({ title, onClick, pressed, highlight, children }) => (
+}> = ({ title, onClick, pressed, highlight, disabled, children }) => (
   <button
     type="button"
     title={title}
     aria-label={title}
     aria-pressed={pressed}
+    disabled={disabled}
     onClick={onClick}
     className={clsx(
-      "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors max-[480px]:w-8",
-      highlight
-        ? "bg-indigo-600 text-white hover:bg-indigo-500 dark:bg-indigo-500 dark:hover:bg-indigo-400"
-        : pressed
-          ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300"
-          : "hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-neutral-800 dark:hover:text-indigo-300",
+      "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors disabled:pointer-events-none disabled:text-slate-300 max-[480px]:w-8 dark:disabled:text-neutral-600",
+      pressed
+        ? "bg-indigo-600 text-white hover:bg-indigo-500"
+        : "hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-neutral-700 dark:hover:text-indigo-300",
+      highlight &&
+        !pressed &&
+        "text-indigo-600 ring-2 ring-inset ring-indigo-600 dark:text-indigo-300 dark:ring-indigo-400",
     )}
   >
     {children}

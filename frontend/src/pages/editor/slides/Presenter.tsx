@@ -573,7 +573,7 @@ const PresenterOverlay: React.FC<{
       {black ? <div className="excalidash-presenter-black" /> : null}
       <PresenterHud
         controlsRef={controlsRef}
-        position={Math.min(shownIndex + 1, total)}
+        index={shownIndex}
         total={total}
         notes={current?.notes ?? null}
         notesOpen={notesOpen}

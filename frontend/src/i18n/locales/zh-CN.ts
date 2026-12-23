@@ -700,6 +700,7 @@ export const zhCN: LocaleMessages = {
   "slides.export.failed": "导出失败。详情请查看浏览器控制台。",
   "slides.show.none": "没有可演示的幻灯片。请至少包含一个画框。",
   "slides.show.end": "幻灯片放映结束。按 Esc 退出。",
+  "slides.show.ended": "结束",
   "slides.show.renderFailed": "无法渲染此幻灯片。",
   "slides.show.previous": "上一张（←、PageUp）",
   "slides.show.next": "下一张（→、空格、PageDown）",

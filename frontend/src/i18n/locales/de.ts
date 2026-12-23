@@ -804,6 +804,7 @@ export const de: LocaleMessages = {
   "slides.show.none":
     "Keine Folien zum Präsentieren. Nehmen Sie mindestens einen Rahmen auf.",
   "slides.show.end": "Ende der Präsentation. Zum Beenden Esc drücken.",
+  "slides.show.ended": "Ende",
   "slides.show.renderFailed": "Diese Folie konnte nicht dargestellt werden.",
   "slides.show.previous": "Zurück (←, Bild auf)",
   "slides.show.next": "Weiter (→, Leertaste, Bild ab)",

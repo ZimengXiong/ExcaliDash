@@ -745,6 +745,7 @@ export const en = {
   "slides.export.failed": "Export failed. See the browser console for details.",
   "slides.show.none": "No slides to present. Include at least one frame.",
   "slides.show.end": "End of slide show. Press Esc to exit.",
+  "slides.show.ended": "End",
   "slides.show.renderFailed": "This slide could not be rendered.",
   "slides.show.previous": "Previous (←, PageUp)",
   "slides.show.next": "Next (→, Space, PageDown)",

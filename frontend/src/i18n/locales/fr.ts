@@ -802,6 +802,7 @@ export const fr: LocaleMessages = {
   "slides.show.none":
     "Aucune diapositive à présenter. Incluez au moins un cadre.",
   "slides.show.end": "Fin du diaporama. Appuyez sur Échap pour quitter.",
+  "slides.show.ended": "Fin",
   "slides.show.renderFailed": "Impossible d'afficher cette diapositive.",
   "slides.show.previous": "Précédente (←, Page préc.)",
   "slides.show.next": "Suivante (→, Espace, Page suiv.)",

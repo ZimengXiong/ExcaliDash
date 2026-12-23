@@ -763,6 +763,7 @@ export const ja: LocaleMessages = {
   "slides.show.none":
     "発表するスライドがありません。フレームを 1 つ以上含めてください。",
   "slides.show.end": "スライドショーは終わりです。Esc キーで終了します。",
+  "slides.show.ended": "終了",
   "slides.show.renderFailed": "このスライドを表示できませんでした。",
   "slides.show.previous": "前へ（←、PageUp）",
   "slides.show.next": "次へ（→、Space、PageDown）",

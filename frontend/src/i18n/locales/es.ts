@@ -791,6 +791,7 @@ export const es: LocaleMessages = {
   "slides.show.none":
     "No hay diapositivas para presentar. Incluye al menos un marco.",
   "slides.show.end": "Fin de la presentación. Pulsa Esc para salir.",
+  "slides.show.ended": "Fin",
   "slides.show.renderFailed": "No se pudo mostrar esta diapositiva.",
   "slides.show.previous": "Anterior (←, Re Pág)",
   "slides.show.next": "Siguiente (→, Espacio, Av Pág)",

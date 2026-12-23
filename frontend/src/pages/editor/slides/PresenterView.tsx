@@ -2,12 +2,13 @@ import React, { useEffect, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
+  Clock,
   Minus,
+  MonitorOff,
   Pause,
   Play,
   Plus,
   RotateCcw,
-  Square,
   X,
 } from "lucide-react";
 import clsx from "clsx";
@@ -63,11 +64,6 @@ export type PresenterViewProps = {
   audienceFullscreen: boolean;
 };
 
-/**
- * Presenter view, rendered into the presenter-view window: current and next
- * slide, speaker notes, timer and clock. Navigation drives the same state as
- * the audience view.
- */
 export const PresenterView: React.FC<PresenterViewProps> = ({
   langCode,
   index,
@@ -112,186 +108,256 @@ export const PresenterView: React.FC<PresenterViewProps> = ({
     slide.frame.name || t("slides.untitled", { n: position + 1 });
 
   return (
-    <div className="flex h-screen flex-col gap-3 bg-neutral-900 p-4 text-neutral-100">
-      <header className="flex flex-wrap items-center gap-3">
-        <div
-          className={clsx(
-            "font-mono text-4xl font-semibold tabular-nums",
-            paused && "text-amber-400",
-          )}
-          aria-label={t("slides.view.elapsed")}
-          title={t("slides.view.elapsed")}
+    <div className="flex h-screen flex-col gap-4 overflow-y-auto bg-slate-50 p-5 text-slate-900 max-md:pb-40 dark:bg-neutral-950 dark:text-neutral-100">
+      {audienceFullscreen ? null : (
+        <p
+          role="status"
+          className="rounded-xl border-2 border-slate-800 bg-amber-300 px-4 py-2 text-center text-sm font-semibold text-slate-900 text-balance"
         >
-          {formatDuration(elapsedMs(timer, now))}
-        </div>
-        <ViewButton
-          title={
-            paused ? t("slides.view.timerResume") : t("slides.view.timerPause")
-          }
-          onClick={onTimerToggle}
-        >
-          {paused ? <Play size={18} /> : <Pause size={18} />}
-        </ViewButton>
-        <ViewButton title={t("slides.view.timerReset")} onClick={onTimerReset}>
-          <RotateCcw size={18} />
-        </ViewButton>
-        <div className="ml-4 text-2xl tabular-nums text-neutral-400">
-          {clock}
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          {black ? (
-            <span className="rounded bg-neutral-700 px-2 py-1 text-xs font-semibold uppercase tracking-wide">
-              {t("slides.view.black")}
-            </span>
-          ) : null}
-          {audienceFullscreen ? null : (
-            <span
-              className="max-w-xs rounded bg-amber-600/90 px-2 py-1 text-xs font-semibold"
-              role="status"
-            >
-              {t("slides.view.notFullscreen")}
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={onEnd}
-            className="flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold hover:bg-red-700"
-          >
-            <X size={16} />
-            {t("slides.view.end")}
-          </button>
-        </div>
-      </header>
-
-      <main className="grid min-h-0 flex-1 grid-cols-[3fr_2fr] gap-4">
-        <section className="flex min-h-0 flex-col gap-2">
-          <h2 className="text-sm uppercase tracking-wide text-neutral-400">
-            {t("slides.view.current")}
-            {current ? ` · ${label(current, index)}` : ""}
-          </h2>
-          <SlideImage
-            image={currentImage}
-            emptyText={current ? null : t("slides.show.end")}
-            renderingText={t("slides.view.rendering")}
-            failedText={t("slides.show.renderFailed")}
-            highlight
+          {t("slides.view.notFullscreen")}
+        </p>
+      )}
+      <main className="grid flex-1 grid-cols-[3fr_2fr] gap-6 max-md:flex-none max-md:grid-cols-1">
+        <section className="flex min-w-0 flex-col gap-2">
+          <SectionLabel
+            text={t("slides.view.current")}
+            detail={current ? label(current, index) : null}
           />
-        </section>
-        <section className="flex min-h-0 flex-col gap-2">
-          <h2 className="text-sm uppercase tracking-wide text-neutral-400">
-            {t("slides.view.next")}
-            {next ? ` · ${label(next, index + 1)}` : ""}
-          </h2>
-          <div className="w-full">
-            <SlideImage
-              image={nextImage}
-              emptyText={next ? null : t("slides.show.end")}
-              renderingText={t("slides.view.rendering")}
-              failedText={t("slides.show.renderFailed")}
-            />
-          </div>
-          <div className="mt-2 flex items-center gap-2">
-            <h2 className="text-sm uppercase tracking-wide text-neutral-400">
-              {t("slides.notes")}
-            </h2>
-            <div className="ml-auto flex items-center gap-1">
-              <ViewButton
-                title={t("slides.view.notesSmaller")}
-                onClick={() => changeNotesSize(-2)}
-              >
-                <Minus size={16} />
-              </ViewButton>
-              <ViewButton
-                title={t("slides.view.notesLarger")}
-                onClick={() => changeNotesSize(2)}
-              >
-                <Plus size={16} />
-              </ViewButton>
-            </div>
-          </div>
+          <SlidePreview
+            image={current ? currentImage : null}
+            className="max-h-[56vh]"
+            cover={
+              black ? (
+                <span className="font-display flex items-center gap-3 text-2xl">
+                  <MonitorOff size={24} />
+                  {t("slides.view.black")}
+                </span>
+              ) : current ? null : (
+                <span className="font-display text-2xl">
+                  {t(total > 0 ? "slides.show.end" : "slides.show.none")}
+                </span>
+              )
+            }
+          />
+          <SectionLabel className="mt-3" text={t("slides.notes")}>
+            <button
+              type="button"
+              title={t("slides.view.notesSmaller")}
+              aria-label={t("slides.view.notesSmaller")}
+              disabled={notesSize <= NOTES_SIZE_MIN}
+              onClick={() => changeNotesSize(-2)}
+              className="ui-icon-button h-8 w-8 rounded-lg"
+            >
+              <Minus size={16} />
+            </button>
+            <button
+              type="button"
+              title={t("slides.view.notesLarger")}
+              aria-label={t("slides.view.notesLarger")}
+              disabled={notesSize >= NOTES_SIZE_MAX}
+              onClick={() => changeNotesSize(2)}
+              className="ui-icon-button h-8 w-8 rounded-lg"
+            >
+              <Plus size={16} />
+            </button>
+          </SectionLabel>
           <div
-            className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap rounded-lg bg-neutral-800 p-4 leading-snug"
+            className="ui-card custom-scrollbar min-h-28 flex-1 basis-0 overflow-y-auto whitespace-pre-wrap px-5 py-4 leading-snug [overflow-wrap:anywhere] max-md:flex-none dark:border-neutral-600"
             style={{ fontSize: `${notesSize}px` }}
           >
             {current?.notes ? (
               current.notes
-            ) : (
-              <span className="text-neutral-500">
+            ) : current ? (
+              <span className="text-slate-500 dark:text-neutral-400">
                 {t("slides.show.noNotes")}
               </span>
-            )}
+            ) : null}
+          </div>
+        </section>
+
+        <section className="flex min-w-0 flex-col gap-2">
+          <SectionLabel
+            text={t("slides.view.next")}
+            detail={next ? label(next, index + 1) : null}
+          />
+          <SlidePreview
+            image={next ? nextImage : null}
+            className="max-h-[34vh]"
+            empty={
+              next ? null : (
+                <span className="text-sm font-semibold text-slate-500 dark:text-neutral-400">
+                  {current ? t("slides.show.ended") : null}
+                </span>
+              )
+            }
+          />
+          <SectionLabel className="mt-3" text={t("slides.view.elapsed")}>
+            <span className="flex items-center gap-2 text-lg font-semibold tabular-nums text-slate-600 dark:text-neutral-300">
+              <Clock size={18} />
+              {clock}
+            </span>
+          </SectionLabel>
+          <div className="ui-card flex items-center gap-3 px-5 py-4 dark:border-neutral-600">
+            <span
+              className={clsx(
+                "min-w-0 flex-1 text-5xl font-bold tabular-nums",
+                paused && "text-amber-600 dark:text-amber-400",
+              )}
+            >
+              {formatDuration(elapsedMs(timer, now))}
+            </span>
+            <ViewButton
+              title={t(
+                paused ? "slides.view.timerResume" : "slides.view.timerPause",
+              )}
+              onClick={onTimerToggle}
+            >
+              {paused ? <Play size={18} /> : <Pause size={18} />}
+            </ViewButton>
+            <ViewButton
+              title={t("slides.view.timerReset")}
+              onClick={onTimerReset}
+            >
+              <RotateCcw size={18} />
+            </ViewButton>
+          </div>
+          <div className="mt-auto flex flex-col gap-3 pt-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:border-t-2 max-md:border-slate-800 max-md:bg-white max-md:p-4 dark:max-md:border-neutral-600 dark:max-md:bg-neutral-900">
+            <div className="flex items-center gap-3">
+              <ViewButton
+                title={t("slides.show.previous")}
+                disabled={index <= 0}
+                onClick={onPrev}
+              >
+                <ChevronLeft size={24} />
+              </ViewButton>
+              <span className="min-w-16 text-center text-xl font-bold tabular-nums">
+                {current ? `${index + 1} / ${total}` : t("slides.show.ended")}
+              </span>
+              <button
+                type="button"
+                title={t("slides.show.next")}
+                disabled={!current}
+                onClick={onNext}
+                className="ui-button-primary h-12 min-w-0 flex-1 text-base"
+              >
+                <span className="truncate">{t("slides.view.next")}</span>
+                <ChevronRight size={22} className="shrink-0" />
+              </button>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <ViewButton
+                title={t("slides.show.black")}
+                pressed={black}
+                onClick={onBlack}
+              >
+                <MonitorOff size={20} />
+              </ViewButton>
+              <span
+                className={clsx(
+                  "text-2xl font-bold tabular-nums md:hidden",
+                  paused && "text-amber-600 dark:text-amber-400",
+                )}
+              >
+                {formatDuration(elapsedMs(timer, now))}
+              </span>
+              <button
+                type="button"
+                onClick={onEnd}
+                className="ui-button-danger h-12 min-w-0 bg-rose-600 px-4 hover:bg-rose-500"
+              >
+                <X size={18} className="shrink-0" />
+                <span className="truncate">{t("slides.view.end")}</span>
+              </button>
+            </div>
           </div>
         </section>
       </main>
-
-      <footer className="flex items-center justify-center gap-3">
-        <ViewButton title={t("slides.show.previous")} onClick={onPrev} large>
-          <ChevronLeft size={28} />
-        </ViewButton>
-        <span className="min-w-24 text-center text-xl tabular-nums">
-          {Math.min(index + 1, total)} / {total}
-        </span>
-        <ViewButton title={t("slides.show.next")} onClick={onNext} large>
-          <ChevronRight size={28} />
-        </ViewButton>
-        <ViewButton
-          title={t("slides.show.black")}
-          onClick={onBlack}
-          pressed={black}
-        >
-          <Square size={18} />
-        </ViewButton>
-      </footer>
     </div>
   );
 };
 
-const SlideImage: React.FC<{
-  image: string | null | undefined;
-  /** Text when there is no slide (end of show); null when there is one. */
-  emptyText: string | null;
-  renderingText: string;
-  failedText: string;
-  highlight?: boolean;
-}> = ({ image, emptyText, renderingText, failedText, highlight }) => (
-  <div
-    className={clsx(
-      "flex aspect-video max-h-full w-full items-center justify-center overflow-hidden rounded-lg bg-black",
-      highlight && "ring-2 ring-indigo-500",
-    )}
-  >
-    {image && emptyText === null ? (
-      <img
-        src={image}
-        alt=""
-        className="max-h-full max-w-full object-contain"
-        draggable={false}
-      />
-    ) : (
-      <span className="text-sm text-neutral-500">
-        {emptyText ?? (image === undefined ? renderingText : failedText)}
-      </span>
-    )}
+const SectionLabel: React.FC<{
+  text: string;
+  detail?: string | null;
+  className?: string;
+  children?: React.ReactNode;
+}> = ({ text, detail, className, children }) => (
+  <div className={clsx("flex h-8 shrink-0 items-center gap-2", className)}>
+    <h2 className="font-display shrink-0 text-xl">{text}</h2>
+    <span className="min-w-0 flex-1 truncate pl-1 text-sm font-semibold text-slate-500 dark:text-neutral-400">
+      {detail}
+    </span>
+    {children}
   </div>
 );
+
+const SlidePreview: React.FC<{
+  image: string | null | undefined;
+  className: string;
+  cover?: React.ReactNode;
+  empty?: React.ReactNode;
+}> = ({ image, className, cover, empty }) => {
+  const { t } = useLocale();
+  return (
+    <div
+      className={clsx(
+        "ui-card shrink-0 overflow-hidden dark:border-neutral-600",
+        empty
+          ? "border-dashed shadow-none dark:shadow-none"
+          : "bg-slate-200 dark:bg-black",
+      )}
+    >
+      <div
+        className={clsx(
+          "relative flex aspect-video w-full items-center justify-center",
+          className,
+        )}
+      >
+        {empty ??
+          (image ? (
+            <img
+              src={image}
+              alt=""
+              className="max-h-full max-w-full object-contain"
+              draggable={false}
+            />
+          ) : (
+            <span className="text-sm font-semibold text-slate-600 dark:text-neutral-400">
+              {t(
+                image === undefined
+                  ? "slides.view.rendering"
+                  : "slides.show.renderFailed",
+              )}
+            </span>
+          ))}
+        {cover ? (
+          <div className="absolute inset-0 flex items-center justify-center bg-black p-6 text-center text-white">
+            {cover}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+};
 
 const ViewButton: React.FC<{
   title: string;
   onClick: () => void;
   pressed?: boolean;
-  large?: boolean;
+  disabled?: boolean;
   children: React.ReactNode;
-}> = ({ title, onClick, pressed, large, children }) => (
+}> = ({ title, onClick, pressed, disabled, children }) => (
   <button
     type="button"
     title={title}
     aria-label={title}
     aria-pressed={pressed}
+    disabled={disabled}
     onClick={onClick}
     className={clsx(
-      "rounded-lg border border-neutral-700 hover:bg-neutral-800",
-      large ? "p-3" : "p-2",
-      pressed && "bg-neutral-700",
+      "ui-icon-button h-12 w-12 dark:disabled:shadow-none",
+      pressed &&
+        "bg-indigo-600 text-white hover:bg-indigo-500 hover:text-white dark:bg-indigo-600 dark:text-white dark:hover:bg-indigo-500 dark:hover:text-white",
     )}
   >
     {children}

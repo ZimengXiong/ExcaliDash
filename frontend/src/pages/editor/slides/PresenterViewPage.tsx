@@ -151,7 +151,7 @@ export const PresenterViewPage: React.FC = () => {
 };
 
 const Message: React.FC<{ text: string }> = ({ text }) => (
-  <div className="flex h-screen items-center justify-center bg-neutral-900 p-8 text-center text-lg text-neutral-300">
+  <div className="font-display flex h-screen items-center justify-center bg-slate-50 p-8 text-center text-2xl text-slate-800 dark:bg-neutral-950 dark:text-neutral-100">
     {text}
   </div>
 );
