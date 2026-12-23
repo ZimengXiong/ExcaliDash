@@ -1,5 +1,5 @@
 import React from "react";
-import { Check } from "lucide-react";
+import { Archive, Check, Folder, Trash2 } from "lucide-react";
 import clsx from "clsx";
 import type { Collection } from "../../types";
 import { useLocale } from "../../context/useLocale";
@@ -45,8 +45,13 @@ export const CollectionMoveOptions: React.FC<CollectionMoveOptionsProps> = ({
             : unselectedClassName,
         )}
       >
-        {t("sidebar.unorganized")}{" "}
-        {currentCollectionId === null && <Check size={checkSize} />}
+        <Archive size={14} className="shrink-0" />
+        <span className="min-w-0 flex-1 truncate">
+          {t("sidebar.unorganized")}
+        </span>
+        {currentCollectionId === null && (
+          <Check size={checkSize} className="shrink-0" />
+        )}
       </button>
       {collections.map((collection) => (
         <button
@@ -60,8 +65,15 @@ export const CollectionMoveOptions: React.FC<CollectionMoveOptionsProps> = ({
               : unselectedClassName,
           )}
         >
-          <span className="truncate">{collection.name}</span>
-          {currentCollectionId === collection.id && <Check size={checkSize} />}
+          {collection.id === "trash" ? (
+            <Trash2 size={14} className="shrink-0" />
+          ) : (
+            <Folder size={14} className="shrink-0" />
+          )}
+          <span className="min-w-0 flex-1 truncate">{collection.name}</span>
+          {currentCollectionId === collection.id && (
+            <Check size={checkSize} className="shrink-0" />
+          )}
         </button>
       ))}
     </>

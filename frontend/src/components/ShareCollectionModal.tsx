@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, Search, Users } from "lucide-react";
+import { AlertTriangle, Search, Share2, Trash2, Users } from "lucide-react";
 import * as api from "../api";
 import type {
   CollectionShareRow,
@@ -146,7 +146,7 @@ export const ShareCollectionModal: React.FC<Props> = ({
   return (
     <Modal
       title={t("collection.share.title", { name: collectionName })}
-      icon={<Users size={18} />}
+      icon={<Share2 size={18} />}
       tileClassName="bg-indigo-400"
       size="md"
       onClose={onClose}
@@ -210,6 +210,7 @@ export const ShareCollectionModal: React.FC<Props> = ({
                     {
                       label: t("collection.share.removeAccess"),
                       value: "remove",
+                      icon: <Trash2 size={13} />,
                       danger: true,
                     },
                   ]}

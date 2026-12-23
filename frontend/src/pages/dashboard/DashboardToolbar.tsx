@@ -1,12 +1,12 @@
 import React from "react";
 import {
+  Archive,
   ArrowDown,
   ArrowUp,
   CheckSquare,
   Copy,
   Folder,
   FolderInput,
-  Inbox,
   Search,
   Square,
   Trash2,
@@ -250,7 +250,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
                       onClick={() => onBulkMove(null)}
                       className="ui-menu-item"
                     >
-                      <Inbox size={14} /> {t("sidebar.unorganized")}
+                      <Archive size={14} /> {t("sidebar.unorganized")}
                     </button>
                     {collections
                       .filter((collection) => collection.id !== "trash")

@@ -314,9 +314,9 @@ export const ShareModal: React.FC<Props> = ({
         aria-label={t("editor.share.title")}
         className="ui-card fixed z-[160] mt-3 flex max-h-[calc(100dvh-5.5rem)] w-[min(460px,calc(100vw-24px))] flex-col overflow-hidden animate-in fade-in slide-in-from-top-3 duration-200"
       >
-        <div className="ui-panel-header">
+        <div className="ui-panel-header sm:px-5">
           <div className="ui-tile bg-indigo-400">
-            <Share2 size={17} />
+            <Share2 size={18} />
           </div>
           <h2 className="ui-panel-title flex-1">{t("editor.share.title")}</h2>
           <button
@@ -330,7 +330,7 @@ export const ShareModal: React.FC<Props> = ({
         </div>
 
         {/* Content */}
-        <div className="custom-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4">
+        <div className="custom-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-5">
           {error && (
             <div className="ui-alert-error flex items-center gap-2.5">
               <AlertTriangle size={16} className="shrink-0" />
@@ -365,7 +365,7 @@ export const ShareModal: React.FC<Props> = ({
         </div>
 
         {/* Footer */}
-        <div className="ui-panel-footer">
+        <div className="ui-panel-footer sm:px-5">
           <button
             onClick={() => handleCopy(currentLinkUrl)}
             disabled={!activeLink}

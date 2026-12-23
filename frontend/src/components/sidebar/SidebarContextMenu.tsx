@@ -1,5 +1,5 @@
 import React from "react";
-import { Edit2, Plus, Share2, Trash2 } from "lucide-react";
+import { Pencil, Plus, Share2, Trash2 } from "lucide-react";
 import type { Collection } from "../../types";
 import { ContextMenu } from "../ContextMenu";
 import { useLocale } from "../../context/useLocale";
@@ -54,7 +54,7 @@ export const SidebarContextMenu: React.FC<SidebarContextMenuProps> = ({
             }}
             className="ui-menu-item"
           >
-            <Edit2 size={14} /> {t("collection.rename")}
+            <Pencil size={14} /> {t("collection.rename")}
           </button>
           <div className="ui-menu-separator" />
           <button

@@ -2,6 +2,7 @@ import React from "react";
 import { Eye, Pencil, Search, Trash2 } from "lucide-react";
 import * as api from "../../api";
 import { PlayfulSelect } from "../PlayfulSelect";
+import { RoleSelect } from "../RoleSelect";
 import { PersonResults } from "./PersonResults";
 import { PersonRow } from "./PersonRow";
 import { useLocale } from "../../context/useLocale";
@@ -96,11 +97,10 @@ export const SharePeopleSection: React.FC<Props> = ({
               name={permission.granteeUser.name}
               email={permission.granteeUser.email}
             >
-              <PlayfulSelect
+              <RoleSelect
                 ariaLabel={t("editor.share.accessFor", {
                   name: permission.granteeUser.name,
                 })}
-                portal
                 value={permission.permission}
                 onChange={async (value) => {
                   if (value === "remove") await handleRevokeUser(permission.id);
@@ -110,17 +110,8 @@ export const SharePeopleSection: React.FC<Props> = ({
                       value,
                     );
                 }}
-                options={[
-                  {
-                    label: t("sidebar.viewer"),
-                    value: "view",
-                    icon: <Eye size={13} />,
-                  },
-                  {
-                    label: t("sidebar.editor"),
-                    value: "edit",
-                    icon: <Pencil size={13} />,
-                  },
+                size="sm"
+                extraOptions={[
                   {
                     label: t("editor.share.remove"),
                     value: "remove",
@@ -128,9 +119,6 @@ export const SharePeopleSection: React.FC<Props> = ({
                     danger: true,
                   },
                 ]}
-                align="right"
-                size="sm"
-                showCheck={false}
               />
             </PersonRow>
           ))}

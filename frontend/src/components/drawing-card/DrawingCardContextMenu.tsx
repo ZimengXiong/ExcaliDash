@@ -8,7 +8,7 @@ import {
   FolderInput,
   HardDrive,
   Loader2,
-  PenTool,
+  Pencil,
   Trash2,
 } from "lucide-react";
 import type { Collection, DrawingSummary } from "../../types";
@@ -51,7 +51,7 @@ const Submenu: React.FC<{
   return (
     <div
       ref={menuRef}
-      className="ui-menu custom-scrollbar absolute -top-1 left-full z-50 ml-1.5 max-h-64 w-48 overflow-y-auto"
+      className="ui-menu custom-scrollbar absolute -top-1 left-full z-50 ml-1.5 max-h-64 w-56 overflow-y-auto"
       {...hover}
     >
       {children}
@@ -113,7 +113,7 @@ export const DrawingCardContextMenu: React.FC<DrawingCardContextMenuProps> = ({
         drawing.accessLevel === "edit" ||
         drawing.accessLevel === "owner") ? (
         <button onClick={onRename} className="ui-menu-item">
-          <PenTool size={14} /> {t("drawing.menu.rename")}
+          <Pencil size={14} /> {t("drawing.menu.rename")}
         </button>
       ) : null}
       {!isShared ? (

@@ -1,5 +1,6 @@
 import React from "react";
-import { PlayfulSelect } from "./PlayfulSelect";
+import { Eye, Pencil } from "lucide-react";
+import { PlayfulSelect, type PlayfulSelectOption } from "./PlayfulSelect";
 import type { CollectionShareRole } from "../types";
 import { useLocale } from "../context/useLocale";
 
@@ -7,21 +8,27 @@ export const RoleSelect: React.FC<{
   value: CollectionShareRole;
   onChange: (val: string) => void;
   size?: "sm" | "md";
-  extraOptions?: { label: string; value: string; danger?: boolean }[];
-}> = ({ value, onChange, size, extraOptions = [] }) => {
+  ariaLabel?: string;
+  extraOptions?: PlayfulSelectOption[];
+}> = ({ value, onChange, size = "md", ariaLabel, extraOptions = [] }) => {
   const { t } = useLocale();
-  const roleOptions: {
-    label: string;
-    value: CollectionShareRole;
-    danger?: boolean;
-  }[] = [
-    { label: t("sidebar.viewer"), value: "view" },
-    { label: t("sidebar.editor"), value: "edit" },
+  const iconSize = size === "sm" ? 13 : 14;
+  const options: PlayfulSelectOption[] = [
+    {
+      label: t("sidebar.viewer"),
+      value: "view",
+      icon: <Eye size={iconSize} />,
+    },
+    {
+      label: t("sidebar.editor"),
+      value: "edit",
+      icon: <Pencil size={iconSize} />,
+    },
+    ...extraOptions,
   ];
-  const options = [...roleOptions, ...extraOptions];
   return (
     <PlayfulSelect
-      ariaLabel={t("collection.access")}
+      ariaLabel={ariaLabel ?? t("collection.access")}
       value={value}
       onChange={onChange}
       options={options}

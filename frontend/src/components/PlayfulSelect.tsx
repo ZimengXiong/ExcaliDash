@@ -136,7 +136,12 @@ export const PlayfulSelect: React.FC<PlayfulSelectProps> = ({
             )}
           >
             {option.icon ? (
-              <span className="shrink-0 text-indigo-500 dark:text-indigo-400">
+              <span
+                className={clsx(
+                  "shrink-0",
+                  !option.danger && "text-indigo-500 dark:text-indigo-400",
+                )}
+              >
                 {option.icon}
               </span>
             ) : null}
