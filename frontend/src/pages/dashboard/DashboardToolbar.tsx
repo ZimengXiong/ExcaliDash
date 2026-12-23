@@ -140,7 +140,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
               icon: option.icon,
             }))}
             className="min-w-0 flex-1 sm:flex-none"
-            buttonClassName="h-[42px] w-full sm:w-[184px] px-3"
+            buttonClassName="h-[42px] w-full px-3 sm:w-auto sm:min-w-[184px]"
             menuClassName="min-w-[184px]"
           />
           <button

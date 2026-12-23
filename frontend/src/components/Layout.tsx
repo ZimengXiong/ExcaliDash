@@ -149,7 +149,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 >
                   ExcaliDash
                 </span>
-                <span className="mt-2 text-[10px] font-bold text-red-500">
+                <span className="mt-2 whitespace-nowrap text-[10px] font-bold text-red-500">
                   {t("common.beta")}
                 </span>
               </div>

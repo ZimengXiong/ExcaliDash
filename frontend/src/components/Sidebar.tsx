@@ -96,9 +96,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="text-2xl text-slate-900 dark:text-white flex items-center gap-3 tracking-tight"
             style={{ fontFamily: displayFontFamily }}
           >
-            <Logo className="w-10 h-10" />
+            <Logo className="w-10 h-10 shrink-0" />
             <span className="mt-1">ExcaliDash</span>
-            <span className="mt-2 font-sans text-xs font-bold text-red-500">
+            <span className="mt-2 whitespace-nowrap font-sans text-xs font-bold text-red-500">
               {t("common.beta")}
             </span>
           </h1>
