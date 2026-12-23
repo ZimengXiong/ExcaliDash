@@ -97,7 +97,6 @@ export const Login: React.FC = () => {
       <AuthStatusErrorPanel
         message={authStatusError}
         onRetry={retryAuthStatus}
-        fullScreen
       />
     );
   }
@@ -350,23 +349,23 @@ export const Login: React.FC = () => {
               </button>
             </div>
           )}
-
-          {mustReset && (
-            <div className="text-center">
-              <button
-                type="button"
-                onClick={() => {
-                  setNewPassword("");
-                  setConfirmNewPassword("");
-                  logout();
-                }}
-                className="ui-link text-sm"
-              >
-                {t("auth.mustReset.signInAsDifferentUser")}
-              </button>
-            </div>
-          )}
         </form>
+
+        {mustReset && (
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={() => {
+                setNewPassword("");
+                setConfirmNewPassword("");
+                logout();
+              }}
+              className="ui-link text-sm"
+            >
+              {t("auth.mustReset.signInAsDifferentUser")}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

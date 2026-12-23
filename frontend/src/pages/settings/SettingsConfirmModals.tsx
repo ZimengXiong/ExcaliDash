@@ -176,6 +176,7 @@ export const SettingsConfirmModals = ({
         confirmText={t("common.ok")}
         showCancel={false}
         isDangerous={false}
+        variant="error"
         onConfirm={() => setImportError({ isOpen: false, message: "" })}
         onCancel={() => setImportError({ isOpen: false, message: "" })}
       />
@@ -338,6 +339,7 @@ export const SettingsConfirmModals = ({
         cancelText={t("common.cancel")}
         showCancel={backupExportDialog.canRecover}
         isDangerous={false}
+        variant="error"
         onConfirm={
           backupExportDialog.canRecover
             ? exportRecoveryCopy
@@ -353,6 +355,7 @@ export const SettingsConfirmModals = ({
         cancelText=""
         showCancel={false}
         isDangerous={false}
+        variant="error"
         onConfirm={() => setBackupImportError({ isOpen: false, message: "" })}
         onCancel={() => setBackupImportError({ isOpen: false, message: "" })}
       />

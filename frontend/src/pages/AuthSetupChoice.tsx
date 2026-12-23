@@ -95,7 +95,6 @@ export const AuthSetupChoice: React.FC = () => {
         <AuthStatusErrorPanel
           message={authStatusError}
           onRetry={retryAuthStatus}
-          fullScreen
         />
       );
     }

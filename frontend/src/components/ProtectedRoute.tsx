@@ -45,7 +45,6 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
         <AuthStatusErrorPanel
           message={authStatusError}
           onRetry={retryAuthStatus}
-          fullScreen
         />
       );
     }

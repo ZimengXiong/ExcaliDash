@@ -190,13 +190,13 @@ export const PasswordResetConfirm: React.FC = () => {
                 : t("auth.resetConfirm.submit")}
             </button>
           </div>
-
-          <div className="text-center">
-            <Link to="/login" className="ui-link text-sm">
-              {t("auth.backToLogin")}
-            </Link>
-          </div>
         </form>
+
+        <div className="text-center">
+          <Link to="/login" className="ui-link text-sm">
+            {t("auth.backToLogin")}
+          </Link>
+        </div>
       </div>
     </div>
   );

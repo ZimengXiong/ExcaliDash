@@ -389,6 +389,7 @@ const DashboardView: React.FC = () => {
         confirmText={t("common.ok")}
         showCancel={false}
         isDangerous={false}
+        variant="error"
         onConfirm={() =>
           actions.setShowImportError({ isOpen: false, message: "" })
         }

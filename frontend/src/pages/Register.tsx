@@ -101,7 +101,6 @@ export const Register: React.FC = () => {
       <AuthStatusErrorPanel
         message={authStatusError}
         onRetry={retryAuthStatus}
-        fullScreen
       />
     );
   }

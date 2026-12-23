@@ -13,7 +13,7 @@ interface ConfirmModalProps {
   onCancel: () => void;
   isDangerous?: boolean;
   showCancel?: boolean;
-  variant?: "warning" | "success";
+  variant?: "warning" | "success" | "error";
 }
 
 export const ConfirmModal: React.FC<ConfirmModalProps> = ({
@@ -35,7 +35,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   const IconComponent = isSuccess ? CheckCircle : AlertTriangle;
   const tileClassName = isSuccess
     ? "bg-emerald-400"
-    : isDangerous
+    : isDangerous || variant === "error"
       ? "bg-rose-400"
       : "bg-amber-300";
 
