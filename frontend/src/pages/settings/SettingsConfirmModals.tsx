@@ -339,7 +339,11 @@ export const SettingsConfirmModals = ({
         cancelText={t("common.cancel")}
         showCancel={backupExportDialog.canRecover}
         isDangerous={false}
-        variant="error"
+        variant={
+          backupExportDialog.titleKey === "settings.backup.exportFailedTitle"
+            ? "error"
+            : "warning"
+        }
         onConfirm={
           backupExportDialog.canRecover
             ? exportRecoveryCopy
