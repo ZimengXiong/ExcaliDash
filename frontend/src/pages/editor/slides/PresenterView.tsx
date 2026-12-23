@@ -301,12 +301,14 @@ const SlidePreview: React.FC<{
   return (
     <div
       className={clsx(
-        "ui-card w-full min-w-64 shrink-0 overflow-hidden",
+        "ui-card w-full shrink-0 overflow-hidden",
         empty ? "border-dashed shadow-none" : "bg-slate-200 dark:bg-black",
       )}
-      style={{ maxWidth: `calc((100vh - ${reservedHeight}) * 16 / 9)` }}
     >
-      <div className="relative flex aspect-video w-full items-center justify-center">
+      <div
+        className="relative flex aspect-video min-h-36 w-full items-center justify-center"
+        style={{ maxHeight: `calc(100vh - ${reservedHeight})` }}
+      >
         {empty ??
           (image ? (
             <img
