@@ -148,6 +148,33 @@ type ApplySceneUpdateResult = {
   liveCount?: number;
 };
 
+const findRecentSnapshot = (
+  tx: Prisma.TransactionClient,
+  drawingId: string,
+  minIntervalMs: number,
+) => {
+  const now = Date.now();
+  return tx.drawingSnapshot.findFirst({
+    where: {
+      drawingId,
+      createdAt: { gte: new Date(now - minIntervalMs), lte: new Date(now) },
+    },
+    select: { id: true },
+  });
+};
+
+const encodeScene = async (
+  scene: CurrentScene,
+  compress: boolean,
+): Promise<Omit<CurrentScene, "version">> => {
+  const [elements, appState, files] = await Promise.all([
+    encodeSnapshotFieldAsync(scene.elements, compress),
+    encodeSnapshotFieldAsync(scene.appState, compress),
+    encodeSnapshotFieldAsync(scene.files, compress),
+  ]);
+  return { elements, appState, files };
+};
+
 export const applySceneUpdateTx = async (
   args: ApplySceneUpdateArgs,
 ): Promise<ApplySceneUpdateResult> => {
@@ -184,6 +211,19 @@ export const applySceneUpdateTx = async (
           throw versionConflictError;
         }
 
+        const recentSnapshot =
+          snapshotCoalescing && snapshotCoalescing.minIntervalMs > 0
+            ? await findRecentSnapshot(
+                tx,
+                drawingId,
+                snapshotCoalescing.minIntervalMs,
+              )
+            : null;
+        let snapshot = recentSnapshot
+          ? null
+          : encodeScene(current, snapshotCompressionEnabled);
+        snapshot?.catch(() => undefined);
+
         const mutation = await mutate(current);
 
         if (mutation.requiredFileIds?.length) {
@@ -206,58 +246,16 @@ export const applySceneUpdateTx = async (
         // database by gigabytes per editing hour, so ordinary saves reuse a
         // snapshot younger than the interval. Saves that remove many live
         // elements still snapshot, so an accidental wipe stays restorable.
-        let takeSnapshot = true;
-        if (snapshotCoalescing && snapshotCoalescing.minIntervalMs > 0) {
-          const now = Date.now();
-          const recentSnapshot = await tx.drawingSnapshot.findFirst({
-            where: {
-              drawingId,
-              createdAt: {
-                gte: new Date(now - snapshotCoalescing.minIntervalMs),
-                lte: new Date(now),
-              },
-            },
-            select: { id: true },
-          });
-          if (recentSnapshot) {
-            const incoming = mutation.liveCount;
-            takeSnapshot =
-              incoming !== undefined &&
-              incoming <
-                (mutation.previousLiveCount ??
-                  storedLiveCount(
-                    drawingId,
-                    current.version,
-                    current.elements,
-                  )) *
-                  MIN_LIVE_ELEMENT_RATIO;
-          }
-        }
-
-        if (takeSnapshot) {
-          // Compress on the libuv pool: synchronous brotli of a large scene
-          // blocked every other request for hundreds of milliseconds per save.
-          const [snapElements, snapAppState, snapFiles] = await Promise.all([
-            encodeSnapshotFieldAsync(
-              current.elements,
-              snapshotCompressionEnabled,
-            ),
-            encodeSnapshotFieldAsync(
-              current.appState,
-              snapshotCompressionEnabled,
-            ),
-            encodeSnapshotFieldAsync(current.files, snapshotCompressionEnabled),
-          ]);
-          await tx.drawingSnapshot.create({
-            select: { id: true },
-            data: {
-              drawingId,
-              version: current.version,
-              elements: snapElements,
-              appState: snapAppState,
-              files: snapFiles,
-            },
-          });
+        if (
+          !snapshot &&
+          mutation.liveCount !== undefined &&
+          mutation.liveCount <
+            (mutation.previousLiveCount ??
+              storedLiveCount(drawingId, current.version, current.elements)) *
+              MIN_LIVE_ELEMENT_RATIO
+        ) {
+          snapshot = encodeScene(current, snapshotCompressionEnabled);
+          snapshot.catch(() => undefined);
         }
 
         const writeData: Prisma.DrawingUpdateInput = {
@@ -288,6 +286,16 @@ export const applySceneUpdateTx = async (
         });
         if (updateResult.count === 0) {
           throw versionConflictError;
+        }
+        if (snapshot) {
+          await tx.drawingSnapshot.create({
+            select: { id: true },
+            data: {
+              drawingId,
+              version: current.version,
+              ...(await snapshot),
+            },
+          });
         }
 
         const updated = (await tx.drawing.findFirst({
