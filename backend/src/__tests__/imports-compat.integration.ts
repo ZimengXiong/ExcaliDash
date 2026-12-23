@@ -40,6 +40,12 @@ vi.mock("../fileProcessing", async (importOriginal) => {
   return { ...actual, internDrawingFiles: vi.fn(actual.internDrawingFiles) };
 });
 
+const withoutRevision = (elements: Record<string, unknown>[]) =>
+  elements.map(
+    ({ version: _version, versionNonce: _nonce, updated: _updated, ...rest }) =>
+      rest,
+  );
+
 describe("Import compatibility (legacy exports)", () => {
   const uploadsDir = path.resolve(__dirname, "../../uploads");
   const userAgent = "vitest-import-compat";
@@ -496,7 +502,9 @@ describe("Import compatibility (legacy exports)", () => {
         .set(csrfHeaderName, csrfToken);
       expect(restored.status).toBe(200);
       expect(restored.body.version).toBe(9);
-      expect(restored.body.elements).toEqual(JSON.parse(drawing.elements));
+      expect(withoutRevision(restored.body.elements)).toEqual(
+        withoutRevision(JSON.parse(drawing.elements)),
+      );
       expect(restored.body.files).toEqual(JSON.parse(drawing.files));
       expect(
         (await prisma.drawingFile.findUnique({
@@ -1234,9 +1242,13 @@ describe("Import compatibility (legacy exports)", () => {
       const historical = await prisma.drawing.findUniqueOrThrow({
         where: { id: drawing.id },
       });
-      expect(JSON.parse(historical.elements)).toEqual(
-        scene.excalidash.history[0].elements,
-      );
+      expect(
+        withoutRevision(
+          JSON.parse(historical.elements).filter(
+            (element: { isDeleted?: boolean }) => !element.isDeleted,
+          ),
+        ),
+      ).toEqual(withoutRevision(scene.excalidash.history[0].elements));
       expect(JSON.parse(historical.files).previous.dataURL).toBe(
         `/api/files/${drawing.id}/previous`,
       );

@@ -1,3 +1,4 @@
+import { randomInt } from "crypto";
 import { storedFileFilter } from "../../drawingFileStore";
 import { Prisma, PrismaClient } from "../../generated/client";
 import { encodeSnapshotFieldAsync } from "../../snapshots/snapshotCodec";
@@ -110,6 +111,43 @@ type CurrentScene = Pick<
 type ResultRow = Pick<DrawingRow, "id" | "version" | "updatedAt"> &
   Partial<DrawingRow>;
 
+type SceneElement = {
+  id?: unknown;
+  version?: unknown;
+  isDeleted?: unknown;
+};
+
+export const buildRestoredElements = (
+  restored: SceneElement[],
+  current: SceneElement[],
+): SceneElement[] => {
+  const version =
+    [...restored, ...current].reduce(
+      (highest, element) =>
+        typeof element?.version === "number" && element.version > highest
+          ? element.version
+          : highest,
+      0,
+    ) + 1;
+  const updated = Date.now();
+  const supersede = (element: SceneElement) => ({
+    ...element,
+    version,
+    versionNonce: randomInt(2 ** 31),
+    updated,
+  });
+  const restoredIds = new Set(restored.map((element) => element?.id));
+  return [
+    ...restored.map(supersede),
+    ...current
+      .filter(
+        (element) =>
+          typeof element?.id === "string" && !restoredIds.has(element.id),
+      )
+      .map((element) => ({ ...supersede(element), isDeleted: true })),
+  ];
+};
+
 type SceneMutation = {
   // Prisma update fields to write (elements/appState/preview/name/collection…),
   // WITHOUT `version` (owned here). Saves pass files through incomingFiles for
@@ -130,7 +168,7 @@ type ApplySceneUpdateArgs = {
   versionGuard: number | "optimistic";
   snapshotCompressionEnabled?: boolean;
   maxRetries?: number;
-  mutate: () => SceneMutation | Promise<SceneMutation>;
+  mutate: (current: CurrentScene) => SceneMutation | Promise<SceneMutation>;
   resultSelect?: Prisma.DrawingSelect;
   // Autosave coalescing. Without it (history restore, imports) every update
   // snapshots the previous state.
@@ -185,7 +223,7 @@ export const applySceneUpdateTx = async (
           throw versionConflictError;
         }
 
-        const mutation = await mutate();
+        const mutation = await mutate(current);
 
         if (mutation.requiredFileIds?.length) {
           const requiredIds = new Set(mutation.requiredFileIds);
