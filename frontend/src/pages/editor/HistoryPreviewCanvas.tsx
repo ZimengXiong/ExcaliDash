@@ -5,6 +5,10 @@ import type { DrawingSnapshotFull } from "../../api";
 import { getHistoryPreviewAppState } from "./historyPreview";
 import { validateEmbeddableUrl } from "./shared";
 import { useLocale } from "../../context/useLocale";
+import {
+  isStoredSvg,
+  rehydrateFilesFromUrls,
+} from "../../utils/rehydrateFiles";
 
 export const HistoryPreviewCanvas = ({
   snapshot,
@@ -16,6 +20,22 @@ export const HistoryPreviewCanvas = ({
   langCode: string;
 }) => {
   const { t } = useLocale();
+  const scene = {
+    elements: Array.isArray(snapshot.elements)
+      ? (snapshot.elements as ExcalidrawElement[])
+      : [],
+    appState: getHistoryPreviewAppState(snapshot.appState),
+    files: (snapshot.files || {}) as BinaryFiles,
+    scrollToContent: true,
+  };
+  const storedSvgs = Object.fromEntries(
+    Object.entries(scene.files).filter(([, file]) => isStoredSvg(file)),
+  );
+  const loadScene = async () => ({
+    ...scene,
+    files: { ...scene.files, ...(await rehydrateFilesFromUrls(storedSvgs)) },
+  });
+
   return (
     <div
       className="absolute inset-0 z-20"
@@ -26,14 +46,7 @@ export const HistoryPreviewCanvas = ({
         collaboration updates always use the current scene, even on cancel. */}
       <Excalidraw
         key={snapshot.id}
-        initialData={{
-          elements: Array.isArray(snapshot.elements)
-            ? (snapshot.elements as ExcalidrawElement[])
-            : [],
-          appState: getHistoryPreviewAppState(snapshot.appState),
-          files: (snapshot.files || {}) as BinaryFiles,
-          scrollToContent: true,
-        }}
+        initialData={Object.keys(storedSvgs).length > 0 ? loadScene : scene}
         theme={theme === "dark" ? "dark" : "light"}
         langCode={langCode}
         viewModeEnabled

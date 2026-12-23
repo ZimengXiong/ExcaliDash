@@ -10,6 +10,7 @@ import { createSceneBase, type SceneBase } from "./sceneBase";
 import {
   filesNeedRehydration,
   rehydrateFilesFromUrls,
+  withoutStoredSvgs,
 } from "../../utils/rehydrateFiles";
 
 type ReconcileRefs = {
@@ -106,7 +107,7 @@ export const reloadAndReconcile = async (
     refs.isSyncing.current = true;
     try {
       if (typeof editor.addFiles === "function") {
-        editor.addFiles(Object.values(mergedFiles));
+        editor.addFiles(Object.values(withoutStoredSvgs(mergedFiles)));
       }
       if (typeof editor.updateScene === "function") {
         editor.updateScene({

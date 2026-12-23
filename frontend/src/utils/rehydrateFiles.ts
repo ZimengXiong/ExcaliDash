@@ -32,6 +32,16 @@ export const isRehydratableRef = (value: unknown): value is string =>
   !value.startsWith("data:") &&
   (value.startsWith("/api/files/") || /^https?:\/\//i.test(value));
 
+export const isStoredSvg = (file: any): boolean =>
+  file?.mimeType === "image/svg+xml" && isRehydratableRef(file.dataURL);
+
+export const withoutStoredSvgs = (
+  files: Record<string, any> | null | undefined,
+): Record<string, any> =>
+  Object.fromEntries(
+    Object.entries(files ?? {}).filter(([, file]) => !isStoredSvg(file)),
+  );
+
 export const filesNeedRehydration = (
   files: Record<string, any> | null | undefined,
 ): boolean => {
@@ -180,7 +190,7 @@ const REHYDRATE_CONCURRENCY = 6;
  * by one.
  *
  * - Inline (`data:`) entries are skipped — they already render.
- * - A file whose fetch fails is dropped silently (no callback), leaving the
+ * - A raster file whose fetch fails is dropped silently (no callback), leaving the
  *   original reference on the canvas rather than blanking the image.
  * - `isCancelled` is polled before dispatching each fetch and again before
  *   each callback, so a stale load aborts without touching the new scene.
@@ -211,6 +221,8 @@ export const rehydrateFilesProgressive = async (
       if (signal?.aborted || isCancelled?.()) return;
       if (dataURL) {
         onFileReady(fileId, { ...(file as any), dataURL });
+      } else if (isStoredSvg(file)) {
+        onFileReady(fileId, file);
       }
     }
   };

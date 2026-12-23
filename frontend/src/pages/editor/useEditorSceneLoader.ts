@@ -6,7 +6,10 @@ import { translateCurrent } from "../../i18n";
 import * as api from "../../api";
 import { dropInvalidOrderKeys, sortByOrderKey } from "../../utils/orderKeys";
 import { loadDrawing } from "../../utils/drawingPrefetch";
-import { rehydrateFilesProgressive } from "../../utils/rehydrateFiles";
+import {
+  rehydrateFilesProgressive,
+  withoutStoredSvgs,
+} from "../../utils/rehydrateFiles";
 import {
   getElementOrder,
   getPersistedAppState,
@@ -225,7 +228,7 @@ export const useEditorSceneLoader = ({
           ...getPersistedAppState(cached.appState),
           collaborators: new Map(),
         },
-        files,
+        files: withoutStoredSvgs(files),
         scrollToContent: true,
       });
       setIsSceneLoading(false);
@@ -389,7 +392,7 @@ export const useEditorSceneLoader = ({
           setInitialData({
             elements,
             appState: { ...hydratedAppState, ...styleAppState },
-            files,
+            files: withoutStoredSvgs(files),
             scrollToContent: true,
           });
         } else if (shown.version !== data.version || merged.recovered) {
