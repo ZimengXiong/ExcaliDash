@@ -106,7 +106,7 @@ type RegisterCoreRoutesDeps = {
     res: Response,
     accessToken: string,
   ) => void;
-  clearAuthCookies: (req: Request, res: Response) => void;
+  endSession: (req: Request, res: Response) => Promise<{ oidc: boolean }>;
   readRefreshTokenFromRequest: (req: Request) => string | null;
 };
 class HttpError extends Error {
@@ -138,7 +138,7 @@ export const registerCoreRoutes = (deps: RegisterCoreRoutesDeps) => {
     clearAuthEnabledCache,
     setAuthCookies,
     setAccessTokenCookie,
-    clearAuthCookies,
+    endSession,
     readRefreshTokenFromRequest,
   } = deps;
   const getUserTrashCollectionId = (userId: string): string =>
@@ -723,14 +723,8 @@ export const registerCoreRoutes = (deps: RegisterCoreRoutesDeps) => {
     try {
       if (!(await ensureAuthEnabled(res))) return;
       if (!requireCsrf(req, res)) return;
-      clearAuthCookies(req, res);
-      if (config.enableRefreshTokenRotation && req.user?.id) {
-        await prisma.refreshToken.updateMany({
-          where: { userId: req.user.id, revoked: false },
-          data: { revoked: true },
-        });
-      }
-      return res.json({ ok: true });
+      const { oidc } = await endSession(req, res);
+      return res.json({ ok: true, oidcLogout: config.oidc.enabled && oidc });
     } catch (error) {
       console.error("Logout error:", error);
       return res

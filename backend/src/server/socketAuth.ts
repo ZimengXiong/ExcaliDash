@@ -106,10 +106,10 @@ export const createSocketAuthResolver = ({
 
       const user = await prisma.user.findUnique({
         where: { id: decoded.userId },
-        select: { id: true, isActive: true },
+        select: { id: true, isActive: true, mustResetPassword: true },
       });
 
-      if (!user || !user.isActive) return null;
+      if (!user || !user.isActive || user.mustResetPassword) return null;
       return { userId: user.id, apiKeyScopes: null, apiKeyId: null };
     } catch {
       return null;

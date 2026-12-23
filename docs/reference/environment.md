@@ -53,18 +53,19 @@ With local authentication enabled, users sign in with email and password:
 
 Enable OIDC by setting `AUTH_MODE` to `hybrid` or `oidc_enforced` alongside your provider settings:
 
-| Variable                | Default                | Purpose                                                        |
-| ----------------------- | ---------------------- | -------------------------------------------------------------- |
-| `OIDC_ISSUER_URL`       | unset                  | Provider issuer URL                                            |
-| `OIDC_CLIENT_ID`        | unset                  | Client ID registered with the provider                         |
-| `OIDC_CLIENT_SECRET`    | unset                  | Confidential client secret (or use `OIDC_CLIENT_SECRET_FILE`)  |
-| `OIDC_REDIRECT_URI`     | unset                  | Exact callback URL: `https://YOUR_HOST/api/auth/oidc/callback` |
-| `OIDC_PROVIDER_NAME`    | `OIDC`                 | Button label shown on the sign-in screen                       |
-| `OIDC_SCOPES`           | `openid profile email` | Space-separated OIDC scopes                                    |
-| `OIDC_JIT_PROVISIONING` | `true`                 | Create user accounts automatically on first OIDC login         |
-| `OIDC_FIRST_USER_ADMIN` | `true`                 | Grant administrator role to the first provisioned OIDC user    |
-| `OIDC_GROUPS_CLAIM`     | `groups`               | ID-token claim carrying group memberships                      |
-| `OIDC_ADMIN_GROUPS`     | unset                  | Comma-separated groups that map to administrator access        |
+| Variable                        | Default                | Purpose                                                                                                           |
+| ------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `OIDC_ISSUER_URL`               | unset                  | Provider issuer URL                                                                                               |
+| `OIDC_CLIENT_ID`                | unset                  | Client ID registered with the provider                                                                            |
+| `OIDC_CLIENT_SECRET`            | unset                  | Confidential client secret (or use `OIDC_CLIENT_SECRET_FILE`)                                                     |
+| `OIDC_REDIRECT_URI`             | unset                  | Exact callback URL: `https://YOUR_HOST/api/auth/oidc/callback`                                                    |
+| `OIDC_POST_LOGOUT_REDIRECT_URI` | unset                  | Where the provider returns after sign-out, usually `https://YOUR_HOST/login`; register it with the provider first |
+| `OIDC_PROVIDER_NAME`            | `OIDC`                 | Button label shown on the sign-in screen                                                                          |
+| `OIDC_SCOPES`                   | `openid profile email` | Space-separated OIDC scopes                                                                                       |
+| `OIDC_JIT_PROVISIONING`         | `true`                 | Create user accounts automatically on first OIDC login                                                            |
+| `OIDC_FIRST_USER_ADMIN`         | `true`                 | Grant administrator role to the first provisioned OIDC user                                                       |
+| `OIDC_GROUPS_CLAIM`             | `groups`               | ID-token claim carrying group memberships                                                                         |
+| `OIDC_ADMIN_GROUPS`             | unset                  | Comma-separated groups that map to administrator access                                                           |
 
 See [Configure OpenID Connect](/guide/authentication#configure-openid-connect) for a complete Compose override.
 

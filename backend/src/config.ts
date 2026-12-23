@@ -116,6 +116,7 @@ interface OidcConfig {
   clientId: string | null;
   clientSecret: string | null;
   redirectUri: string | null;
+  postLogoutRedirectUri: string | null;
   idTokenSignedResponseAlg: string | null;
   tokenEndpointAuthMethod:
     "none" | "client_secret_basic" | "client_secret_post" | null;
@@ -292,6 +293,7 @@ const resolveOidcConfig = (authMode: AuthMode): OidcConfig => {
     clientId,
     clientSecret,
     redirectUri,
+    postLogoutRedirectUri: readOptionalString("OIDC_POST_LOGOUT_REDIRECT_URI"),
     idTokenSignedResponseAlg,
     tokenEndpointAuthMethod,
     scopes: readString("OIDC_SCOPES", "openid profile email"),
