@@ -236,7 +236,7 @@ export const registerExcalidashImportRoutes = (
               Math.min(MAX_IMPORT_DRAWING_BYTES, remainingBytes),
               MAX_IMPORT_DRAWING_BYTES <= remainingBytes
                 ? `Drawing is too large: ${d.filePath}`
-                : "Backup contents exceed maximum import size",
+                : "Backup contents exceed maximum import size. Raise IMPORT_MAX_TOTAL_MB to import it.",
               verifyOnly,
             );
             extractedBytes += size;

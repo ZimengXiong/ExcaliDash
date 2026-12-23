@@ -13,6 +13,8 @@ services:
       - PORT=8000
       - NODE_ENV=production
       - AUTH_MODE=${AUTH_MODE:-local}
+      - UPLOAD_MAX_MB=${UPLOAD_MAX_MB:-100}
+      - IMPORT_MAX_TOTAL_MB=${IMPORT_MAX_TOTAL_MB:-512}
       - FILE_UPLOAD_MAX_MB=${FILE_UPLOAD_MAX_MB:-100}
       # Keep disabled by default; only enable when a trusted proxy sanitizes forwarded headers.
       - TRUST_PROXY=false
@@ -63,6 +65,9 @@ services:
       # Backend URL for nginx proxy (host:port format, no protocol)
       # Override for reverse proxy setups (e.g., excalidash-backend.svc.cluster.local:8000)
       - BACKEND_URL=backend:8000
+      - UPLOAD_MAX_MB=${UPLOAD_MAX_MB:-100}
+      - FILE_UPLOAD_MAX_MB=${FILE_UPLOAD_MAX_MB:-100}
+      - CLIENT_MAX_BODY_SIZE=${CLIENT_MAX_BODY_SIZE:-}
     depends_on:
       - backend
     networks:

@@ -73,6 +73,13 @@ export const serverEnv: readonly EnvVarSpec[] = [
     doc: "Maximum size (in MB) of a single uploaded file accepted by multer (imports, database restores).",
   },
   {
+    name: "IMPORT_MAX_TOTAL_MB",
+    group: "Server",
+    kind: "number",
+    default: "512",
+    doc: "Maximum total unpacked size (in MB) of an imported .excalidash backup.",
+  },
+  {
     name: "BODY_LIMIT_MB",
     group: "Server",
     kind: "number",

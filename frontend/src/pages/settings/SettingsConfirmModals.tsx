@@ -50,7 +50,7 @@ type SettingsConfirmModalsProps = {
   >;
   backupImportSuccess: boolean;
   setBackupImportSuccess: React.Dispatch<React.SetStateAction<boolean>>;
-  backupExportDialog: DialogState & { canRecover: boolean; recovered: boolean };
+  backupExportDialog: DialogState & { canRecover: boolean; title: string };
   closeBackupExportDialog: () => void;
   exportRecoveryCopy: () => void;
   backupImportError: DialogState;
@@ -300,11 +300,7 @@ export const SettingsConfirmModals = ({
     />
     <ConfirmModal
       isOpen={backupExportDialog.isOpen}
-      title={
-        backupExportDialog.recovered
-          ? "Recovery Copy Exported"
-          : "Backup Export Failed"
-      }
+      title={backupExportDialog.title}
       message={backupExportDialog.message}
       confirmText={
         backupExportDialog.canRecover ? "Export Recovery Copy" : "OK"

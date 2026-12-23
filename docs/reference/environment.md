@@ -26,10 +26,11 @@ Key runtime variables are listed below. For the complete schema, types, and vali
 | `SNAPSHOT_RETENTION_DAYS`       | `2`                | Days to keep drawing snapshots before pruning; shown in the Version history UI                                                                                                                                                                             |
 | `SNAPSHOT_MIN_INTERVAL_SECONDS` | `0`                | Seconds between history snapshots for ordinary scene PUTs. At `0` each scene PUT takes a snapshot. With positive values, ordinary saves coalesce within the interval. Drops of more than 10% of live elements and history restores always take a snapshot. |
 | `UPLOAD_MAX_MB`                 | `100`              | Max upload size for `.excalidash` imports and database restores                                                                                                                                                                                            |
+| `IMPORT_MAX_TOTAL_MB`           | `512`              | Max total unpacked size of an imported `.excalidash` backup                                                                                                                                                                                                |
 | `FILE_UPLOAD_MAX_MB`            | `100`              | Max size for a single uploaded drawing image                                                                                                                                                                                                               |
 | `BODY_LIMIT_MB`                 | `50`               | Max size for scene JSON payloads and Socket.IO buffers                                                                                                                                                                                                     |
 
-The frontend container sets a 50 MB HTTP body limit in `frontend/nginx.conf.template`.
+The frontend container accepts request bodies up to `128m`, or more when `UPLOAD_MAX_MB` or `FILE_UPLOAD_MAX_MB` is set higher on it. Set `CLIENT_MAX_BODY_SIZE` (for example `300m`) to override it.
 
 ## Authentication and security
 

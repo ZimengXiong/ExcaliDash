@@ -89,7 +89,7 @@ export const getHttpsRedirectUrl = (
   if (!policy.shouldEnforceHttps) return null;
 
   const requestPath = (req.originalUrl || req.url || "/").split("?", 1)[0];
-  if (requestPath === "/health") return null;
+  if (requestPath === "/health" || requestPath === "/api/health") return null;
 
   if (req.secure || getForwardedProto(req) === "https") return null;
 

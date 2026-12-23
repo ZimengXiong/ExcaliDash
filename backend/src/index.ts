@@ -119,7 +119,7 @@ const MAX_IMPORT_ARCHIVE_ENTRIES = 6000;
 const MAX_IMPORT_COLLECTIONS = 1000;
 const MAX_IMPORT_DRAWINGS = 5000;
 const MAX_IMPORT_MANIFEST_BYTES = 2 * 1024 * 1024;
-const MAX_IMPORT_TOTAL_EXTRACTED_BYTES = 120 * 1024 * 1024;
+const MAX_IMPORT_TOTAL_EXTRACTED_BYTES = config.importMaxTotalBytes;
 const MAX_IMPORT_DRAWING_BYTES = Math.min(
   config.uploadMaxBytes,
   MAX_IMPORT_TOTAL_EXTRACTED_BYTES,
@@ -303,6 +303,8 @@ app.use(
       "x-csrf-token",
       "x-request-id",
       "x-excalidash-missing-images",
+      "x-excalidash-exceeds-limit",
+      "x-excalidash-upload-limit",
     ],
   }),
 );
@@ -673,6 +675,7 @@ registerImportExportRoutes({
   MAX_IMPORT_MANIFEST_BYTES,
   MAX_IMPORT_DRAWING_BYTES,
   MAX_IMPORT_TOTAL_EXTRACTED_BYTES,
+  MAX_UPLOAD_SIZE_BYTES,
 });
 app.use(errorHandler);
 export { app, httpServer };

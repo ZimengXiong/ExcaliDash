@@ -80,6 +80,7 @@ interface Config {
   snapshotRetentionMs: number;
   snapshotMinIntervalMs: number;
   uploadMaxBytes: number;
+  importMaxTotalBytes: number;
   bodyLimitMb: number;
   fileUploadMaxMb: number;
   fileUploadMaxBytes: number;
@@ -363,6 +364,7 @@ export const config: Config = {
   snapshotMinIntervalMs:
     readNonNegativeNumber("SNAPSHOT_MIN_INTERVAL_SECONDS", 0) * 1000,
   uploadMaxBytes: readNumber("UPLOAD_MAX_MB", 100) * 1024 * 1024,
+  importMaxTotalBytes: readNumber("IMPORT_MAX_TOTAL_MB", 512) * 1024 * 1024,
   bodyLimitMb: readNumber("BODY_LIMIT_MB", 50),
   fileUploadMaxMb,
   fileUploadMaxBytes: fileUploadMaxMb * 1024 * 1024,

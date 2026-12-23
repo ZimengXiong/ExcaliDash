@@ -100,6 +100,7 @@ export type RegisterImportExportDeps = {
   MAX_IMPORT_MANIFEST_BYTES: number;
   MAX_IMPORT_DRAWING_BYTES: number;
   MAX_IMPORT_TOTAL_EXTRACTED_BYTES: number;
+  MAX_UPLOAD_SIZE_BYTES: number;
 };
 
 const getZipEntries = (zip: JSZip) =>

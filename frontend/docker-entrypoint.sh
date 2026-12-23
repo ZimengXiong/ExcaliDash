@@ -7,6 +7,14 @@ export BACKEND_URL="${BACKEND_URL:-backend:8000}"
 
 echo "Configuring nginx with BACKEND_URL: ${BACKEND_URL}"
 
+if [ -z "${CLIENT_MAX_BODY_SIZE:-}" ]; then
+    CLIENT_MAX_BODY_SIZE=$(awk -v upload="${UPLOAD_MAX_MB:-100}" -v file="${FILE_UPLOAD_MAX_MB:-100}" 'BEGIN {
+        limit = (upload + 0 > file + 0 ? upload + 0 : file + 0)
+        limit = int(limit) + 2
+        print (limit < 128 ? 128 : limit) "m"
+    }')
+fi
+
 # Replace only our custom placeholder and preserve nginx runtime vars like $http_upgrade
 ESCAPED_BACKEND_URL=$(printf '%s\n' "$BACKEND_URL" | sed 's/[\/&]/\\&/g')
 # Docker's embedded DNS accepts service names directly. Other platforms may
@@ -19,6 +27,7 @@ if awk '$1 == "nameserver" && $2 == "127.0.0.11" { found = 1 } END { exit !found
 fi
 sed -e "s/__BACKEND_URL__/${ESCAPED_BACKEND_URL}/g" \
     -e "s/__BACKEND_RESOLVER_CONFIG__/${BACKEND_RESOLVER_CONFIG}/g" \
+    -e "s/__CLIENT_MAX_BODY_SIZE__/${CLIENT_MAX_BODY_SIZE}/g" \
     -e "s/__BACKEND_RESOLVE__/${BACKEND_RESOLVE}/g" \
     /etc/nginx/nginx.conf.template > /tmp/nginx.conf
 
