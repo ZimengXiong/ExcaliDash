@@ -11,6 +11,7 @@
     "check": "tsc --noEmit",
     "test:auth": "E2E_AUTH=true playwright test",
     "screenshots:review": "E2E_AUTH=true UI_REVIEW_SCREENSHOTS=true playwright test tests/ui-review.spec.ts",
+    "test:simulators": "playwright test --config playwright.simulators.config.ts",
     "test:headed": "playwright test --headed",
     "test:debug": "playwright test --debug",
     "test:ui": "playwright test --ui",

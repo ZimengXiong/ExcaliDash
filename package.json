@@ -13,6 +13,7 @@
     "test:integration": "npm --prefix backend test",
     "test:e2e": "npm --prefix e2e test",
     "test:e2e:auth": "npm --prefix e2e run test:auth",
+    "test:e2e:simulators": "npm --prefix e2e run test:simulators --",
     "lint": "eslint backend/src backend/scripts e2e scripts --max-warnings 0 && npm --prefix frontend run lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
