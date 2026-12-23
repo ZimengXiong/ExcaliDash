@@ -288,7 +288,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
         <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
           <input
             type="file"
-            accept=".excalidraw,.json"
+            accept=".excalidraw,.json,.png,.svg"
             multiple
             className="hidden"
             id="dashboard-import"

@@ -1,4 +1,5 @@
-export const isDrawingFile = (file: Pick<File, "name">): boolean => {
-  const name = file.name.toLowerCase();
-  return name.endsWith(".json") || name.endsWith(".excalidraw");
-};
+export const isSceneImageFile = (file: Pick<File, "name">): boolean =>
+  /\.(png|svg)$/i.test(file.name);
+
+export const isDrawingFile = (file: Pick<File, "name">): boolean =>
+  /\.(json|excalidraw)$/i.test(file.name) || isSceneImageFile(file);

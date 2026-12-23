@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState, useRef } from "react";
 import { Layout } from "../components/Layout";
 import { Loader2 } from "lucide-react";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
+import { Toaster } from "sonner";
 import { useDebounce } from "../hooks/useDebounce";
 import { ConfirmModal } from "../components/ConfirmModal";
 import { useUploadFiles } from "../context/UploadContext";
@@ -235,6 +236,7 @@ const DashboardView: React.FC = () => {
       onDrop={actions.isSharedView ? undefined : actions.handleDrop}
     >
       {" "}
+      <Toaster position="top-right" />
       <DragPreview preview={actions.dragPreviewDrawings} />{" "}
       {selection.isDragSelecting && selection.selectionBounds && (
         <DragOverlayPortal>
