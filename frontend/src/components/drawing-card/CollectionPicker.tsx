@@ -44,6 +44,7 @@ export const CollectionPicker: React.FC<CollectionPickerProps> = ({
               onToggle();
             }}
             data-testid={`collection-picker-${drawing.id}`}
+            aria-label={`Move ${drawing.name} to folder (current: ${isShared ? "Shared" : collectionName})`}
             aria-haspopup="listbox"
             aria-expanded={isOpen}
             disabled={isShared || isSharedCollection}

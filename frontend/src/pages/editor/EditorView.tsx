@@ -10,6 +10,7 @@ import {
   Download,
   History,
   Loader2,
+  Pencil,
   Share2,
 } from "lucide-react";
 import clsx from "clsx";
@@ -198,6 +199,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
           onPointerEnter={onBackIntent}
           onFocus={onBackIntent}
           disabled={isSavingOnLeave}
+          aria-label="Back to dashboard"
           className={`flex items-center gap-2 p-2 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-full text-gray-600 dark:text-gray-300 disabled:opacity-50 disabled:cursor-wait transition-all duration-200 ${isSavingOnLeave ? "pr-4" : ""}`}
         >
           {isSavingOnLeave ? (
@@ -220,12 +222,25 @@ export const EditorView: React.FC<EditorViewProps> = ({
             style={{ width: `${Math.max(200, newName.length * 9 + 20)}px` }}
           />
         ) : (
-          <h1
-            className="font-medium text-gray-900 dark:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded cursor-text"
-            onDoubleClick={onRenameStart}
-          >
-            {drawingName}
-          </h1>
+          <div className="flex items-center gap-1">
+            <h1
+              className="font-medium text-gray-900 dark:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded cursor-text"
+              onDoubleClick={onRenameStart}
+            >
+              {drawingName}
+            </h1>
+            {canEdit ? (
+              <button
+                type="button"
+                onClick={onRenameStart}
+                aria-label="Rename drawing"
+                title="Rename drawing"
+                className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:text-neutral-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200 transition-colors"
+              >
+                <Pencil size={14} aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
         )}
       </div>
       <div className="flex items-center gap-3">
@@ -250,6 +265,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
             onClick={onHistoryOpen}
             className="ui-toolbar-button"
             title="Version History"
+            aria-label="Version history"
           >
             <History size={20} />
           </button>
@@ -261,6 +277,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
               onClick={onShareOpen}
               className="ui-toolbar-button"
               title="Share"
+              aria-label="Share drawing"
             >
               <Share2 size={20} />
             </button>
@@ -270,6 +287,11 @@ export const EditorView: React.FC<EditorViewProps> = ({
           onClick={onToggleAutoHide}
           className="ui-toolbar-button"
           title={autoHideEnabled ? "Disable auto-hide" : "Enable auto-hide"}
+          aria-label={
+            autoHideEnabled
+              ? "Disable header auto-hide"
+              : "Enable header auto-hide"
+          }
         >
           {autoHideEnabled ? (
             <ChevronUp size={20} />
@@ -282,6 +304,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
           onClick={onExportClick}
           className="ui-toolbar-button"
           title="Export drawing"
+          aria-label="Export drawing"
         >
           <Download size={20} />
         </button>

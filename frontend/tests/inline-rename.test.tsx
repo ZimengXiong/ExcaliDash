@@ -291,6 +291,35 @@ describe("drawing card rename", () => {
     const container = input(renderer).parent!;
     expect(container.props.onMouseLeave).toBeUndefined();
   });
+
+  it("starts rename from the one-click rename button", async () => {
+    const onClick = vi.fn();
+    const renderer = await render(
+      <DrawingCard
+        drawing={drawing}
+        collections={[]}
+        isSelected={false}
+        onToggleSelection={vi.fn()}
+        onRename={vi.fn()}
+        onDelete={vi.fn()}
+        onMoveToCollection={vi.fn()}
+        onDuplicate={vi.fn()}
+        onClick={onClick}
+      />,
+    );
+    const renameBtn = renderer.root.find(
+      (node) =>
+        node.type === "button" &&
+        node.props["aria-label"] === "Rename Old name",
+    );
+    const stopPropagation = vi.fn();
+    await act(async () => {
+      renameBtn.props.onClick({ stopPropagation });
+    });
+    expect(stopPropagation).toHaveBeenCalledOnce();
+    expect(onClick).not.toHaveBeenCalled();
+    expect(renderer.root.findAllByType("input")).toHaveLength(1);
+  });
 });
 
 describe("editor header rename", () => {
@@ -375,6 +404,28 @@ describe("editor header rename", () => {
     field.props.onKeyDown(key("Enter"));
     field.props.onBlur();
     expect(onRenameSubmit).toHaveBeenCalledOnce();
+  });
+
+  it("starts rename from the one-click rename button when editable", async () => {
+    const onRenameStart = vi.fn();
+    const { element } = header({ isRenaming: false, onRenameStart });
+    const renderer = await render(element);
+    const renameBtn = renderer.root.find(
+      (node) =>
+        node.type === "button" && node.props["aria-label"] === "Rename drawing",
+    );
+    renameBtn.props.onClick();
+    expect(onRenameStart).toHaveBeenCalledOnce();
+
+    const readOnly = header({ isRenaming: false, canEdit: false });
+    const roRenderer = await render(readOnly.element);
+    expect(
+      roRenderer.root.findAll(
+        (node) =>
+          node.type === "button" &&
+          node.props["aria-label"] === "Rename drawing",
+      ),
+    ).toHaveLength(0);
   });
 });
 
