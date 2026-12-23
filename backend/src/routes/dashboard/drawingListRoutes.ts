@@ -1,5 +1,8 @@
 import express from "express";
-import { containsInsensitive } from "../../config/databaseUrl";
+import {
+  containsInsensitive,
+  isPostgresDatabase,
+} from "../../config/databaseUrl";
 import { Prisma, type Drawing } from "../../generated/client";
 import { matchesIfNoneMatch } from "../../server/ifNoneMatch";
 import {
@@ -343,7 +346,7 @@ export const registerDrawingListRoutes = (
               )
             )
           )
-          ${searchTerm ? Prisma.sql`AND d."name" LIKE ${`%${searchTerm}%`}` : Prisma.empty}
+          ${searchTerm ? Prisma.sql`AND d."name" ${Prisma.raw(isPostgresDatabase() ? "ILIKE" : "LIKE")} ${`%${searchTerm}%`}` : Prisma.empty}
       `;
       const select = shouldIncludeData
         ? Prisma.sql`d.*`
