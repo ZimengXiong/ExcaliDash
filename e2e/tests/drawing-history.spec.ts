@@ -170,8 +170,14 @@ test.describe("Drawing Version History", () => {
 
     // Verify drawing was restored
     const restored = await getDrawing(request, drawing.id);
-    expect(restored.elements?.map((element: any) => element.id)).toEqual([
-      "v1-el",
+    expect(
+      restored.elements?.map(({ id, isDeleted }: any) => [
+        id,
+        Boolean(isDeleted),
+      ]),
+    ).toEqual([
+      ["v1-el", false],
+      ["v2-el", true],
     ]);
 
     // Verify a backup snapshot was created (count should increase by 1)
