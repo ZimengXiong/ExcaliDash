@@ -14,6 +14,7 @@ export interface PresenceUser {
   color: string;
   socketId: string;
   isActive: boolean;
+  supportsSceneDelta?: true;
 }
 
 // Per-connection state lives on `socket.data` instead of an external

@@ -15,6 +15,17 @@ import { invalidateDrawingPreview } from "../../components/drawing-card/previewC
 import { saveLibraryItems } from "./librarySync";
 import { getAuthSessionGeneration } from "../../utils/authSession";
 import { reloadAndReconcile } from "./reconcileSave";
+import {
+  createSceneBase,
+  prepareScenePatch,
+  toStoredFiles,
+  type SceneBase,
+} from "./sceneBase";
+import type { SceneStore } from "./useSceneStore";
+import {
+  classifyUploadError,
+  getUploadRetryDelayMs,
+} from "./uploadRetryPolicy";
 import { compressExcalidrawFiles } from "../../utils/imageCompression";
 import { isDefaultPreviewBackground } from "../../utils/previewSvg";
 import { renderPreviewSvg } from "../../utils/renderPreview";
@@ -26,6 +37,9 @@ import {
   haveSameElements,
 } from "./shared";
 import type { UploadedFileRefs } from "./shared";
+
+const REMOTE_DELTA_WAIT_MS = 1200;
+const AUTOSAVE_MAX_WAIT_MS = 5000;
 
 class DrawingSaveConflictError extends Error {
   constructor(message = "Drawing version conflict") {
@@ -88,6 +102,7 @@ type PersistenceRefs = {
   saveQueue: MutableRefObject<Promise<void>>;
   suspiciousBlankLoad: MutableRefObject<boolean>;
   uploadedRefs: MutableRefObject<UploadedFileRefs>;
+  sceneBase?: MutableRefObject<SceneBase | null>;
   // Lets the server leave this editor out of its own persisted broadcast.
   socket?: MutableRefObject<{ id?: string } | null>;
 };
@@ -109,6 +124,7 @@ type UseEditorPersistenceParams = {
   };
   // Switch the editor to read-only after edit access was removed.
   onReadOnly?: () => void;
+  sceneStore?: Pick<SceneStore, "sceneSaved" | "forget">;
 };
 
 export const useEditorPersistence = ({
@@ -119,6 +135,7 @@ export const useEditorPersistence = ({
   normalizeImageElementStatus,
   resolveSafeSnapshot,
   onReadOnly,
+  sceneStore,
 }: UseEditorPersistenceParams) => {
   const historyRestorePendingRef = useRef(false);
   const drawingSessionRef = useRef({ drawingId: activeDrawingId });
@@ -139,6 +156,7 @@ export const useEditorPersistence = ({
         elements: readonly any[],
         appState: any,
         files?: Record<string, any>,
+        options?: { quiet?: boolean },
       ) => Promise<void>)
     | null
   >(null);
@@ -157,12 +175,85 @@ export const useEditorPersistence = ({
   >(null);
   const [autosaveFailing, setAutosaveFailing] = useState(false);
   const autosaveFailureCountRef = useRef(0);
+  const retryTimerRef = useRef<number | null>(null);
+
+  const sendScene = async (
+    drawingId: string,
+    elements: readonly any[],
+    appState: Record<string, any>,
+    files: Record<string, any>,
+    sendFiles: boolean,
+    baseVersion: number | null,
+  ) => {
+    const socketId = refs.socket?.current?.id;
+    const options = socketId ? [{ socketId }] : [];
+    const base = refs.sceneBase?.current;
+    const prepared =
+      base && base.version === baseVersion && api.isScenePatchSupported()
+        ? prepareScenePatch(drawingId, base, elements, appState, files)
+        : null;
+    let patchUnsupported = false;
+    if (prepared) {
+      try {
+        const result = await api.patchDrawingScene(
+          drawingId,
+          prepared.patch,
+          ...options,
+        );
+        return { result, commit: prepared.commit };
+      } catch (err) {
+        const failure = api.classifyScenePatchError(err);
+        if (!failure) throw err;
+        patchUnsupported = failure === "unsupported";
+      }
+    }
+    const request = api.saveDrawing(
+      drawingId,
+      {
+        elements: Array.from(elements),
+        appState,
+        ...(sendFiles || prepared ? { files } : {}),
+        version: baseVersion ?? undefined,
+      },
+      ...options,
+    );
+    const nextBase = refs.sceneBase
+      ? createSceneBase(0, elements, appState, {
+          ...base?.files,
+          ...toStoredFiles(drawingId, files),
+        })
+      : null;
+    const result = await request;
+    if (patchUnsupported) api.disableScenePatch();
+    return {
+      result,
+      commit: (version: number) => nextBase && { ...nextBase, version },
+    };
+  };
+
+  const waitForRemoteVersion = async (
+    version: unknown,
+    isCurrent: () => boolean,
+  ): Promise<boolean> => {
+    if (typeof version !== "number" || !refs.socket?.current?.id) return false;
+    const deadline = Date.now() + REMOTE_DELTA_WAIT_MS;
+    while (isCurrent() && Date.now() < deadline) {
+      if (
+        refs.currentDrawingVersion.current === version &&
+        refs.sceneBase?.current?.version === version
+      )
+        return true;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    return false;
+  };
 
   saveDataRef.current = async (
     drawingId: string,
     elements: readonly any[],
     appState: any,
     files?: Record<string, any>,
+    options?: { quiet?: boolean },
   ) => {
     const session = drawingSessionRef.current;
     const editor = refs.excalidrawAPI.current;
@@ -268,6 +359,24 @@ export const useEditorPersistence = ({
         persistableElements,
         filesToPersist,
       );
+      const sampleScene = () => {
+        const files = {
+          ...filesToPersist,
+          ...applyUploadedFileRefs(
+            { ...refs.latestFiles.current, ...editor?.getFiles?.() },
+            refs.uploadedRefs.current,
+          ),
+        };
+        return {
+          files,
+          elements: normalizeImageElementStatus(
+            resolveSafeSnapshot(editor.getSceneElementsIncludingDeleted())
+              .snapshot,
+            files,
+          ),
+          appState: getPersistedAppState(editor.getAppState()),
+        };
+      };
       const persistScene = async (
         attempt: number,
         elementsToSave: readonly any[],
@@ -278,16 +387,13 @@ export const useEditorPersistence = ({
       ): Promise<void> => {
         if (!canEditRef.current || !isCurrent()) return;
         try {
-          const socketId = refs.socket?.current?.id;
-          const updated = await api.saveDrawing(
+          const { result: updated, commit } = await sendScene(
             drawingId,
-            {
-              elements: Array.from(elementsToSave),
-              appState: appStateToSave,
-              ...(sendFiles ? { files: filesToSave } : {}),
-              version: baseVersion ?? undefined,
-            },
-            ...(socketId ? [{ socketId }] : []),
+            elementsToSave,
+            appStateToSave,
+            filesToSave,
+            sendFiles,
+            baseVersion,
           );
           if (!canEditRef.current || !isCurrent()) return;
           if (typeof updated.version === "number") {
@@ -296,15 +402,38 @@ export const useEditorPersistence = ({
               updated.version,
             );
           }
+          if (refs.sceneBase) {
+            const nextBase = commit(updated.version);
+            const known = refs.sceneBase.current?.version ?? -1;
+            if (updated.version > known) refs.sceneBase.current = nextBase;
+          }
           refs.lastPersistedElements.current = elementsToSave;
           refs.savedSceneRevision.current = revision;
           if (sendFiles) {
             refs.lastPersistedFiles.current = filesToSave;
           }
+          sceneStore?.sceneSaved(revision);
         } catch (err) {
           if (!isCurrent()) return;
           if (api.isAxiosError(err) && err.response?.status === 409) {
             if (attempt < 4) {
+              const caughtUp = await waitForRemoteVersion(
+                err.response.data?.currentVersion,
+                isCurrent,
+              );
+              if (!isCurrent()) return;
+              if (caughtUp) {
+                const { elements: liveElements, ...live } = sampleScene();
+                await persistScene(
+                  attempt + 1,
+                  liveElements,
+                  live.files,
+                  live.appState,
+                  sendFiles,
+                  refs.currentDrawingVersion.current,
+                );
+                return;
+              }
               await new Promise((resolve) =>
                 setTimeout(resolve, 100 * 2 ** attempt + Math.random() * 150),
               );
@@ -359,6 +488,7 @@ export const useEditorPersistence = ({
           throw new DrawingAccessLostError(true);
         }
         if (access === "gone" || (access === null && status === 404)) {
+          if (access === "gone") sceneStore?.forget();
           toast.error(
             status === 404
               ? "This drawing no longer exists. Changes can't be saved."
@@ -368,10 +498,12 @@ export const useEditorPersistence = ({
         }
       }
       console.error("Failed to save drawing", err);
-      toast.error("Failed to save changes");
+      if (!options?.quiet) toast.error("Failed to save changes");
       throw err;
     }
   };
+
+  const scheduleRetryRef = useRef<(error: unknown) => void>(() => undefined);
 
   const enqueueSceneSave = useCallback(
     (
@@ -397,7 +529,13 @@ export const useEditorPersistence = ({
           )
             return;
           try {
-            await saveDataRef.current(drawingId, elements, appState, files);
+            if (retryTimerRef.current !== null) {
+              window.clearTimeout(retryTimerRef.current);
+              retryTimerRef.current = null;
+            }
+            await saveDataRef.current(drawingId, elements, appState, files, {
+              quiet: suppressErrors && autosaveFailureCountRef.current > 0,
+            });
             // A successful save (autosave or explicit) clears the indicator.
             if (
               drawingSessionRef.current === session &&
@@ -416,6 +554,7 @@ export const useEditorPersistence = ({
               if (autosaveFailureCountRef.current >= 2) {
                 setAutosaveFailing(true);
               }
+              scheduleRetryRef.current(err);
               return;
             }
             throw err;
@@ -425,6 +564,62 @@ export const useEditorPersistence = ({
     },
     [refs],
   );
+
+  const retrySave = useCallback(() => {
+    retryTimerRef.current = null;
+    const { drawingId } = drawingSessionRef.current;
+    if (
+      !drawingId ||
+      !canEditRef.current ||
+      refs.isUnmounting.current ||
+      refs.localSceneRevision.current === refs.savedSceneRevision.current
+    )
+      return;
+    void enqueueSceneSave(
+      drawingId,
+      refs.latestElements.current,
+      refs.latestAppState.current,
+      refs.latestFiles.current ?? {},
+      { onlyIfDirty: true },
+    );
+  }, [enqueueSceneSave, refs]);
+
+  useLayoutEffect(() => {
+    scheduleRetryRef.current = (error) => {
+      if (
+        error instanceof DrawingAccessLostError ||
+        refs.isUnmounting.current ||
+        (!(error instanceof DrawingSaveConflictError) &&
+          classifyUploadError(error) !== "retryable")
+      )
+        return;
+      const delay = getUploadRetryDelayMs(
+        autosaveFailureCountRef.current,
+        error,
+      );
+      retryTimerRef.current = window.setTimeout(
+        retrySave,
+        delay * (0.75 + Math.random() * 0.5),
+      );
+    };
+  }, [refs, retrySave]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleOnline = () => {
+      if (retryTimerRef.current === null) return;
+      window.clearTimeout(retryTimerRef.current);
+      retrySave();
+    };
+    window.addEventListener("online", handleOnline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      if (retryTimerRef.current !== null) {
+        window.clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
+    };
+  }, [retrySave]);
 
   const savePreview = async (
     drawingId: string,
@@ -528,11 +723,15 @@ export const useEditorPersistence = ({
 
   const debouncedSave = useMemo(
     () =>
-      debounce((drawingId, elements, appState, files) => {
-        enqueueSceneSave(drawingId, elements, appState, files, {
-          onlyIfDirty: true,
-        });
-      }, 1000),
+      debounce(
+        (drawingId, elements, appState, files) => {
+          enqueueSceneSave(drawingId, elements, appState, files, {
+            onlyIfDirty: true,
+          });
+        },
+        1000,
+        { maxWait: AUTOSAVE_MAX_WAIT_MS },
+      ),
     [enqueueSceneSave],
   );
   refs.debouncedSave.current = debouncedSave;

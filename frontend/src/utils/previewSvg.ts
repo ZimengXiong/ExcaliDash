@@ -11,6 +11,9 @@ const MAX_PREVIEW_FETCHES = 3;
 let activePreviewFetches = 0;
 const previewQueue: Array<() => void> = [];
 
+export const hasPendingPreviewFetches = (): boolean =>
+  activePreviewFetches > 0 || previewQueue.length > 0;
+
 export const queuePreviewFetch = <T>(
   signal: AbortSignal,
   fetchPreview: () => Promise<T>,

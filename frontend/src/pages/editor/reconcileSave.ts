@@ -1,6 +1,8 @@
 import type { MutableRefObject } from "react";
 import * as api from "../../api";
+import { sortByOrderKey } from "../../utils/orderKeys";
 import { reconcileElements } from "../../utils/sync";
+import { createSceneBase, type SceneBase } from "./sceneBase";
 import {
   filesNeedRehydration,
   rehydrateFilesFromUrls,
@@ -13,6 +15,7 @@ type ReconcileRefs = {
   latestElements: MutableRefObject<readonly any[]>;
   latestFiles: MutableRefObject<any>;
   lastSyncedFiles: MutableRefObject<Record<string, any>>;
+  sceneBase?: MutableRefObject<SceneBase | null>;
 };
 
 /**
@@ -46,12 +49,13 @@ export const reloadAndReconcile = async (
   const liveElements =
     editor?.getSceneElementsIncludingDeleted?.() ?? refs.latestElements.current;
   const remoteElements = Array.isArray(remote.elements) ? remote.elements : [];
-  const mergedElements = reconcileElements(
+  const reconciled = reconcileElements(
     reconcileElements(localElements, liveElements),
     remoteElements,
     editor?.getAppState?.(),
     true,
   );
+  const mergedElements = sortByOrderKey(reconciled) ?? reconciled;
   const mergedFiles = {
     ...remoteFiles,
     ...localFiles,
@@ -73,6 +77,14 @@ export const reloadAndReconcile = async (
     ...syncedAppState,
   };
   refs.currentDrawingVersion.current = remote.version;
+  if (refs.sceneBase) {
+    refs.sceneBase.current = createSceneBase(
+      remote.version,
+      remoteElements,
+      remoteAppState,
+      storedRemoteFiles,
+    );
+  }
   if (editor) {
     refs.isSyncing.current = true;
     try {

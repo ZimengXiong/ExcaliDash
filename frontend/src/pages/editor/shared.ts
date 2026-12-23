@@ -1,3 +1,4 @@
+import { sortByOrderKey } from "../../utils/orderKeys";
 import { applyElementOrder, reconcileElements } from "../../utils/sync";
 
 export const getElementOrder = (elements: readonly any[]): string[] =>
@@ -119,14 +120,16 @@ export const buildRemoteSceneUpdate = ({
   const shouldUpdateElements = pendingElements.length > 0 || hasElementOrder;
 
   if (shouldUpdateElements) {
-    let mergedElements = reconcileElements(
+    const reconciled = reconcileElements(
       localElements,
       pendingElements,
       localAppState,
     );
-    if (hasElementOrder) {
-      mergedElements = applyElementOrder(mergedElements, elementOrder);
-    }
+    const mergedElements =
+      sortByOrderKey(reconciled) ??
+      (hasElementOrder
+        ? applyElementOrder(reconciled, elementOrder)
+        : reconciled);
 
     return {
       sceneUpdate: {

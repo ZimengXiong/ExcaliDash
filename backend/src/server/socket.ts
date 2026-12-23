@@ -262,6 +262,8 @@ export const registerSocketHandlers = ({
         },
         ack?: (payload: {
           user: Omit<PresenceUser, "socketId" | "isActive">;
+          version?: number;
+          accessLevel?: string;
         }) => void,
       ) => {
         try {
@@ -331,6 +333,7 @@ export const registerSocketHandlers = ({
             color: toPresenceColor(user?.color),
             socketId: socket.id,
             isActive: true,
+            ...(supportsSceneDelta === true ? { supportsSceneDelta } : {}),
           };
 
           // Presence is keyed per-SOCKET, not per-user id: two tabs of the
@@ -350,7 +353,13 @@ export const registerSocketHandlers = ({
           if (!state.joinedRooms.has(roomId)) return;
           // Let the client know what the server will use as its canonical presence identity.
           if (typeof ack === "function") {
+            const drawing = await prisma.drawing.findUnique({
+              where: { id: drawingId },
+              select: { version: true },
+            });
             ack({
+              version: drawing?.version,
+              accessLevel: state.access.get(drawingId)?.access,
               user: {
                 id: newUser.id,
                 name: newUser.name,

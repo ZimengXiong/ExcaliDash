@@ -1,6 +1,12 @@
 import "@excalidraw/excalidraw/index.css";
 import * as api from "../api";
-import React, { useCallback, useEffect, useState, useRef } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useRef,
+} from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { getInitialLangCode } from "../components/LanguageSelector";
 import type { UserIdentity } from "../utils/identity";
@@ -24,9 +30,13 @@ import { useEditorBroadcast } from "./editor/useEditorBroadcast";
 import { useEditorFileUploads } from "./editor/useEditorFileUploads";
 import { useEditorSceneApi } from "./editor/useEditorSceneApi";
 import { useEditorGridStep } from "./editor/useEditorGridStep";
+import { freezeScene, useSceneStore } from "./editor/useSceneStore";
+import type { SceneBase } from "./editor/sceneBase";
 import { useKeyboardLayoutFix } from "./editor/useKeyboardLayoutFix";
 import { useKeepTextEditingOnWindowBlur } from "./editor/useKeepTextEditingOnWindowBlur";
 import { DEFAULT_GRID_STEP } from "../components/GridStepSelector";
+import { sceneCacheUserId } from "../utils/sceneCache";
+import { toast } from "sonner";
 
 export const Editor: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -42,7 +52,7 @@ const ExcalidrawEditor: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
-  const { user } = useAuth();
+  const { user, authEnabled } = useAuth();
   const [accessLevel, setAccessLevel] = useState<
     "none" | "view" | "edit" | "owner"
   >("none");
@@ -83,6 +93,7 @@ const ExcalidrawEditor: React.FC = () => {
   });
   const me: UserIdentity = useEditorIdentity(user);
   const [isReady, setIsReady] = useState(false);
+  const [isSceneConfirmed, setIsSceneConfirmed] = useState(false);
   const { elementVersionMap, hasElementChanged, recordElementVersion } =
     useEditorElementTracking();
   const isBootstrappingScene = useRef(true);
@@ -107,16 +118,14 @@ const ExcalidrawEditor: React.FC = () => {
     | null
   >(null);
   const currentDrawingVersionRef = useRef<number | null>(null);
+  const sceneBaseRef = useRef<SceneBase | null>(null);
+  const draftRecoveredRef = useRef(false);
   const lastPersistedElementsRef = useRef<readonly any[]>([]);
   const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
   const suspiciousBlankLoadRef = useRef(false);
   const hasSceneChangesSinceLoadRef = useRef(false);
   const localSceneRevisionRef = useRef(0);
   const savedSceneRevisionRef = useRef(0);
-  const markSceneChanged = useCallback(() => {
-    hasSceneChangesSinceLoadRef.current = true;
-    localSceneRevisionRef.current++;
-  }, []);
   const editorContainerRef = useRef<HTMLDivElement>(null);
   const excalidrawAPI = useRef<any>(null);
   const { resolveSafeSnapshot, normalizeImageElementStatus } =
@@ -125,6 +134,43 @@ const ExcalidrawEditor: React.FC = () => {
       initialSceneElementsRef,
       latestElementsRef,
     });
+  const flushBroadcastRef = useRef<() => void>(() => undefined);
+  useLayoutEffect(
+    () => () => {
+      flushBroadcastRef.current();
+      freezeScene(excalidrawAPI);
+    },
+    [],
+  );
+  const sceneStoreRefs = React.useMemo(
+    () => ({
+      sceneBase: sceneBaseRef,
+      currentDrawingVersion: currentDrawingVersionRef,
+      excalidrawAPI,
+      localSceneRevision: localSceneRevisionRef,
+      savedSceneRevision: savedSceneRevisionRef,
+      latestAppState: latestAppStateRef,
+      suspiciousBlankLoad: suspiciousBlankLoadRef,
+      uploadedRefs: uploadedFileRefsRef,
+    }),
+    [],
+  );
+  const sceneStore = useSceneStore({
+    drawingId: id,
+    drawingName,
+    userId: sceneCacheUserId(user, authEnabled),
+    canEdit,
+    refs: sceneStoreRefs,
+    resolveSafeSnapshot,
+  });
+  const markSceneChanged = useCallback(() => {
+    hasSceneChangesSinceLoadRef.current = true;
+    localSceneRevisionRef.current++;
+    sceneStore?.saveDraftSoon();
+  }, [sceneStore]);
+  const handleDraftRecovered = useCallback(() => {
+    draftRecoveredRef.current = true;
+  }, []);
   useEffect(() => {
     isUnmounting.current = false;
     return () => {
@@ -132,11 +178,19 @@ const ExcalidrawEditor: React.FC = () => {
     };
   }, []);
   const handleSocketAccessDenied = useCallback(() => {
+    sceneStore?.forget();
     if (!id || !location.pathname.startsWith("/editor/")) return;
     navigate(`/shared/${id}${location.search}${location.hash}`, {
       replace: true,
     });
-  }, [id, location.hash, location.pathname, location.search, navigate]);
+  }, [
+    id,
+    location.hash,
+    location.pathname,
+    location.search,
+    navigate,
+    sceneStore,
+  ]);
   const handleReadOnly = useCallback(() => setAccessLevel("view"), []);
   const {
     peers,
@@ -149,7 +203,7 @@ const ExcalidrawEditor: React.FC = () => {
   } = useEditorCollaboration({
     drawingId: id,
     me,
-    isReady,
+    isReady: isReady && isSceneConfirmed,
     excalidrawAPI,
     lastSyncedFilesRef,
     lastSyncedElementOrderRef,
@@ -160,6 +214,8 @@ const ExcalidrawEditor: React.FC = () => {
     currentDrawingVersionRef,
     onReadOnly: handleReadOnly,
     latestAppStateRef,
+    sceneBaseRef,
+    onRemoteVersion: sceneStore?.cacheSceneSoon,
   });
   const { scanNow: scanFileUploads } = useEditorFileUploads({
     canEdit,
@@ -206,6 +262,7 @@ const ExcalidrawEditor: React.FC = () => {
       saveQueue: saveQueueRef,
       suspiciousBlankLoad: suspiciousBlankLoadRef,
       uploadedRefs: uploadedFileRefsRef,
+      sceneBase: sceneBaseRef,
       socket: socketRef,
     }),
     [isSyncing, socketRef],
@@ -228,6 +285,7 @@ const ExcalidrawEditor: React.FC = () => {
     normalizeImageElementStatus,
     resolveSafeSnapshot,
     onReadOnly: handleReadOnly,
+    sceneStore,
   });
   const { broadcastChanges, flushBroadcastChanges } = useEditorBroadcast({
     drawingId: id,
@@ -245,6 +303,9 @@ const ExcalidrawEditor: React.FC = () => {
     recordElementVersion,
     markSceneChanged,
   });
+  useLayoutEffect(() => {
+    flushBroadcastRef.current = flushBroadcastChanges;
+  }, [flushBroadcastChanges]);
   const sceneLoaderRefs = React.useMemo(
     () => ({
       elementVersionMap,
@@ -257,6 +318,7 @@ const ExcalidrawEditor: React.FC = () => {
       lastSyncedElementOrder: lastSyncedElementOrderRef,
       lastPersistedFiles: lastPersistedFilesRef,
       currentDrawingVersion: currentDrawingVersionRef,
+      sceneBase: sceneBaseRef,
       lastPersistedElements: lastPersistedElementsRef,
       suspiciousBlankLoad: suspiciousBlankLoadRef,
       hasSceneChangesSinceLoad: hasSceneChangesSinceLoadRef,
@@ -284,6 +346,9 @@ const ExcalidrawEditor: React.FC = () => {
     setIsReady,
     setIsSceneLoading,
     setLoadError,
+    setIsSceneConfirmed,
+    sceneStore,
+    onDraftRecovered: handleDraftRecovered,
     recordElementVersion,
     normalizeImageElementStatus,
   });
@@ -323,8 +388,21 @@ const ExcalidrawEditor: React.FC = () => {
     (elements, appState, files) => {
       fitInitialScene(appState);
       handleCanvasChange(elements, appState, files);
+      if (id && canEdit && draftRecoveredRef.current && !appState.isLoading) {
+        draftRecoveredRef.current = false;
+        markSceneChanged();
+        debouncedSave(id, elements, appState, files);
+        toast.success("Recovered unsaved changes");
+      }
     },
-    [fitInitialScene, handleCanvasChange],
+    [
+      canEdit,
+      debouncedSave,
+      fitInitialScene,
+      handleCanvasChange,
+      id,
+      markSceneChanged,
+    ],
   );
   const commandRefs = React.useMemo(
     () => ({
@@ -343,6 +421,7 @@ const ExcalidrawEditor: React.FC = () => {
       savePreview: savePreviewRef,
       suspiciousBlankLoad: suspiciousBlankLoadRef,
       uploadedRefs: uploadedFileRefsRef,
+      sceneBase: sceneBaseRef,
     }),
     [historyRestorePendingRef, saveDataRef, savePreviewRef],
   );
@@ -360,6 +439,7 @@ const ExcalidrawEditor: React.FC = () => {
     drawingName,
     enqueueSceneSave,
     flushBroadcastChanges,
+    saveDraft: sceneStore?.saveDraftNow,
     isSavingOnLeave,
     newName,
     refs: commandRefs,

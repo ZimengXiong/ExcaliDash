@@ -1,6 +1,6 @@
 import type { Drawing, DrawingSummary } from "../types";
 import { normalizePreviewSvg } from "../utils/previewSvg";
-import { API_URL, api, isAxiosError } from "./client";
+import { API_URL, api, axios, isAxiosError } from "./client";
 
 // Per-file image upload capability. The endpoint below is served by newer
 // backends only; against an older server the route 404s (or 501s). The first
@@ -188,17 +188,24 @@ export async function getSharedDrawings(
 
 export const getDrawing = async (
   id: string,
-  options?: { omitPreview?: boolean; signal?: AbortSignal },
+  options?: {
+    omitPreview?: boolean;
+    signal?: AbortSignal;
+    speculative?: boolean;
+  },
 ) => {
   // The editor only needs to know whether a thumbnail exists; skipping it can
   // remove most of the response for image-heavy drawings.
-  const response = await api.get<Drawing & { hasPreview?: boolean }>(
-    `/drawings/${id}`,
-    {
-      params: options?.omitPreview ? { omitPreview: 1 } : undefined,
-      signal: options?.signal,
-    },
-  );
+  const request = {
+    params: options?.omitPreview ? { omitPreview: 1 } : undefined,
+    signal: options?.signal,
+  };
+  const response = options?.speculative
+    ? await axios.get<unknown>(`${API_URL}/drawings/${id}`, {
+        ...request,
+        withCredentials: true,
+      })
+    : await api.get<unknown>(`/drawings/${id}`, request);
   // A proxy or auth gateway can answer 200 with an HTML page or a different
   // shape. Opening that as an empty, editable canvas would let an autosave
   // overwrite the real drawing.
@@ -421,6 +428,38 @@ const isCrossOriginApi = (): boolean => {
   }
 };
 
+const sendCompressed = async (
+  json: string,
+  send: (
+    body: Blob | string,
+    headers: Record<string, string>,
+  ) => Promise<{ data: unknown }>,
+  headers: Record<string, string>,
+) => {
+  const gzipped =
+    !gzipRequestsUnsupported && json.length >= GZIP_MIN_BYTES
+      ? await gzipJson(json)
+      : null;
+  if (!gzipped) return send(json, headers);
+  try {
+    return await send(gzipped, { ...headers, "Content-Encoding": "gzip" });
+  } catch (err) {
+    // 415: encoding unsupported. 400: a proxy may strip Content-Encoding
+    // while forwarding the compressed bytes. 413 stays a size error.
+    const status = isAxiosError(err) ? err.response?.status : undefined;
+    if (status !== 400 && status !== 415) throw err;
+    const response = await send(json, headers);
+    gzipRequestsUnsupported = true;
+    return response;
+  }
+};
+
+const saveHeaders = (socketId?: string | null): Record<string, string> => ({
+  "Content-Type": "application/json",
+  Prefer: "return=minimal",
+  ...(socketId ? { "X-Socket-Id": socketId } : {}),
+});
+
 /** Save a scene and request only the resulting metadata. */
 export const saveDrawing = async (
   id: string,
@@ -428,43 +467,66 @@ export const saveDrawing = async (
   options?: { socketId?: string | null },
 ): Promise<DrawingSaveResult> => {
   const json = JSON.stringify(data);
-  const put = (body: Blob | string, headers: Record<string, string> = {}) =>
-    api.put<unknown>(`/drawings/${id}`, body, {
-      headers: { "Content-Type": "application/json", ...headers },
-    });
+  const put = (
+    body: Blob | string,
+    headers: Record<string, string> = { "Content-Type": "application/json" },
+  ) => api.put<unknown>(`/drawings/${id}`, body, { headers });
   if (legacySaveRequests) return parseSaveResult(id, (await put(json)).data);
-
-  const headers: Record<string, string> = {
-    Prefer: "return=minimal",
-    ...(options?.socketId ? { "X-Socket-Id": options.socketId } : {}),
-  };
-  const gzipped =
-    !gzipRequestsUnsupported && json.length >= GZIP_MIN_BYTES
-      ? await gzipJson(json)
-      : null;
-  const putPreferred = async () => {
-    if (!gzipped) return put(json, headers);
-    try {
-      return await put(gzipped, { ...headers, "Content-Encoding": "gzip" });
-    } catch (err) {
-      // 415: encoding unsupported. 400: a proxy may strip Content-Encoding
-      // while forwarding the compressed bytes. 413 stays a size error.
-      const status = isAxiosError(err) ? err.response?.status : undefined;
-      if (status !== 400 && status !== 415) throw err;
-      const response = await put(json, headers);
-      gzipRequestsUnsupported = true;
-      return response;
-    }
-  };
 
   let response;
   try {
-    response = await putPreferred();
+    response = await sendCompressed(json, put, saveHeaders(options?.socketId));
   } catch (err) {
     if (!isAxiosError(err) || err.response || !isCrossOriginApi()) throw err;
     response = await put(json);
     legacySaveRequests = true;
   }
+  return parseSaveResult(id, response.data);
+};
+
+export type ScenePatch = {
+  baseVersion: number;
+  upserts: unknown[];
+  removedIds: string[];
+  moves?: [id: string, after: string | null][];
+  appState?: Record<string, unknown>;
+  files?: Record<string, unknown>;
+  check?: { count: number; versions: number };
+};
+
+let scenePatchSupported = true;
+
+export const isScenePatchSupported = (): boolean =>
+  scenePatchSupported && !legacySaveRequests;
+
+export const disableScenePatch = (): void => {
+  scenePatchSupported = false;
+};
+
+export type ScenePatchFailure = "unsupported" | "rejected" | null;
+
+export const classifyScenePatchError = (err: unknown): ScenePatchFailure => {
+  if (!isAxiosError(err)) return null;
+  const status = err.response?.status;
+  if (status === undefined) return isCrossOriginApi() ? "unsupported" : null;
+  if (status === 404 || status === 405 || status === 501) return "unsupported";
+  if (status === 409) {
+    return err.response?.data?.code === "DELTA_MISMATCH" ? "rejected" : null;
+  }
+  return status === 400 || status === 422 ? "rejected" : null;
+};
+
+export const patchDrawingScene = async (
+  id: string,
+  patch: ScenePatch,
+  options?: { socketId?: string | null },
+): Promise<DrawingSaveResult> => {
+  const response = await sendCompressed(
+    JSON.stringify(patch),
+    (body, headers) =>
+      api.patch<unknown>(`/drawings/${id}/scene`, body, { headers }),
+    saveHeaders(options?.socketId),
+  );
   return parseSaveResult(id, response.data);
 };
 

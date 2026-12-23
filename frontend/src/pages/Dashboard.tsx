@@ -23,10 +23,12 @@ import { useDashboardDrawingActions } from "./dashboard/useDashboardDrawingActio
 import { useDashboardSelection } from "./dashboard/useDashboardSelection";
 import { useDashboardSort } from "./dashboard/useDashboardSort";
 import { displayFontFamily } from "../utils/displayFont";
-import { preloadEditor } from "../editorRoute";
+import { isSlowConnection, preloadEditor } from "../editorRoute";
 import { prefetchDrawing } from "../utils/drawingPrefetch";
+import { hasPendingPreviewFetches } from "../utils/previewSvg";
 import type { DrawingSummary } from "../types";
 const PAGE_SIZE = 24;
+const EDITOR_PRELOAD_POLL_MS = 300;
 export const Dashboard: React.FC = () => {
   const { sessionGeneration } = useAuth();
   return <DashboardView key={sessionGeneration} />;
@@ -36,15 +38,6 @@ const DashboardView: React.FC = () => {
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
-  useEffect(() => {
-    const preload = () => void preloadEditor().catch(() => undefined);
-    if (typeof window.requestIdleCallback === "function") {
-      const handle = window.requestIdleCallback(preload);
-      return () => window.cancelIdleCallback(handle);
-    }
-    const handle = window.setTimeout(preload, 0);
-    return () => window.clearTimeout(handle);
-  }, []);
   const selectedCollectionId = React.useMemo(() => {
     if (location.pathname === "/") return undefined;
     if (location.pathname === "/collections") {
@@ -105,6 +98,24 @@ const DashboardView: React.FC = () => {
     pageSize: PAGE_SIZE,
     onRefreshSuccess: resetSelection,
   });
+  useEffect(() => {
+    if (isLoading || isSlowConnection()) return;
+    let idle: number | null = null;
+    const poll = window.setInterval(() => {
+      if (hasPendingPreviewFetches()) return;
+      window.clearInterval(poll);
+      const preload = () => void preloadEditor().catch(() => undefined);
+      if (typeof window.requestIdleCallback === "function") {
+        idle = window.requestIdleCallback(preload);
+      } else {
+        preload();
+      }
+    }, EDITOR_PRELOAD_POLL_MS);
+    return () => {
+      window.clearInterval(poll);
+      if (idle !== null) window.cancelIdleCallback(idle);
+    };
+  }, [isLoading]);
   const [selectionView, setSelectionView] = useState(listKey);
   if (selectionView !== listKey) {
     setSelectionView(listKey);

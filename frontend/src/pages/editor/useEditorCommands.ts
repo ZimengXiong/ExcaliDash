@@ -11,6 +11,7 @@ import {
 } from "./shared";
 import type { UploadedFileRefs } from "./shared";
 import { saveDrawingKeepalive } from "./keepaliveSave";
+import { prepareScenePatch, type SceneBase } from "./sceneBase";
 import { DrawingAccessLostError } from "./useEditorPersistence";
 import type { SavePreviewOptions } from "./useEditorPersistence";
 
@@ -55,6 +56,7 @@ type EditorCommandRefs = {
   >;
   suspiciousBlankLoad: MutableRefObject<boolean>;
   uploadedRefs: MutableRefObject<UploadedFileRefs>;
+  sceneBase?: MutableRefObject<SceneBase | null>;
 };
 
 type UseEditorCommandsParams = {
@@ -79,6 +81,7 @@ type UseEditorCommandsParams = {
     options?: { suppressErrors?: boolean; onlyIfDirty?: boolean },
   ) => Promise<void>;
   flushBroadcastChanges: () => void;
+  saveDraft?: (leaving?: boolean) => void;
   setAutoHideEnabled: (enabled: boolean) => void;
   setDrawingName: (name: string) => void;
   setIsHeaderVisible: (visible: boolean) => void;
@@ -94,6 +97,7 @@ export const useEditorCommands = ({
   drawingName,
   enqueueSceneSave,
   flushBroadcastChanges,
+  saveDraft,
   isSavingOnLeave,
   newName,
   refs,
@@ -187,14 +191,29 @@ export const useEditorCommands = ({
       ) {
         return;
       }
-      const appState = editor.getAppState();
-      const files = editor.getFiles() || {};
+      saveDraft?.(true);
+      const appState = getPersistedAppState(editor.getAppState());
+      // Same slimmed shape as the debounced save: uploaded images ship as a
+      // ref, un-uploaded ones stay inline (server interns them on receipt).
+      const files = applyUploadedFileRefs(
+        editor.getFiles() || {},
+        refs.uploadedRefs.current,
+      );
+      const base = refs.sceneBase?.current;
+      const prepared =
+        base &&
+        base.version === refs.currentDrawingVersion.current &&
+        api.isScenePatchSupported()
+          ? prepareScenePatch(drawingId, base, safeElements, appState, files)
+          : null;
+      if (prepared) {
+        saveDrawingKeepalive(drawingId, prepared.patch, "patch");
+        return;
+      }
       saveDrawingKeepalive(drawingId, {
         elements: Array.from(safeElements),
-        appState: getPersistedAppState(appState),
-        // Same slimmed shape as the debounced save: uploaded images ship as a
-        // ref, un-uploaded ones stay inline (server interns them on receipt).
-        files: applyUploadedFileRefs(files, refs.uploadedRefs.current),
+        appState,
+        files,
         version: refs.currentDrawingVersion.current ?? undefined,
       });
     };
@@ -204,10 +223,27 @@ export const useEditorCommands = ({
     canEdit,
     drawingId,
     flushBroadcastChanges,
+    saveDraft,
     hasUnsavedChanges,
     refs,
     resolveSafeSnapshot,
   ]);
+
+  useEffect(() => {
+    if (!saveDraft || !canEdit) return;
+    const handleVisibilityChange = () => {
+      if (
+        document.visibilityState !== "hidden" ||
+        refs.historyRestorePending.current
+      )
+        return;
+      flushBroadcastChanges();
+      saveDraft();
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () =>
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, [canEdit, flushBroadcastChanges, refs, saveDraft]);
 
   const handleRenameSubmit = useCallback(async () => {
     if (!canEdit || !drawingId || refs.historyRestorePending.current) {
