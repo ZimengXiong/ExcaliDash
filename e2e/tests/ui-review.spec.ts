@@ -102,7 +102,9 @@ test.describe("UI review screenshots", () => {
       await page
         .getByText(drawingName, { exact: true })
         .click({ button: "right" });
-      await expect(page.getByRole("button", { name: "Rename" })).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Rename", exact: true }),
+      ).toBeVisible();
       await page.screenshot({
         path: path.join(outputDir, "03-drawing-context-menu.png"),
       });
