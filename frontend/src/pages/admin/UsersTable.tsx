@@ -42,7 +42,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
       </SettingsSectionHeader>
 
       <div className="ui-card overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="custom-scrollbar overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead className="ui-table-head">
               <tr>
@@ -118,7 +118,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
                     </button>
                   </td>
                   <td className="px-4 py-3 lg:px-5">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-nowrap items-center gap-2 whitespace-nowrap">
                       <button
                         onClick={() => onImpersonate(user)}
                         className="ui-button-secondary ui-button-sm"
