@@ -123,8 +123,8 @@ export const SlideCard: React.FC<SlideCardProps> = ({
           slide.hidden
             ? "border-dashed shadow-none"
             : isActive
-              ? "shadow-[3px_3px_0px_0px_rgba(79,70,229,0.9)] dark:shadow-[3px_3px_0px_0px_rgba(129,140,248,0.55)]"
-              : "shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] hover:shadow-[3px_3px_0px_0px_rgba(30,41,59,0.9)] dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.18)] dark:hover:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.18)]",
+              ? "shadow-accent"
+              : "shadow-hard-sm hover:shadow-hard",
           isDragging && "opacity-50",
         )}
       >
@@ -171,7 +171,7 @@ export const SlideCard: React.FC<SlideCardProps> = ({
                   focusEditor(event.currentTarget);
                   onDelete();
                 }}
-                className="ui-button-danger absolute bottom-2 right-2 h-9 bg-rose-600 px-3 py-0 hover:translate-y-0 hover:bg-rose-600"
+                className="ui-button-danger absolute bottom-2 right-2 h-9 min-h-0 py-0 hover:translate-y-0"
               >
                 <Trash2 size={15} />
                 {t("common.delete")}

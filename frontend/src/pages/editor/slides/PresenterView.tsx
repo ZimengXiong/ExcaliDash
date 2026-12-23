@@ -112,7 +112,7 @@ export const PresenterView: React.FC<PresenterViewProps> = ({
       {audienceFullscreen ? null : (
         <p
           role="status"
-          className="rounded-xl border-2 border-slate-800 bg-amber-300 px-4 py-2 text-center text-sm font-semibold text-slate-900 text-balance"
+          className="text-balance rounded-xl border-2 border-slate-800 bg-amber-300 px-4 py-2 text-center text-sm font-semibold text-slate-900 dark:border-neutral-600"
         >
           {t("slides.view.notFullscreen")}
         </p>
@@ -125,7 +125,7 @@ export const PresenterView: React.FC<PresenterViewProps> = ({
           />
           <SlidePreview
             image={current ? currentImage : null}
-            className="max-h-[56vh]"
+            reservedHeight="19.5rem"
             cover={
               black ? (
                 <span className="font-display flex items-center gap-3 text-2xl">
@@ -162,7 +162,7 @@ export const PresenterView: React.FC<PresenterViewProps> = ({
             </button>
           </SectionLabel>
           <div
-            className="ui-card custom-scrollbar min-h-28 flex-1 basis-0 overflow-y-auto whitespace-pre-wrap px-5 py-4 leading-snug [overflow-wrap:anywhere] max-md:flex-none dark:border-neutral-600"
+            className="ui-card custom-scrollbar min-h-28 flex-1 basis-0 overflow-y-auto whitespace-pre-wrap px-5 py-4 leading-snug [overflow-wrap:anywhere] max-md:flex-none"
             style={{ fontSize: `${notesSize}px` }}
           >
             {current?.notes ? (
@@ -182,7 +182,7 @@ export const PresenterView: React.FC<PresenterViewProps> = ({
           />
           <SlidePreview
             image={next ? nextImage : null}
-            className="max-h-[34vh]"
+            reservedHeight="26rem"
             empty={
               next ? null : (
                 <span className="text-sm font-semibold text-slate-500 dark:text-neutral-400">
@@ -197,7 +197,7 @@ export const PresenterView: React.FC<PresenterViewProps> = ({
               {clock}
             </span>
           </SectionLabel>
-          <div className="ui-card flex items-center gap-3 px-5 py-4 dark:border-neutral-600">
+          <div className="ui-card flex items-center gap-3 px-5 py-4">
             <span
               className={clsx(
                 "min-w-0 flex-1 text-5xl font-bold tabular-nums",
@@ -263,7 +263,7 @@ export const PresenterView: React.FC<PresenterViewProps> = ({
               <button
                 type="button"
                 onClick={onEnd}
-                className="ui-button-danger h-12 min-w-0 bg-rose-600 px-4 hover:bg-rose-500"
+                className="ui-button-danger h-12 min-w-0 px-4"
               >
                 <X size={18} className="shrink-0" />
                 <span className="truncate">{t("slides.view.end")}</span>
@@ -293,32 +293,26 @@ const SectionLabel: React.FC<{
 
 const SlidePreview: React.FC<{
   image: string | null | undefined;
-  className: string;
+  reservedHeight: string;
   cover?: React.ReactNode;
   empty?: React.ReactNode;
-}> = ({ image, className, cover, empty }) => {
+}> = ({ image, reservedHeight, cover, empty }) => {
   const { t } = useLocale();
   return (
     <div
       className={clsx(
-        "ui-card shrink-0 overflow-hidden dark:border-neutral-600",
-        empty
-          ? "border-dashed shadow-none dark:shadow-none"
-          : "bg-slate-200 dark:bg-black",
+        "ui-card w-full min-w-64 shrink-0 overflow-hidden",
+        empty ? "border-dashed shadow-none" : "bg-slate-200 dark:bg-black",
       )}
+      style={{ maxWidth: `calc((100vh - ${reservedHeight}) * 16 / 9)` }}
     >
-      <div
-        className={clsx(
-          "relative flex aspect-video w-full items-center justify-center",
-          className,
-        )}
-      >
+      <div className="relative flex aspect-video w-full items-center justify-center">
         {empty ??
           (image ? (
             <img
               src={image}
               alt=""
-              className="max-h-full max-w-full object-contain"
+              className="h-full w-full object-contain"
               draggable={false}
             />
           ) : (
@@ -355,7 +349,7 @@ const ViewButton: React.FC<{
     disabled={disabled}
     onClick={onClick}
     className={clsx(
-      "ui-icon-button h-12 w-12 dark:disabled:shadow-none",
+      "ui-icon-button h-12 w-12",
       pressed &&
         "bg-indigo-600 text-white hover:bg-indigo-500 hover:text-white dark:bg-indigo-600 dark:text-white dark:hover:bg-indigo-500 dark:hover:text-white",
     )}

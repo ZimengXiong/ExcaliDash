@@ -128,7 +128,7 @@ export const ExportMenu: React.FC<{
         <div
           role="menu"
           aria-label={t("slides.export")}
-          className="ui-menu absolute right-0 top-full z-20 mt-2 w-max min-w-56 border-2 animate-in fade-in zoom-in-95 duration-100"
+          className="ui-menu absolute right-0 top-full z-20 mt-2 w-max min-w-56 animate-in fade-in zoom-in-95 duration-100"
         >
           <div className="flex items-center justify-between gap-4 py-1 pl-2.5 pr-1">
             <span className="text-xs font-semibold text-slate-500 dark:text-neutral-400">

@@ -174,19 +174,17 @@ const SlidesPanelBody: React.FC<SlidesSidebarProps & PanelWidthControls> = ({
       <ResizeHandle {...resize} />
       <Sidebar.Header>
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-slate-800 bg-indigo-400 text-slate-900 dark:border-neutral-700 dark:text-black">
+          <div className="ui-tile h-9 w-9 bg-indigo-400">
             <Presentation size={17} />
           </div>
-          <h2 className="font-display truncate text-xl leading-8 text-slate-900 dark:text-white">
-            {t("slides.title")}
-          </h2>
+          <h2 className="ui-panel-title">{t("slides.title")}</h2>
           {slides.length > 0 ? (
             <span
               title={t("slides.count", {
                 visible: visibleCount,
                 total: slides.length,
               })}
-              className="shrink-0 rounded-full border-2 border-slate-800 bg-white px-2 py-0.5 text-[11px] font-semibold tabular-nums dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-200"
+              className="ui-count"
             >
               {visibleCount}
             </span>
@@ -194,7 +192,7 @@ const SlidesPanelBody: React.FC<SlidesSidebarProps & PanelWidthControls> = ({
         </div>
       </Sidebar.Header>
       {slides.length > 0 ? (
-        <div className="relative z-10 flex gap-2 border-b-2 border-slate-100 px-4 pb-4 dark:border-neutral-800">
+        <div className="relative z-10 flex gap-2 border-b-2 border-slate-200 px-4 pb-3.5 dark:border-neutral-700">
           <button
             type="button"
             onClick={() => startPresentation()}
