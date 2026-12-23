@@ -94,8 +94,7 @@ export const PasswordCard: React.FC<Props> = ({
     }
   };
 
-  const fieldLabelClass =
-    "mb-1 block text-xs font-semibold text-slate-500 dark:text-neutral-400";
+  const fieldLabelClass = "ui-field-label mb-1 block";
 
   return (
     <section aria-label={t("password.change")}>
@@ -113,83 +112,85 @@ export const PasswordCard: React.FC<Props> = ({
             </button>
           </SettingsRow>
         ) : (
-          <div className="max-w-md space-y-3 px-4 py-3.5 sm:px-5">
-            <div>
-              <label htmlFor="currentPassword" className={fieldLabelClass}>
-                {t("password.currentPassword")}
-              </label>
-              <PasswordInput
-                id="currentPassword"
-                value={currentPassword}
-                onChange={(event) => setCurrentPassword(event.target.value)}
-                className={`${settingsSelectClass} w-full`}
-                placeholder={t("password.enterCurrent")}
-              />
-            </div>
+          <div className="px-4 py-3.5 sm:px-5">
+            <div className="max-w-md space-y-3">
+              <div>
+                <label htmlFor="currentPassword" className={fieldLabelClass}>
+                  {t("password.currentPassword")}
+                </label>
+                <PasswordInput
+                  id="currentPassword"
+                  value={currentPassword}
+                  onChange={(event) => setCurrentPassword(event.target.value)}
+                  className={`${settingsSelectClass} w-full`}
+                  placeholder={t("password.enterCurrent")}
+                />
+              </div>
 
-            <div>
-              <label htmlFor="newPassword" className={fieldLabelClass}>
-                {t("password.newPassword")}
-              </label>
-              <PasswordInput
-                id="newPassword"
-                value={newPassword}
-                onChange={(event) => setNewPassword(event.target.value)}
-                minLength={passwordPolicy.minLength}
-                maxLength={passwordPolicy.maxLength}
-                pattern={passwordPolicy.patternHtml}
-                className={`${settingsSelectClass} w-full`}
-                placeholder={t("password.enterNew")}
-              />
-              <PasswordRequirements
-                password={newPassword}
-                policy={passwordPolicy}
-                className="text-slate-600 dark:text-neutral-400"
-              />
-            </div>
+              <div>
+                <label htmlFor="newPassword" className={fieldLabelClass}>
+                  {t("password.newPassword")}
+                </label>
+                <PasswordInput
+                  id="newPassword"
+                  value={newPassword}
+                  onChange={(event) => setNewPassword(event.target.value)}
+                  minLength={passwordPolicy.minLength}
+                  maxLength={passwordPolicy.maxLength}
+                  pattern={passwordPolicy.patternHtml}
+                  className={`${settingsSelectClass} w-full`}
+                  placeholder={t("password.enterNew")}
+                />
+                <PasswordRequirements
+                  password={newPassword}
+                  policy={passwordPolicy}
+                  className="text-slate-600 dark:text-neutral-400"
+                />
+              </div>
 
-            <div>
-              <label htmlFor="confirmPassword" className={fieldLabelClass}>
-                {t("password.confirmNewPassword")}
-              </label>
-              <PasswordInput
-                id="confirmPassword"
-                value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
-                minLength={passwordPolicy.minLength}
-                maxLength={passwordPolicy.maxLength}
-                pattern={passwordPolicy.patternHtml}
-                className={`${settingsSelectClass} w-full`}
-                placeholder={t("password.confirmNewPassword")}
-              />
-              <PasswordMatch
-                password={newPassword}
-                confirmPassword={confirmPassword}
-              />
-            </div>
+              <div>
+                <label htmlFor="confirmPassword" className={fieldLabelClass}>
+                  {t("password.confirmNewPassword")}
+                </label>
+                <PasswordInput
+                  id="confirmPassword"
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  minLength={passwordPolicy.minLength}
+                  maxLength={passwordPolicy.maxLength}
+                  pattern={passwordPolicy.patternHtml}
+                  className={`${settingsSelectClass} w-full`}
+                  placeholder={t("password.confirmNewPassword")}
+                />
+                <PasswordMatch
+                  password={newPassword}
+                  confirmPassword={confirmPassword}
+                />
+              </div>
 
-            <div className="flex gap-2 pt-1">
-              <button
-                onClick={() => void handleChangePassword()}
-                disabled={
-                  loading ||
-                  !currentPassword ||
-                  !newPassword ||
-                  !confirmPassword
-                }
-                className={roseButtonClass}
-              >
-                {loading ? t("password.changing") : t("password.change")}
-              </button>
-              {!mustResetPassword && (
+              <div className="flex justify-end gap-2 pt-1">
+                {!mustResetPassword && (
+                  <button
+                    onClick={resetForm}
+                    disabled={loading}
+                    className={settingsButtonClass}
+                  >
+                    {t("common.cancel")}
+                  </button>
+                )}
                 <button
-                  onClick={resetForm}
-                  disabled={loading}
-                  className={settingsButtonClass}
+                  onClick={() => void handleChangePassword()}
+                  disabled={
+                    loading ||
+                    !currentPassword ||
+                    !newPassword ||
+                    !confirmPassword
+                  }
+                  className={roseButtonClass}
                 >
-                  {t("common.cancel")}
+                  {loading ? t("password.changing") : t("password.change")}
                 </button>
-              )}
+              </div>
             </div>
           </div>
         )}

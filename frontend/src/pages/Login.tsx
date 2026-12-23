@@ -187,16 +187,14 @@ export const Login: React.FC = () => {
                 : t("auth.login.title")}
           </h2>
           {!mustReset && !oidcEnforced && registrationEnabled ? (
-            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            <p className="auth-subtitle">
               {t("auth.login.or")}{" "}
               <Link to="/register" className="ui-link">
                 {t("auth.login.createAccountLink")}
               </Link>
             </p>
           ) : mustReset ? (
-            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-              {t("auth.mustReset.subtitle")}
-            </p>
+            <p className="auth-subtitle">{t("auth.mustReset.subtitle")}</p>
           ) : null}
         </div>
         <form
@@ -223,7 +221,7 @@ export const Login: React.FC = () => {
             </div>
           ) : (
             <>
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {!mustReset ? (
                   <>
                     <div>
@@ -306,7 +304,7 @@ export const Login: React.FC = () => {
                 <PasswordRequirements
                   password={newPassword}
                   policy={passwordPolicy}
-                  className="text-gray-600 dark:text-gray-400"
+                  className="text-slate-600 dark:text-neutral-400"
                 />
               )}
             </>

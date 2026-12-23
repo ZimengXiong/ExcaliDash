@@ -1,11 +1,13 @@
 import React, { useId, useState } from "react";
 import { ShieldCheck, User, UserCog } from "lucide-react";
+import { PasswordInput } from "../../components/PasswordInput";
 import { PasswordRequirements } from "../../components/PasswordRequirements";
 import { PlayfulSelect } from "../../components/PlayfulSelect";
 import {
   validatePassword,
   type PasswordPolicy,
 } from "../../utils/passwordPolicy";
+import { SettingsSectionHeader } from "../settings/SettingsRow";
 import { useLocale } from "../../context/useLocale";
 
 export type CreateUserInput = {
@@ -75,25 +77,23 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
     if (created) reset();
   };
   return (
-    <div className="mb-6 bg-white dark:bg-neutral-900 border-2 border-black dark:border-neutral-700 rounded-2xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.2)] p-4 sm:p-6">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="w-12 h-12 bg-indigo-50 dark:bg-neutral-800 rounded-xl flex items-center justify-center border-2 border-indigo-100 dark:border-neutral-700">
-          <UserCog size={24} className="text-indigo-600 dark:text-indigo-400" />
-        </div>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-          {t("admin.createUser.title")}
-        </h2>
-      </div>
-      <form onSubmit={submit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <section className="mb-8">
+      <SettingsSectionHeader
+        icon={<UserCog size={20} />}
+        tileClassName="bg-cyan-400"
+        title={t("admin.createUser.title")}
+      />
+      <form
+        onSubmit={submit}
+        className="ui-card grid grid-cols-1 items-start gap-4 p-4 sm:p-5 md:grid-cols-2"
+      >
         {validationError && (
-          <p className="md:col-span-2 text-sm font-medium text-red-600">
-            {validationError}
-          </p>
+          <p className="ui-alert-error md:col-span-2">{validationError}</p>
         )}
         <div>
           <label
             htmlFor={`${idPrefix}-email`}
-            className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2"
+            className="ui-field-label mb-1 block"
           >
             {t("profile.email")}
           </label>
@@ -103,13 +103,13 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             required
-            className="w-full px-4 py-3 bg-white dark:bg-neutral-800 border-2 border-slate-200 dark:border-neutral-700 rounded-xl text-slate-900 dark:text-white outline-none"
+            className="ui-input w-full"
           />
         </div>
         <div>
           <label
             htmlFor={`${idPrefix}-name`}
-            className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2"
+            className="ui-field-label mb-1 block"
           >
             {t("auth.name")}
           </label>
@@ -119,13 +119,13 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
             value={name}
             onChange={(event) => setName(event.target.value)}
             required
-            className="w-full px-4 py-3 bg-white dark:bg-neutral-800 border-2 border-slate-200 dark:border-neutral-700 rounded-xl text-slate-900 dark:text-white outline-none"
+            className="ui-input w-full"
           />
         </div>
         <div>
           <label
             htmlFor={`${idPrefix}-username`}
-            className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2"
+            className="ui-field-label mb-1 block"
           >
             {t("admin.createUser.username")}
           </label>
@@ -134,14 +134,14 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
             type="text"
             value={username}
             onChange={(event) => setUsername(event.target.value)}
-            className="w-full px-4 py-3 bg-white dark:bg-neutral-800 border-2 border-slate-200 dark:border-neutral-700 rounded-xl text-slate-900 dark:text-white outline-none"
+            className="ui-input w-full"
           />
         </div>
         <div>
           <label
             id={`${idPrefix}-account-type-label`}
             htmlFor={`${idPrefix}-account-type`}
-            className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2"
+            className="ui-field-label mb-1 block"
           >
             {t("admin.createUser.accountType")}
           </label>
@@ -155,17 +155,17 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
               if (next) setMustReset(false);
             }}
             disabled={!oidcEnabled}
-            className={`w-full px-4 py-3 rounded-xl border-2 font-bold transition-all text-sm ${
+            className={`ui-button-secondary w-full ${
               oidcOnly
-                ? "border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-950 text-blue-800 dark:text-blue-200"
-                : "border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-slate-600 dark:text-neutral-300"
-            } ${!oidcEnabled ? "opacity-60 cursor-not-allowed" : ""}`}
+                ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
+                : ""
+            }`}
           >
             {oidcOnly
               ? t("admin.createUser.oidcInvite")
               : t("admin.createUser.localAccount")}
           </button>
-          <p className="mt-2 text-xs text-slate-500 dark:text-neutral-400">
+          <p className="mt-1.5 text-xs font-medium text-slate-500 dark:text-neutral-400">
             {oidcOnly
               ? t("admin.createUser.oidcInviteHint")
               : t("admin.createUser.localAccountHint")}
@@ -175,20 +175,19 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
           <div>
             <label
               htmlFor={`${idPrefix}-password`}
-              className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2"
+              className="ui-field-label mb-1 block"
             >
               {t("admin.createUser.tempPassword")}
             </label>
-            <input
+            <PasswordInput
               id={`${idPrefix}-password`}
-              type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               minLength={passwordPolicy.minLength}
               maxLength={passwordPolicy.maxLength}
               pattern={passwordPolicy.patternHtml}
               required
-              className="w-full px-4 py-3 bg-white dark:bg-neutral-800 border-2 border-slate-200 dark:border-neutral-700 rounded-xl text-slate-900 dark:text-white outline-none"
+              className="ui-input w-full"
             />
             <PasswordRequirements
               password={password}
@@ -198,9 +197,7 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
           </div>
         )}
         <div>
-          <span className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2">
-            {t("admin.role")}
-          </span>
+          <span className="ui-field-label mb-1 block">{t("admin.role")}</span>
           <PlayfulSelect
             ariaLabel={t("admin.role")}
             value={role}
@@ -218,61 +215,54 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
               },
             ]}
             className="w-full"
-            buttonClassName="w-full px-4 py-3 font-normal"
           />
         </div>
-        <div className="flex flex-col sm:flex-row items-center gap-4 pt-4">
-          <div className="flex-1 w-full">
-            <label
-              id={`${idPrefix}-reset-label`}
-              htmlFor={`${idPrefix}-reset`}
-              className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2"
-            >
-              {t("admin.createUser.passwordReset")}
-            </label>
-            <button
-              id={`${idPrefix}-reset`}
-              aria-labelledby={`${idPrefix}-reset-label ${idPrefix}-reset`}
-              type="button"
-              onClick={() => !oidcOnly && setMustReset(!mustReset)}
-              disabled={oidcOnly}
-              className={`w-full px-4 py-3 rounded-xl border-2 font-bold transition-all text-sm ${
-                mustReset
-                  ? "border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-200"
-                  : "border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-slate-600 dark:text-neutral-300"
-              } ${oidcOnly ? "opacity-60 cursor-not-allowed" : ""}`}
-            >
-              {oidcOnly
-                ? t("admin.createUser.notUsedForOidc")
-                : mustReset
-                  ? t("admin.createUser.mustReset")
-                  : t("admin.createUser.noReset")}
-            </button>
-          </div>
-          <div className="flex-1 w-full">
-            <label
-              id={`${idPrefix}-status-label`}
-              htmlFor={`${idPrefix}-status`}
-              className="block text-sm font-bold text-slate-700 dark:text-neutral-300 mb-2"
-            >
-              {t("admin.createUser.accountStatus")}
-            </label>
-            <button
-              id={`${idPrefix}-status`}
-              aria-labelledby={`${idPrefix}-status-label ${idPrefix}-status`}
-              type="button"
-              onClick={() => setActive(!active)}
-              className={`w-full px-4 py-3 rounded-xl border-2 font-bold transition-all text-sm ${
-                active
-                  ? "border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300"
-                  : "border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-slate-600 dark:text-neutral-300"
-              }`}
-            >
-              {active ? t("admin.active") : t("admin.inactive")}
-            </button>
-          </div>
+        <div>
+          <label
+            id={`${idPrefix}-reset-label`}
+            htmlFor={`${idPrefix}-reset`}
+            className="ui-field-label mb-1 block"
+          >
+            {t("admin.createUser.passwordReset")}
+          </label>
+          <button
+            id={`${idPrefix}-reset`}
+            aria-labelledby={`${idPrefix}-reset-label ${idPrefix}-reset`}
+            type="button"
+            onClick={() => !oidcOnly && setMustReset(!mustReset)}
+            disabled={oidcOnly}
+            className={`w-full ${
+              mustReset ? "ui-button-warning" : "ui-button-secondary"
+            }`}
+          >
+            {oidcOnly
+              ? t("admin.createUser.notUsedForOidc")
+              : mustReset
+                ? t("admin.createUser.mustReset")
+                : t("admin.createUser.noReset")}
+          </button>
         </div>
-        <div className="md:col-span-2 flex items-center justify-end gap-3 pt-2">
+        <div>
+          <label
+            id={`${idPrefix}-status-label`}
+            htmlFor={`${idPrefix}-status`}
+            className="ui-field-label mb-1 block"
+          >
+            {t("admin.createUser.accountStatus")}
+          </label>
+          <button
+            id={`${idPrefix}-status`}
+            aria-labelledby={`${idPrefix}-status-label ${idPrefix}-status`}
+            type="button"
+            onClick={() => setActive(!active)}
+            className={`w-full ${
+              active ? "ui-button-success" : "ui-button-secondary"
+            }`}
+          >
+            {active ? t("admin.active") : t("admin.inactive")}
+          </button>
+        </div>
+        <div className="md:col-span-2 flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={() => {
@@ -288,6 +278,6 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
           </button>
         </div>
       </form>
-    </div>
+    </section>
   );
 };

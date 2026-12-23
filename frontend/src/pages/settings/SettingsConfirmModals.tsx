@@ -94,7 +94,7 @@ export const SettingsConfirmModals = ({
         isOpen={legacyDbImportConfirmation.isOpen}
         title={t("settings.legacyDb.title")}
         message={
-          <div className="space-y-2 text-left">
+          <div className="space-y-2">
             <div>{t("settings.legacyDb.description")}</div>
             {legacyDbImportConfirmation.info && (
               <div className="space-y-1 text-sm text-slate-700 dark:text-neutral-200">
@@ -201,7 +201,7 @@ export const SettingsConfirmModals = ({
           authToggleConfirm.nextEnabled ? (
             t("settings.authToggle.enableMessage")
           ) : (
-            <div className="space-y-2 text-left">
+            <div className="space-y-2">
               <div>{t("settings.authToggle.disableMessage")}</div>
               <div className="font-semibold text-rose-700 dark:text-rose-300">
                 {t("settings.authToggle.recommendation")}
@@ -234,7 +234,7 @@ export const SettingsConfirmModals = ({
         isOpen={authDisableFinalConfirmOpen}
         title={t("settings.authFinal.title")}
         message={
-          <div className="space-y-2 text-left">
+          <div className="space-y-2">
             <div>{t("settings.authFinal.message")}</div>
             <div className="font-semibold text-rose-700 dark:text-rose-300">
               {t("settings.authFinal.trustedOnly")}

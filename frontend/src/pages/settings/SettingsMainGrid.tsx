@@ -86,7 +86,7 @@ export const SettingsMainGrid = ({
     <SettingsCard>
       <SettingsRow
         icon={<Languages size={20} />}
-        tileClassName="border-black bg-emerald-400 text-black dark:border-neutral-700 dark:bg-emerald-400 dark:text-black"
+        tileClassName="bg-emerald-400"
         title={t("settings.language")}
       >
         <PlayfulSelect
@@ -111,14 +111,13 @@ export const SettingsMainGrid = ({
                 ]
               : []),
           ]}
-          buttonClassName="h-10 min-w-[150px] px-3"
-          menuClassName="min-w-[170px]"
+          buttonClassName="sm:min-w-[150px]"
         />
       </SettingsRow>
 
       <SettingsRow
         icon={theme === "light" ? <Sun size={20} /> : <Moon size={20} />}
-        tileClassName="border-black bg-amber-400 text-black dark:border-neutral-700 dark:bg-amber-400 dark:text-black"
+        tileClassName="bg-amber-400"
         title={t("settings.appearance")}
         description={
           themePreference === "system"
@@ -138,6 +137,8 @@ export const SettingsMainGrid = ({
               value === "light" || value === "dark" ? value : "system",
             )
           }
+          align="right"
+          portal
           options={[
             {
               value: "light",
@@ -160,7 +161,7 @@ export const SettingsMainGrid = ({
 
       <SettingsRow
         icon={editorAutoHide ? <EyeOff size={20} /> : <Eye size={20} />}
-        tileClassName="border-black bg-cyan-400 text-black dark:border-neutral-700 dark:bg-cyan-400 dark:text-black"
+        tileClassName="bg-cyan-400"
         title={t("settings.autoHideHeader")}
         description={
           editorAutoHide
@@ -177,7 +178,7 @@ export const SettingsMainGrid = ({
 
       <SettingsRow
         icon={<PanelLeft size={20} />}
-        tileClassName="border-black bg-violet-400 text-black dark:border-neutral-700 dark:bg-violet-400 dark:text-black"
+        tileClassName="bg-violet-400"
         title={t("settings.compactSidebar")}
         description={t("settings.compactSidebarDescription")}
       >
@@ -190,7 +191,7 @@ export const SettingsMainGrid = ({
 
       <SettingsRow
         icon={<CopyPlus size={20} />}
-        tileClassName="border-black bg-rose-400 text-black dark:border-neutral-700 dark:bg-rose-400 dark:text-black"
+        tileClassName="bg-rose-400"
         title={t("settings.appendDropped")}
         description={t("settings.appendDroppedDescription")}
       >
@@ -208,7 +209,7 @@ export const SettingsMainGrid = ({
 
       <SettingsRow
         icon={imageCompression ? <Zap size={20} /> : <ZapOff size={20} />}
-        tileClassName="border-black bg-blue-400 text-black dark:border-neutral-700 dark:bg-blue-400 dark:text-black"
+        tileClassName="bg-blue-400"
         title={t("settings.optimizedImages")}
         description={
           imageCompression
@@ -242,7 +243,7 @@ export const SettingsMainGrid = ({
               onKeyDown={(event) => {
                 if (event.key === "Enter") event.currentTarget.blur();
               }}
-              className="ui-input w-24 text-sm tabular-nums disabled:opacity-50"
+              className="ui-input w-24 tabular-nums"
             />
             <span>{t("settings.megabytes")}</span>
           </label>
@@ -256,7 +257,7 @@ export const SettingsMainGrid = ({
 
       <SettingsRow
         icon={<Archive size={20} />}
-        tileClassName="border-black bg-indigo-400 text-black dark:border-neutral-700 dark:bg-indigo-400 dark:text-black"
+        tileClassName="bg-indigo-400"
         title={t("settings.exportBackup")}
       >
         <button onClick={exportBackup} className={settingsPrimaryButtonClass}>

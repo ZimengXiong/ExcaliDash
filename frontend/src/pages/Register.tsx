@@ -154,7 +154,7 @@ export const Register: React.FC = () => {
               ? t("auth.register.bootstrapTitle")
               : t("auth.register.title")}
           </h2>
-          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+          <p className="auth-subtitle">
             {bootstrapRequired ? (
               <span>{t("auth.register.bootstrapSubtitle")}</span>
             ) : (
@@ -169,22 +169,18 @@ export const Register: React.FC = () => {
         </div>
         <form className="auth-panel" onSubmit={handleSubmit}>
           {bootstrapRequired && (
-            <div className="rounded-xl border-2 border-amber-200 bg-amber-50 p-3 text-left text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
-              <div className="font-semibold">
-                {t("auth.register.setupCode")}
-              </div>
-              <div className="mt-1 text-amber-800 dark:text-amber-200">
-                {t("auth.register.copyFromLogs")}
-              </div>
-              <div className="mt-2 rounded bg-white dark:bg-neutral-900 p-2">
-                <div className="flex items-start gap-2">
+            <div className="ui-alert-warning text-left text-xs">
+              <div className="font-bold">{t("auth.register.setupCode")}</div>
+              <div className="mt-1">{t("auth.register.copyFromLogs")}</div>
+              <div className="ui-code mt-2 bg-white p-2 pl-3 dark:bg-neutral-900">
+                <div className="flex items-center gap-2">
                   <pre className="min-w-0 flex-1 whitespace-pre-wrap break-words text-[11px] leading-snug">
                     <code className="select-all">{bootstrapLogsCommand}</code>
                   </pre>
                   <button
                     type="button"
                     onClick={() => void copyBootstrapCommand()}
-                    className="ui-icon-button h-7 w-7 shrink-0"
+                    className="ui-icon-button h-8 w-8 rounded-lg"
                     aria-label={
                       copiedBootstrapCmd
                         ? t("auth.register.copiedDockerCommand")
@@ -222,13 +218,13 @@ export const Register: React.FC = () => {
                   provider: oidcProvider || "OIDC",
                 })}
               </button>
-              <div className="text-center text-xs text-gray-500 dark:text-gray-400">
+              <div className="text-center text-xs text-slate-500 dark:text-neutral-400">
                 {t("auth.register.orUseLocal")}
               </div>
             </div>
           )}
 
-          <div className="rounded-md shadow-sm space-y-4">
+          <div className="space-y-4">
             <div>
               <label htmlFor="name" className="sr-only">
                 {t("auth.name")}
@@ -281,7 +277,7 @@ export const Register: React.FC = () => {
               <PasswordRequirements
                 password={password}
                 policy={passwordPolicy}
-                className="text-gray-600 dark:text-gray-400"
+                className="text-slate-600 dark:text-neutral-400"
               />
             </div>
             {bootstrapRequired && (
@@ -295,7 +291,7 @@ export const Register: React.FC = () => {
                   type="text"
                   autoComplete="one-time-code"
                   required
-                  className="ui-input block w-full border-amber-300 dark:border-amber-700"
+                  className="ui-input block w-full"
                   placeholder={t("auth.register.setupCode")}
                   value={setupCode}
                   onChange={(e) => setSetupCode(e.target.value.toUpperCase())}

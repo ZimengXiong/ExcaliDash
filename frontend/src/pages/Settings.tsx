@@ -10,8 +10,7 @@ import { SettingsMainGrid } from "./settings/SettingsMainGrid";
 import { AdvancedSettings } from "./settings/AdvancedSettings";
 import { SettingsConfirmModals } from "./settings/SettingsConfirmModals";
 import { ApiKeysCard } from "./profile/ApiKeysCard";
-import { Toaster } from "sonner";
-import { displayFontFamily } from "../utils/displayFont";
+import { AppToaster } from "../components/AppToaster";
 import { useLocale } from "../context/useLocale";
 import { translateCurrent, type TranslationKey } from "../i18n";
 import { isExcalidashFile } from "../utils/importUtils";
@@ -401,32 +400,17 @@ export const Settings: React.FC = () => {
     >
       {" "}
       <div className="mx-auto w-full max-w-3xl">
-        <Toaster position="top-right" />
-        <h1
-          className="text-3xl sm:text-4xl lg:text-5xl mb-6 lg:mb-8 text-slate-900 dark:text-white pl-1"
-          style={{ fontFamily: displayFontFamily }}
-        >
-          {" "}
-          {t("sidebar.settings")}{" "}
-        </h1>{" "}
+        <AppToaster />
+        <h1 className="ui-page-title"> {t("sidebar.settings")} </h1>{" "}
         {authToggleError && (
-          <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800 rounded-xl">
-            {" "}
-            <p className="text-red-800 dark:text-red-200 font-medium">
-              {authToggleError}
-            </p>{" "}
-          </div>
+          <div className="ui-alert-error mb-6">{authToggleError}</div>
         )}{" "}
         {settingsSuccess && (
-          <div className="mb-6 rounded-xl border-2 border-green-200 bg-green-50 p-4 dark:border-green-800 dark:bg-green-950">
-            <p className="font-medium text-green-800 dark:text-green-200">
-              {settingsSuccess}
-            </p>
-          </div>
+          <div className="ui-alert-success mb-6">{settingsSuccess}</div>
         )}{" "}
         {/* API keys are per-user, so they only exist with auth on. */}
         {authEnabled !== false && (
-          <div className="mb-10">
+          <div className="mb-8">
             <ApiKeysCard
               disabled={mustResetPassword}
               onSuccess={setSettingsSuccess}

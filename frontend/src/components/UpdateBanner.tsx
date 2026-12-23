@@ -152,7 +152,7 @@ export const UpdateBanner: React.FC = () => {
   if (!updateAvailable) return null;
 
   return (
-    <div className="sticky top-0 z-[44] -mt-2 mb-6 rounded-xl border border-emerald-200 dark:border-emerald-800/50 bg-emerald-50/80 dark:bg-emerald-950/30 backdrop-blur-md px-3 py-2 shadow-sm transition-all duration-200">
+    <div className="ui-banner z-[44] bg-emerald-50 dark:bg-emerald-950">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <div className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300 flex-shrink-0">
@@ -162,7 +162,7 @@ export const UpdateBanner: React.FC = () => {
             <span className="text-sm font-bold text-emerald-950 dark:text-emerald-50 truncate">
               v{info?.latestVersion}
             </span>
-            <span className="hidden sm:inline text-xs font-medium text-emerald-900/60 dark:text-emerald-200/40">
+            <span className="hidden sm:inline text-xs font-medium text-emerald-800 dark:text-emerald-300">
               ({channel})
             </span>
           </div>
@@ -191,7 +191,7 @@ export const UpdateBanner: React.FC = () => {
               href={info.latestUrl}
               target="_blank"
               rel="noreferrer"
-              className="ui-button-primary h-8 px-3 text-xs"
+              className="ui-button-primary ui-button-sm"
             >
               <ExternalLink size={14} strokeWidth={2.5} />
               <span className="hidden sm:inline">{t("update.release")}</span>
@@ -206,7 +206,7 @@ export const UpdateBanner: React.FC = () => {
               safeSetSessionItem(closedVersionStorageKey(channel), latest);
               setClosedVersion(latest);
             }}
-            className="ui-button-secondary h-8 px-3 text-[11px]"
+            className="ui-button-secondary ui-button-sm"
             title={t("update.closeHint")}
           >
             <XCircle size={14} strokeWidth={2.5} />
@@ -221,7 +221,7 @@ export const UpdateBanner: React.FC = () => {
               safeSetItem(DISMISSED_VERSION_KEY, latest);
               setIgnoredVersion(latest);
             }}
-            className="ui-button-secondary h-8 px-3 text-[11px]"
+            className="ui-button-secondary ui-button-sm"
             title={t("update.ignoreVersion")}
           >
             <BellOff size={14} strokeWidth={2.5} />
@@ -232,7 +232,7 @@ export const UpdateBanner: React.FC = () => {
             type="button"
             onClick={() => void load(true)}
             disabled={loading}
-            className="ui-icon-button h-8 w-8"
+            className="ui-icon-button h-8 w-8 rounded-lg"
             title={t("update.recheck")}
             aria-label={t("update.recheck")}
           >

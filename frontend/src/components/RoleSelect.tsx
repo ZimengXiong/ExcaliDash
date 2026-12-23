@@ -6,8 +6,9 @@ import { useLocale } from "../context/useLocale";
 export const RoleSelect: React.FC<{
   value: CollectionShareRole;
   onChange: (val: string) => void;
+  size?: "sm" | "md";
   extraOptions?: { label: string; value: string; danger?: boolean }[];
-}> = ({ value, onChange, extraOptions = [] }) => {
+}> = ({ value, onChange, size, extraOptions = [] }) => {
   const { t } = useLocale();
   const roleOptions: {
     label: string;
@@ -25,6 +26,7 @@ export const RoleSelect: React.FC<{
       onChange={onChange}
       options={options}
       align="right"
+      size={size}
       portal
     />
   );

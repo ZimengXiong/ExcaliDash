@@ -100,12 +100,12 @@ export const UploadStatus: React.FC = () => {
     >
       {isOpen && (
         <div
-          className="w-80 bg-white dark:bg-neutral-900 rounded-xl border-2 border-slate-800 dark:border-neutral-700 shadow-[3px_3px_0px_0px_rgba(30,41,59,0.9)] dark:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.18)] overflow-hidden animate-in slide-in-from-bottom-5 fade-in duration-200 mb-2"
+          className="ui-card mb-2 w-80 max-w-[calc(100vw-3rem)] overflow-hidden animate-in slide-in-from-bottom-5 fade-in duration-200"
           role="status"
           aria-live="polite"
         >
-          <div className="p-3 border-b border-slate-100 dark:border-neutral-800 flex items-center justify-between bg-slate-50 dark:bg-neutral-800/50">
-            <h3 className="font-bold text-sm text-slate-700 dark:text-slate-200">
+          <div className="ui-panel-header justify-between py-3">
+            <h3 className="ui-panel-title">
               {t("upload.title", {
                 status:
                   activeCount > 0
@@ -116,7 +116,7 @@ export const UploadStatus: React.FC = () => {
             {(completedCount > 0 || errorCount > 0) && !isUploading && (
               <button
                 onClick={clearCompleted}
-                className="ui-button-secondary px-2 py-1 text-xs"
+                className="ui-button-secondary ui-button-sm"
               >
                 {t("upload.clearAll")}
               </button>
@@ -133,13 +133,13 @@ export const UploadStatus: React.FC = () => {
                   {task.status === "uploading" && (
                     <Loader2
                       size={18}
-                      className="text-indigo-600 animate-spin"
+                      className="animate-spin text-indigo-600 dark:text-indigo-400"
                     />
                   )}
                   {task.status === "processing" && (
                     <Loader2
                       size={18}
-                      className="text-indigo-600 animate-spin"
+                      className="animate-spin text-indigo-600 dark:text-indigo-400"
                     />
                   )}
                   {task.status === "success" && (
@@ -149,21 +149,21 @@ export const UploadStatus: React.FC = () => {
                     <AlertCircle size={18} className="text-rose-500" />
                   )}
                   {task.status === "pending" && (
-                    <div className="w-[18px] h-[18px] rounded-full border-2 border-slate-300 dark:border-slate-600" />
+                    <div className="w-[18px] h-[18px] rounded-full border-2 border-slate-300 dark:border-neutral-600" />
                   )}
                 </div>
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <p
-                      className="text-sm font-medium text-slate-700 dark:text-slate-200 truncate"
+                      className="text-sm font-medium text-slate-800 dark:text-neutral-100 truncate"
                       title={task.fileName}
                     >
                       {task.fileName}
                     </p>
                     <button
                       onClick={() => removeTask(task.id)}
-                      className="ui-icon-button h-7 w-7 border-transparent bg-transparent shadow-none opacity-0 group-hover:opacity-100 dark:bg-transparent"
+                      className="ui-ghost-button h-7 w-7 rounded-lg opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
                       aria-label={t("upload.remove", { name: task.fileName })}
                     >
                       <X size={14} />
@@ -186,13 +186,13 @@ export const UploadStatus: React.FC = () => {
                     </div>
                     {task.status === "error" ? (
                       <span
-                        className="text-[10px] text-rose-500 font-medium truncate max-w-[80px]"
+                        className="max-w-[80px] truncate text-[11px] font-medium text-rose-600 dark:text-rose-400"
                         title={task.error}
                       >
                         {task.error || t("upload.failed")}
                       </span>
                     ) : (
-                      <span className="text-[10px] text-slate-400 font-medium w-8 text-right">
+                      <span className="w-8 text-right text-[11px] font-medium tabular-nums text-slate-500 dark:text-neutral-400">
                         {task.progress}%
                       </span>
                     )}
@@ -209,14 +209,16 @@ export const UploadStatus: React.FC = () => {
         aria-label={isOpen ? t("upload.hideStatus") : t("upload.showStatus")}
         aria-expanded={isOpen}
         className={clsx(
-          "h-12 w-12 rounded-full border-2 border-slate-800 dark:border-neutral-700 shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.18)] flex items-center justify-center transition-all hover:-translate-y-1 active:translate-y-0 hover:shadow-[2.5px_2.5px_0px_0px_rgba(30,41,59,0.9)] dark:hover:shadow-[2.5px_2.5px_0px_0px_rgba(255,255,255,0.18)] bg-white dark:bg-neutral-800 text-slate-900 dark:text-white relative",
-          isOpen &&
-            "bg-slate-100 dark:bg-neutral-700 translate-y-0 shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.18)]",
+          "relative flex h-12 w-12 items-center justify-center rounded-full border-2 border-slate-800 bg-white text-slate-900 shadow-hard-sm transition-all hover:-translate-y-0.5 hover:shadow-hard active:translate-y-0 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white",
+          isOpen && "bg-indigo-50 dark:bg-neutral-700",
         )}
       >
         {isUploading ? (
           <div className="relative">
-            <Loader2 size={24} className="animate-spin text-indigo-600" />
+            <Loader2
+              size={24}
+              className="animate-spin text-indigo-600 dark:text-indigo-400"
+            />
             <span className="absolute -top-1 -right-1 flex h-3 w-3">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-3 w-3 bg-indigo-500"></span>
@@ -226,7 +228,12 @@ export const UploadStatus: React.FC = () => {
           <div className="relative">
             {isOpen ? <ChevronDown size={24} /> : <ChevronUp size={24} />}
             {(completedCount > 0 || errorCount > 0) && (
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white dark:border-neutral-800" />
+              <span
+                className={clsx(
+                  "absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white dark:border-neutral-800",
+                  errorCount > 0 ? "bg-rose-500" : "bg-emerald-500",
+                )}
+              />
             )}
           </div>
         )}

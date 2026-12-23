@@ -5,10 +5,12 @@ import {
   Link as LinkIcon,
   AlertTriangle,
   Check,
-  RefreshCw,
+  Share2,
+  X,
 } from "lucide-react";
 import * as api from "../api";
 import { useAuth } from "../context/AuthContext";
+import { BusyOverlay } from "./BusyOverlay";
 import { GeneralAccessSection } from "./share-modal/GeneralAccessSection";
 import { SharePeopleSection } from "./share-modal/SharePeopleSection";
 import {
@@ -310,13 +312,28 @@ export const ShareModal: React.FC<Props> = ({
         style={position}
         role="dialog"
         aria-label={t("editor.share.title")}
-        className="fixed z-[160] flex max-h-[calc(100dvh-5rem)] w-[min(460px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border-2 border-slate-800 bg-white font-sans shadow-[3px_3px_0px_0px_rgba(30,41,59,0.9)] animate-in fade-in slide-in-from-top-3 duration-200 dark:border-neutral-600 dark:bg-neutral-900 dark:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.18)]"
+        className="ui-card fixed z-[160] mt-3 flex max-h-[calc(100dvh-5.5rem)] w-[min(460px,calc(100vw-24px))] flex-col overflow-hidden animate-in fade-in slide-in-from-top-3 duration-200"
       >
+        <div className="ui-panel-header">
+          <div className="ui-tile bg-indigo-400">
+            <Share2 size={17} />
+          </div>
+          <h2 className="ui-panel-title flex-1">{t("editor.share.title")}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("common.close")}
+            className="ui-ghost-button"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
         {/* Content */}
         <div className="custom-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4">
           {error && (
-            <div className="flex items-center gap-2.5 rounded-xl border-2 border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-600 dark:border-rose-800 dark:bg-rose-900/20 dark:text-rose-400">
-              <AlertTriangle size={16} strokeWidth={2} />
+            <div className="ui-alert-error flex items-center gap-2.5">
+              <AlertTriangle size={16} className="shrink-0" />
               {error}
             </div>
           )}
@@ -348,14 +365,13 @@ export const ShareModal: React.FC<Props> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t-2 border-slate-100 px-4 py-3 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-900/50">
+        <div className="ui-panel-footer">
           <button
             onClick={() => handleCopy(currentLinkUrl)}
             disabled={!activeLink}
             className={clsx(
-              "w-full py-2.5",
+              "w-full",
               isCopied ? "ui-button-success" : "ui-button-secondary",
-              !activeLink && "cursor-not-allowed opacity-40 shadow-none",
             )}
           >
             {isCopied ? (
@@ -369,21 +385,7 @@ export const ShareModal: React.FC<Props> = ({
           </button>
         </div>
 
-        {isLoading && (
-          <div
-            className="absolute inset-0 bg-white/20 dark:bg-black/10 backdrop-blur-[1px] flex items-center justify-center z-[300] pointer-events-none rounded-[14px]"
-            role="status"
-            aria-label={t("editor.share.updating")}
-          >
-            <div className="ui-popover p-4">
-              <RefreshCw
-                size={24}
-                strokeWidth={2.5}
-                className="animate-spin text-indigo-600 dark:text-indigo-400"
-              />
-            </div>
-          </div>
-        )}
+        {isLoading && <BusyOverlay label={t("editor.share.updating")} />}
       </div>
     </>,
     document.body,

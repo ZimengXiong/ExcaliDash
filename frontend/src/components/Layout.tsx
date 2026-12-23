@@ -8,7 +8,6 @@ import { ImpersonationBanner } from "./ImpersonationBanner";
 import { UpdateBanner } from "./UpdateBanner";
 import type { Collection } from "../types";
 import clsx from "clsx";
-import { displayFontFamily } from "../utils/displayFont";
 import { useLocale } from "../context/useLocale";
 
 interface LayoutProps {
@@ -122,15 +121,15 @@ export const Layout: React.FC<LayoutProps> = ({
   }, [isMobile, location.pathname, location.search]);
 
   return (
-    <div className="h-screen w-full bg-[#F3F4F6] dark:bg-neutral-950 p-2 sm:p-4 transition-colors duration-200 overflow-hidden">
+    <div className="h-screen w-full bg-gray-100 dark:bg-neutral-950 p-2 sm:p-4 transition-colors duration-200 overflow-hidden">
       {isMobile ? (
         <div className="relative h-full min-w-0">
-          <main className="h-full min-w-0 bg-white/40 dark:bg-neutral-900/40 backdrop-blur-sm rounded-2xl border border-white/50 dark:border-neutral-800/50 shadow-sm transition-colors duration-200 overflow-hidden flex flex-col">
-            <div className="h-16 flex-shrink-0 flex items-center px-4 border-b border-black/5 dark:border-white/5 bg-white/50 dark:bg-neutral-900/50 backdrop-blur-md">
+          <main className="h-full min-w-0 bg-white/40 dark:bg-neutral-900/40 backdrop-blur-sm rounded-2xl border-2 border-slate-200 dark:border-neutral-800 transition-colors duration-200 overflow-hidden flex flex-col">
+            <div className="h-16 flex-shrink-0 flex items-center px-4 border-b-2 border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
               <button
                 type="button"
                 onClick={() => setIsSidebarOpen((v) => !v)}
-                className="ui-icon-button h-11 w-11"
+                className="ui-icon-button"
                 title={
                   isSidebarOpen ? t("layout.closeMenu") : t("layout.openMenu")
                 }
@@ -143,10 +142,7 @@ export const Layout: React.FC<LayoutProps> = ({
 
               <div className="ml-auto flex items-center gap-2">
                 <Logo className="w-8 h-8" />
-                <span
-                  className="text-xl text-slate-900 dark:text-white mt-1"
-                  style={{ fontFamily: displayFontFamily }}
-                >
+                <span className="mt-1 font-display text-xl text-slate-900 dark:text-white">
                   ExcaliDash
                 </span>
                 <span className="mt-2 whitespace-nowrap text-[10px] font-bold text-red-500">
@@ -166,7 +162,7 @@ export const Layout: React.FC<LayoutProps> = ({
 
           <div
             className={clsx(
-              "fixed inset-0 z-30 bg-neutral-900/20 backdrop-blur-sm transition-opacity duration-150",
+              "ui-backdrop fixed inset-0 z-30 transition-opacity duration-150",
               isSidebarOpen ? "opacity-100" : "opacity-0 pointer-events-none",
             )}
             onClick={() => setIsSidebarOpen(false)}
@@ -175,7 +171,7 @@ export const Layout: React.FC<LayoutProps> = ({
           <aside
             ref={sidebarRef}
             className={clsx(
-              "fixed inset-y-4 left-2 sm:left-4 z-40 bg-white dark:bg-neutral-900 rounded-2xl border-2 border-slate-800 dark:border-neutral-700 shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.18)] overflow-hidden transition-transform duration-200",
+              "fixed inset-y-4 left-2 sm:left-4 z-40 bg-white dark:bg-neutral-900 rounded-2xl border-2 border-slate-800 dark:border-neutral-600 shadow-hard-sm overflow-hidden transition-transform duration-200",
               isSidebarOpen ? "translate-x-0" : "-translate-x-[110%]",
             )}
             style={{ width: `${sidebarWidth}px` }}
@@ -203,7 +199,7 @@ export const Layout: React.FC<LayoutProps> = ({
         <div className="flex gap-3 sm:gap-4 items-start h-full min-w-0">
           <aside
             ref={sidebarRef}
-            className="flex-shrink-0 h-full bg-white dark:bg-neutral-900 rounded-2xl border-2 border-slate-800 dark:border-neutral-700 shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.18)] overflow-hidden z-20 transition-colors duration-200 relative"
+            className="flex-shrink-0 h-full bg-white dark:bg-neutral-900 rounded-2xl border-2 border-slate-800 dark:border-neutral-600 shadow-hard-sm overflow-hidden z-20 transition-colors duration-200 relative"
             style={{ width: `${sidebarWidth}px` }}
           >
             <Sidebar
@@ -224,7 +220,7 @@ export const Layout: React.FC<LayoutProps> = ({
               <div className="absolute inset-y-0 -left-0.5 -right-0.5 bg-transparent hover:bg-indigo-500/10 dark:hover:bg-indigo-400/10 transition-colors duration-150" />
             </div>
           </aside>
-          <main className="flex-1 min-w-0 bg-white/40 dark:bg-neutral-900/40 backdrop-blur-sm rounded-2xl border border-white/50 dark:border-neutral-800/50 shadow-sm h-full transition-colors duration-200 overflow-y-auto no-scrollbar">
+          <main className="flex-1 min-w-0 bg-white/40 dark:bg-neutral-900/40 backdrop-blur-sm rounded-2xl border-2 border-slate-200 dark:border-neutral-800 h-full transition-colors duration-200 overflow-y-auto no-scrollbar">
             <div className="w-full mx-auto p-4 sm:p-6 lg:p-8 min-h-full">
               <UpdateBanner />
               <ImpersonationBanner />

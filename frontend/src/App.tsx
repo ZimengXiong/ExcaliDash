@@ -59,7 +59,7 @@ const AuthSetupChoice = lazy(() =>
 
 const PageLoader = () => (
   <div className="min-h-screen bg-slate-50 dark:bg-neutral-950 flex items-center justify-center">
-    <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
+    <Loader2 className="w-8 h-8 animate-spin text-indigo-600 dark:text-indigo-400" />
   </div>
 );
 
@@ -93,7 +93,7 @@ class EditorLoadBoundary extends Component<
         className="min-h-screen bg-slate-50 dark:bg-neutral-950 flex flex-col items-center justify-center gap-4 px-6"
         role="alert"
       >
-        <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
+        <h2 className="ui-section-title">
           {translateCurrent("editor.loadFailed")}
         </h2>
         <button
@@ -130,8 +130,12 @@ const EditorRouteContent = () => {
           role="status"
           aria-label={t("editor.opening")}
         >
-          <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
-          {drawingName && <span className="text-sm">{drawingName}</span>}
+          <Loader2 className="w-8 h-8 animate-spin text-indigo-600 dark:text-indigo-400" />
+          {drawingName && (
+            <span className="text-sm font-medium text-slate-600 dark:text-neutral-400">
+              {drawingName}
+            </span>
+          )}
         </div>
       }
     >

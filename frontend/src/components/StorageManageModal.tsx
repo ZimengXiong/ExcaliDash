@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import {
+  Check,
+  History,
   X,
   RefreshCw,
   Scissors,
@@ -11,6 +12,7 @@ import {
   HardDrive,
 } from "lucide-react";
 import clsx from "clsx";
+import { Modal } from "./Modal";
 import {
   getFilesDiff,
   trimDrawing,
@@ -34,6 +36,12 @@ function formatSize(bytes: number | null): string {
   return `${bytes} B`;
 }
 
+const statusIconClasses = {
+  active: "inline text-emerald-600 dark:text-emerald-400",
+  historyOnly: "inline text-amber-600 dark:text-amber-400",
+  missing: "inline text-slate-400 dark:text-neutral-500",
+};
+
 function StatusIcon({
   active,
   present,
@@ -44,30 +52,21 @@ function StatusIcon({
   const { t } = useLocale();
   if (active) {
     return (
-      <span
-        className="text-emerald-600 dark:text-emerald-400 font-bold"
-        title={t("storage.status.active")}
-      >
-        {"\u2713"}
+      <span title={t("storage.status.active")}>
+        <Check size={15} strokeWidth={3} className={statusIconClasses.active} />
       </span>
     );
   }
   if (present) {
     return (
-      <span
-        className="text-amber-500 dark:text-amber-400 font-bold"
-        title={t("storage.status.historyOnly")}
-      >
-        {"\u25D0"}
+      <span title={t("storage.status.historyOnly")}>
+        <History size={15} className={statusIconClasses.historyOnly} />
       </span>
     );
   }
   return (
-    <span
-      className="text-neutral-400 dark:text-neutral-500 font-bold"
-      title={t("storage.status.missing")}
-    >
-      {"\u2717"}
+    <span title={t("storage.status.missing")}>
+      <X size={15} strokeWidth={2.5} className={statusIconClasses.missing} />
     </span>
   );
 }
@@ -191,80 +190,85 @@ export const StorageManageModal: React.FC<StorageManageModalProps> = ({
 
   const confirmMatch = confirmInput === drawingName;
 
-  return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <div
-        className="absolute inset-0 bg-neutral-900/20 backdrop-blur-sm"
-        onClick={onClose}
-      />
+  const closeConfirm = () => {
+    if (actionLoading) return;
+    setConfirmAction(null);
+    setConfirmInput("");
+  };
 
-      <div className="relative w-full max-w-3xl max-h-[90vh] flex flex-col bg-white dark:bg-neutral-900 rounded-2xl border-2 border-slate-800 dark:border-neutral-700 shadow-[3px_3px_0px_0px_rgba(30,41,59,0.9)] dark:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.18)] animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="flex items-center gap-3 p-5 pb-4 border-b-2 border-slate-800 dark:border-neutral-700">
-          <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900/30">
-            <HardDrive size={20} />
-          </div>
-          <div className="flex-1 min-w-0">
-            <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
-              {t("storage.title")}
-            </h2>
-            <p className="text-sm text-neutral-500 dark:text-neutral-400 truncate">
-              {drawingName}
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="ui-icon-button h-8 w-8 border-transparent bg-transparent shadow-none dark:bg-transparent"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        {/* Scrollable content */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-5">
-          {/* Banners */}
+  return (
+    <>
+      <Modal
+        title={t("storage.title")}
+        subtitle={drawingName}
+        icon={<HardDrive size={18} />}
+        tileClassName="bg-indigo-400"
+        size="lg"
+        onClose={onClose}
+        footer={
+          <p className="mr-auto flex items-center gap-2 text-sm font-semibold text-amber-700 dark:text-amber-300">
+            <AlertTriangle size={16} className="shrink-0" />
+            {t("storage.irreversible")}
+          </p>
+        }
+      >
+        <div className="space-y-5">
           {lastResult && (
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border-2 border-emerald-200 dark:border-emerald-900/40 text-emerald-800 dark:text-emerald-200 text-sm font-medium">
-              <CheckCircle size={18} className="mt-0.5 shrink-0" />
+            <div className="ui-alert-success flex items-start gap-2.5">
+              <CheckCircle size={16} className="mt-0.5 shrink-0" />
               {lastResult}
             </div>
           )}
           {error && (
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-900/20 border-2 border-rose-200 dark:border-rose-900/40 text-rose-800 dark:text-rose-200 text-sm font-medium">
-              <AlertTriangle size={18} className="mt-0.5 shrink-0" />
+            <div className="ui-alert-error flex items-start gap-2.5">
+              <AlertTriangle size={16} className="mt-0.5 shrink-0" />
               {error}
             </div>
           )}
 
-          {/* Trim History */}
-          <div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="min-w-0 flex-1 basis-48 text-sm font-medium text-slate-600 dark:text-neutral-300">
+              {t("storage.trimDescription")}
+            </p>
             <button
               onClick={() => {
                 setConfirmAction("trim");
                 setConfirmInput("");
               }}
-              className="ui-button-danger px-4 py-2.5"
+              className="ui-button-danger"
             >
               <Scissors size={16} />
               {t("storage.trimHistory")}
             </button>
-            <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
-              {t("storage.trimDescription")}
-            </p>
           </div>
 
-          <hr className="border-neutral-200 dark:border-neutral-700" />
-
-          {/* File Comparison */}
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
-                {t("storage.fileComparison")}
-              </h3>
+          <div className="border-t-2 border-slate-100 pt-5 dark:border-neutral-800">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  {t("storage.fileComparison")}
+                </h3>
+                {diffData ? (
+                  <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-neutral-400">
+                    {t("storage.canvasRefs")}{" "}
+                    <span className="font-bold text-slate-700 dark:text-neutral-200">
+                      {diffData.summary.totalCanvasRefs}
+                    </span>
+                    {" \u00B7 "}SQLite:{" "}
+                    <span className="font-bold text-slate-700 dark:text-neutral-200">
+                      {diffData.summary.totalSqliteFiles}
+                    </span>
+                    {" \u00B7 "}S3:{" "}
+                    <span className="font-bold text-slate-700 dark:text-neutral-200">
+                      {diffData.summary.totalS3Files}
+                    </span>
+                  </p>
+                ) : null}
+              </div>
               <button
                 onClick={loadDiff}
                 disabled={loading}
-                className="ui-button-secondary px-3 py-1.5"
+                className="ui-button-secondary"
               >
                 <RefreshCw
                   size={14}
@@ -275,59 +279,36 @@ export const StorageManageModal: React.FC<StorageManageModalProps> = ({
             </div>
 
             {loading && !diffData ? (
-              <div className="flex items-center justify-center py-12 text-neutral-400">
+              <div className="flex items-center justify-center py-12 text-slate-400 dark:text-neutral-500">
                 <Loader2 size={24} className="animate-spin" />
               </div>
             ) : diffData ? (
               <>
-                {/* Summary */}
-                <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-3">
-                  {t("storage.canvasRefs")}{" "}
-                  <span className="font-semibold text-neutral-700 dark:text-neutral-300">
-                    {diffData.summary.totalCanvasRefs}
-                  </span>
-                  {" \u00B7 "}SQLite:{" "}
-                  <span className="font-semibold text-neutral-700 dark:text-neutral-300">
-                    {diffData.summary.totalSqliteFiles}
-                  </span>
-                  {" \u00B7 "}S3:{" "}
-                  <span className="font-semibold text-neutral-700 dark:text-neutral-300">
-                    {diffData.summary.totalS3Files}
-                  </span>
-                </p>
-
-                {/* Table */}
-                <div className="border border-slate-350 dark:border-neutral-700 rounded-xl overflow-hidden">
+                <div className="overflow-hidden rounded-xl border-2 border-slate-800 dark:border-neutral-600">
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
-                      <thead>
-                        <tr className="bg-neutral-100 dark:bg-neutral-800 border-b border-slate-350 dark:border-neutral-700">
-                          <th className="w-10 px-3 py-2 text-center">
+                      <thead className="ui-table-head">
+                        <tr>
+                          <th className="w-10 text-center">
                             <span className="sr-only">Select</span>
                           </th>
-                          <th className="px-3 py-2 text-left font-semibold text-neutral-700 dark:text-neutral-300">
-                            {t("storage.columns.fileId")}
-                          </th>
-                          <th className="px-3 py-2 text-center font-semibold text-neutral-700 dark:text-neutral-300">
+                          <th>{t("storage.columns.fileId")}</th>
+                          <th className="text-center">
                             {t("storage.columns.canvas")}
                           </th>
-                          <th className="px-3 py-2 text-center font-semibold text-neutral-700 dark:text-neutral-300">
-                            SQLite
-                          </th>
-                          <th className="px-3 py-2 text-center font-semibold text-neutral-700 dark:text-neutral-300">
-                            S3
-                          </th>
-                          <th className="px-3 py-2 text-right font-semibold text-neutral-700 dark:text-neutral-300">
+                          <th className="text-center">SQLite</th>
+                          <th className="text-center">S3</th>
+                          <th className="text-right">
                             {t("storage.columns.size")}
                           </th>
                         </tr>
                       </thead>
-                      <tbody>
+                      <tbody className="divide-y divide-slate-100 dark:divide-neutral-800">
                         {diffData.files.length === 0 ? (
                           <tr>
                             <td
                               colSpan={6}
-                              className="px-3 py-6 text-center text-neutral-400"
+                              className="px-4 py-6 text-center text-slate-500 dark:text-neutral-400"
                             >
                               {t("storage.noFiles")}
                             </td>
@@ -336,36 +317,36 @@ export const StorageManageModal: React.FC<StorageManageModalProps> = ({
                           diffData.files.map((file: FileDiffEntry) => (
                             <tr
                               key={file.fileId}
-                              className="border-t border-neutral-200 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800/50"
+                              className="hover:bg-slate-50 dark:hover:bg-neutral-800"
                             >
-                              <td className="px-3 py-2 text-center">
+                              <td className="px-4 py-2.5 text-center lg:px-5">
                                 <input
                                   type="checkbox"
                                   checked={selectedIds.has(file.fileId)}
                                   disabled={file.inCanvasActive}
                                   onChange={() => handleToggle(file.fileId)}
-                                  className="accent-rose-600 w-4 h-4 disabled:opacity-30"
+                                  className="ui-checkbox block"
                                 />
                               </td>
                               <td
-                                className="max-w-[200px] truncate px-3 py-2 text-xs font-semibold tracking-tight text-neutral-900 dark:text-neutral-100"
+                                className="max-w-[200px] truncate px-4 py-2.5 text-xs font-semibold text-slate-900 dark:text-neutral-100 lg:px-5"
                                 title={file.fileId}
                               >
                                 {file.fileId}
                               </td>
-                              <td className="px-3 py-2 text-center">
+                              <td className="px-4 py-2.5 text-center lg:px-5">
                                 <StatusIcon
                                   active={file.inCanvasActive}
                                   present={file.inCanvas}
                                 />
                               </td>
-                              <td className="px-3 py-2 text-center">
+                              <td className="px-4 py-2.5 text-center lg:px-5">
                                 <StatusIcon present={file.inSqlite} />
                               </td>
-                              <td className="px-3 py-2 text-center">
+                              <td className="px-4 py-2.5 text-center lg:px-5">
                                 <StatusIcon present={file.inS3} />
                               </td>
-                              <td className="px-3 py-2 text-right text-neutral-600 dark:text-neutral-400 tabular-nums">
+                              <td className="whitespace-nowrap px-4 py-2.5 text-right tabular-nums text-slate-600 dark:text-neutral-300 lg:px-5">
                                 {formatSize(file.s3SizeBytes)}
                               </td>
                             </tr>
@@ -376,37 +357,39 @@ export const StorageManageModal: React.FC<StorageManageModalProps> = ({
                   </div>
                 </div>
 
-                {/* Legend */}
-                <div className="flex gap-4 mt-2 text-xs text-neutral-500 dark:text-neutral-400">
-                  <span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-                      {"\u2713"}
-                    </span>{" "}
-                    {t("storage.legend.active")}
-                  </span>
-                  <span>
-                    <span className="text-amber-500 dark:text-amber-400 font-bold">
-                      {"\u25D0"}
-                    </span>{" "}
-                    {t("storage.legend.historyOnly")}
-                  </span>
-                  <span>
-                    <span className="text-neutral-400 dark:text-neutral-500 font-bold">
-                      {"\u2717"}
-                    </span>{" "}
-                    {t("storage.legend.missing")}
-                  </span>
-                </div>
-
-                {/* Delete orphans button */}
-                <div className="mt-4">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-slate-500 dark:text-neutral-400">
+                    <span className="inline-flex items-center gap-1">
+                      <Check
+                        size={14}
+                        strokeWidth={3}
+                        className={statusIconClasses.active}
+                      />
+                      {t("storage.legend.active")}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <History
+                        size={14}
+                        className={statusIconClasses.historyOnly}
+                      />
+                      {t("storage.legend.historyOnly")}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <X
+                        size={14}
+                        strokeWidth={2.5}
+                        className={statusIconClasses.missing}
+                      />
+                      {t("storage.legend.missing")}
+                    </span>
+                  </div>
                   <button
                     onClick={() => {
                       setConfirmAction("delete-orphans");
                       setConfirmInput("");
                     }}
                     disabled={selectedIds.size === 0}
-                    className="ui-button-danger px-4 py-2.5"
+                    className="ui-button-danger ml-auto"
                   >
                     <Trash2 size={16} />
                     {t("storage.deleteSelectedOrphans", {
@@ -418,73 +401,59 @@ export const StorageManageModal: React.FC<StorageManageModalProps> = ({
             ) : null}
           </div>
         </div>
+      </Modal>
 
-        {/* Footer */}
-        <div className="p-4 border-t-2 border-slate-800 dark:border-neutral-700 flex items-center gap-2 text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/10 rounded-b-2xl">
-          <AlertTriangle size={14} className="shrink-0" />
-          {t("storage.irreversible")}
-        </div>
-
-        {/* Confirmation overlay */}
-        {confirmAction && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-white/90 dark:bg-neutral-900/90 backdrop-blur-sm">
-            <div className="w-full max-w-sm p-6 space-y-4">
-              <div className="flex flex-col items-center text-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-900/30">
-                  <AlertTriangle size={24} strokeWidth={2.5} />
-                </div>
-                <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
-                  {confirmAction === "trim"
-                    ? t("storage.trimHistory")
-                    : t("storage.deleteOrphanFiles")}
-                </h3>
-                <p className="text-sm text-neutral-500 dark:text-neutral-400">
-                  {t("storage.typeToConfirmPrefix")}{" "}
-                  <span className="font-bold text-neutral-750 dark:text-neutral-200">
-                    {drawingName}
-                  </span>{" "}
-                  {t("storage.typeToConfirmSuffix")}
-                </p>
-              </div>
-
-              <input
-                type="text"
-                value={confirmInput}
-                onChange={(e) => setConfirmInput(e.target.value)}
-                placeholder={drawingName}
-                autoFocus
-                className="w-full px-3 py-2 rounded-xl border-2 border-slate-800 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-
-              <div className="flex gap-3">
-                <button
-                  onClick={() => {
-                    setConfirmAction(null);
-                    setConfirmInput("");
-                  }}
-                  disabled={actionLoading}
-                  className="ui-button-secondary flex-1 px-4 py-2.5"
-                >
-                  {t("common.cancel")}
-                </button>
-                <button
-                  onClick={
-                    confirmAction === "trim" ? handleTrim : handleDeleteOrphans
-                  }
-                  disabled={!confirmMatch || actionLoading}
-                  className="ui-button-danger flex-1 px-4 py-2.5"
-                >
-                  {actionLoading && (
-                    <Loader2 size={16} className="animate-spin" />
-                  )}
-                  {t("common.confirm")}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>,
-    document.body,
+      {confirmAction && (
+        <Modal
+          title={
+            confirmAction === "trim"
+              ? t("storage.trimHistory")
+              : t("storage.deleteOrphanFiles")
+          }
+          icon={<AlertTriangle size={18} strokeWidth={2.5} />}
+          tileClassName="bg-rose-400"
+          onClose={closeConfirm}
+          footer={
+            <>
+              <button
+                onClick={closeConfirm}
+                disabled={actionLoading}
+                className="ui-button-secondary px-4 max-sm:flex-1"
+              >
+                {t("common.cancel")}
+              </button>
+              <button
+                onClick={
+                  confirmAction === "trim" ? handleTrim : handleDeleteOrphans
+                }
+                disabled={!confirmMatch || actionLoading}
+                className="ui-button-danger px-4 max-sm:flex-1"
+              >
+                {actionLoading && (
+                  <Loader2 size={16} className="animate-spin" />
+                )}
+                {t("common.confirm")}
+              </button>
+            </>
+          }
+        >
+          <p className="mb-3 text-sm font-medium leading-relaxed text-slate-600 dark:text-neutral-300">
+            {t("storage.typeToConfirmPrefix")}{" "}
+            <span className="font-bold text-slate-900 dark:text-white">
+              {drawingName}
+            </span>{" "}
+            {t("storage.typeToConfirmSuffix")}
+          </p>
+          <input
+            type="text"
+            value={confirmInput}
+            onChange={(e) => setConfirmInput(e.target.value)}
+            placeholder={drawingName}
+            autoFocus
+            className="ui-input w-full"
+          />
+        </Modal>
+      )}
+    </>
   );
 };

@@ -39,13 +39,17 @@ export const UpdateSettingsCard = ({
   } else if (updateInfo?.latestVersion) {
     status = (
       <span className="inline-flex items-center gap-1">
-        <Check size={12} strokeWidth={3} className="text-emerald-500" />
+        <Check
+          size={12}
+          strokeWidth={3}
+          className="text-emerald-600 dark:text-emerald-400"
+        />
         {t("settings.update.upToDate")}
       </span>
     );
   } else if (updateError) {
     status = (
-      <span className="text-red-600 dark:text-red-400">{updateError}</span>
+      <span className="text-rose-600 dark:text-rose-400">{updateError}</span>
     );
   }
 
@@ -54,7 +58,7 @@ export const UpdateSettingsCard = ({
       icon={
         <RefreshCw size={20} className={updateLoading ? "animate-spin" : ""} />
       }
-      tileClassName="border-black bg-emerald-400 text-black dark:border-neutral-700 dark:bg-emerald-400 dark:text-black"
+      tileClassName="bg-emerald-400"
       title={t("settings.update.title")}
       description={
         <span className="inline-flex flex-wrap items-center gap-2">
@@ -63,12 +67,12 @@ export const UpdateSettingsCard = ({
             href="https://github.com/ZimengXiong/ExcaliDash/releases"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center font-bold text-indigo-600 hover:underline dark:text-indigo-400"
+            className="ui-link"
           >
             {t("settings.update.releases")}
           </a>
           {updateInfo?.error && !updateLoading ? (
-            <span className="basis-full text-red-500 dark:text-red-400">
+            <span className="basis-full text-rose-600 dark:text-rose-400">
               {t("settings.update.error", { error: updateInfo.error })}
             </span>
           ) : null}

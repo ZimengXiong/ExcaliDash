@@ -8,12 +8,13 @@
     --excalidash-body-font:
       Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
       "Segoe UI", sans-serif;
-    --excalidash-ink: #1e293b;
-    --excalidash-muted: #64748b;
-    --excalidash-brand: #4f46e5;
-    --excalidash-border: 2px;
-    --excalidash-radius: 0.75rem;
-    --excalidash-shadow: 2px 2px 0 rgb(30 41 59 / 0.9);
+    --excalidash-shadow: rgb(30 41 59 / 0.9);
+    --excalidash-shadow-accent: rgb(79 70 229 / 0.9);
+  }
+
+  html.dark {
+    --excalidash-shadow: rgb(255 255 255 / 0.18);
+    --excalidash-shadow-accent: rgb(129 140 248 / 0.55);
   }
 
   html,
@@ -47,68 +48,176 @@
   /* Core ExcaliDash surfaces. Keep these primitives shared so feature areas
      (including editor overlays) feel like the same product. */
   .ui-card {
-    @apply rounded-2xl border-2 border-slate-800 bg-white shadow-[3px_3px_0px_0px_rgba(30,41,59,0.9)] dark:border-neutral-700 dark:bg-neutral-900 dark:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.18)];
+    @apply rounded-2xl border-2 border-slate-800 bg-white shadow-hard dark:border-neutral-600 dark:bg-neutral-900;
   }
 
-  .ui-card-soft {
-    @apply rounded-xl border-2 border-slate-200 bg-slate-50 dark:border-neutral-700 dark:bg-neutral-800;
-  }
-
-  .ui-button,
   .ui-button-primary,
   .ui-button-secondary,
   .ui-button-success,
+  .ui-button-warning,
   .ui-button-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 px-3 py-2 text-sm font-bold transition-all duration-150 hover:-translate-y-0.5 active:translate-y-0 active:shadow-none disabled:pointer-events-none disabled:translate-y-0 disabled:shadow-none disabled:opacity-45;
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border-2 border-slate-800 px-3 py-2 text-sm font-bold leading-5 shadow-hard-sm transition-all duration-150 hover:-translate-y-0.5 active:translate-y-0 active:shadow-none disabled:pointer-events-none disabled:translate-y-0 disabled:opacity-45 disabled:shadow-none dark:border-neutral-600;
   }
 
   .ui-button-primary {
-    @apply border-slate-800 bg-indigo-600 text-white shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] hover:bg-indigo-500 hover:shadow-[3px_3px_0px_0px_rgba(30,41,59,0.9)] dark:border-indigo-300/40 dark:bg-indigo-500 dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.18)] dark:hover:bg-indigo-400 dark:hover:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.22)];
+    @apply bg-indigo-600 text-white hover:bg-indigo-500 hover:shadow-hard dark:border-indigo-300/40 dark:bg-indigo-500 dark:hover:bg-indigo-400;
   }
 
   .ui-button-secondary {
-    @apply border-slate-800 bg-white text-slate-900 shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] hover:bg-indigo-50 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-100 dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.18)] dark:hover:bg-neutral-700;
+    @apply bg-white text-slate-900 hover:bg-indigo-50 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700;
   }
 
   .ui-button-success {
-    @apply border-slate-800 bg-emerald-500 text-slate-950 shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] hover:bg-emerald-400 dark:border-neutral-600;
+    @apply bg-emerald-400 text-slate-950 hover:bg-emerald-300;
+  }
+
+  .ui-button-warning {
+    @apply bg-amber-300 text-slate-950 hover:bg-amber-200;
   }
 
   .ui-button-danger {
-    @apply border-slate-800 bg-rose-500 text-white shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] hover:bg-rose-400 dark:border-neutral-600;
+    @apply bg-rose-600 text-white hover:bg-rose-500;
+  }
+
+  .ui-button-sm {
+    @apply h-8 min-h-0 gap-1.5 rounded-lg px-2.5 py-0 text-xs;
   }
 
   .ui-icon-button {
-    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-slate-800 bg-white text-slate-600 shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] transition-all hover:-translate-y-0.5 hover:bg-indigo-50 hover:text-indigo-600 active:translate-y-0 active:shadow-none disabled:pointer-events-none disabled:translate-y-0 disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-300 disabled:shadow-none dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-300 dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.18)] dark:hover:bg-neutral-700 dark:hover:text-indigo-300 dark:disabled:border-neutral-800 dark:disabled:bg-neutral-900 dark:disabled:text-neutral-700;
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-slate-800 bg-white text-slate-600 shadow-hard-sm transition-all hover:-translate-y-0.5 hover:bg-indigo-50 hover:text-indigo-600 active:translate-y-0 active:shadow-none disabled:pointer-events-none disabled:translate-y-0 disabled:border-slate-300 disabled:bg-slate-50 disabled:text-slate-300 disabled:shadow-none dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 dark:hover:text-indigo-300 dark:disabled:border-neutral-700 dark:disabled:bg-neutral-900 dark:disabled:text-neutral-600;
+  }
+
+  .ui-ghost-button {
+    @apply inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-transparent text-slate-500 transition-colors hover:border-slate-200 hover:bg-indigo-50 hover:text-indigo-600 disabled:pointer-events-none disabled:opacity-45 dark:text-neutral-400 dark:hover:border-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-indigo-300;
   }
 
   /* Several related icon actions sharing one bordered pill. */
   .ui-button-group {
-    @apply inline-flex shrink-0 items-center gap-0.5 rounded-xl border-2 border-slate-800 bg-white p-0.5 shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] dark:border-neutral-600 dark:bg-neutral-800 dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.18)];
+    @apply inline-flex shrink-0 items-center gap-0.5 rounded-xl border-2 border-slate-800 bg-white p-0.5 shadow-hard-sm dark:border-neutral-600 dark:bg-neutral-800;
   }
 
   .ui-button-group-item {
-    @apply inline-flex h-[34px] w-[34px] items-center justify-center rounded-[9px] text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-600 disabled:pointer-events-none disabled:text-slate-300 dark:text-neutral-300 dark:hover:bg-neutral-700 dark:hover:text-indigo-300 dark:disabled:text-neutral-600;
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-600 disabled:pointer-events-none disabled:text-slate-300 dark:text-neutral-300 dark:hover:bg-neutral-700 dark:hover:text-indigo-300 dark:disabled:text-neutral-600;
   }
 
   .ui-toolbar-button {
-    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-0 bg-transparent text-slate-600 shadow-none transition-colors hover:bg-slate-100 hover:text-indigo-600 disabled:pointer-events-none disabled:opacity-40 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-indigo-300;
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-600 disabled:pointer-events-none disabled:opacity-40 max-sm:h-9 max-sm:w-9 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-indigo-300;
   }
 
   .ui-input {
-    @apply rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:placeholder:text-neutral-500 dark:hover:border-neutral-600;
+    @apply h-10 text-ellipsis rounded-xl border-2 border-slate-800 bg-white px-3 text-sm text-slate-900 shadow-hard-sm outline-none transition-all placeholder:text-slate-400 focus:border-indigo-600 focus:shadow-accent focus-visible:outline-none disabled:opacity-50 disabled:shadow-none dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-100 dark:placeholder:text-neutral-400 dark:focus:border-indigo-400;
+  }
+
+  .ui-checkbox {
+    @apply h-4 w-4 shrink-0 accent-indigo-600 disabled:opacity-40 dark:accent-indigo-500;
+  }
+
+  .dark .ui-input,
+  .dark .ui-checkbox {
+    color-scheme: dark;
   }
 
   .ui-field-label {
     @apply text-xs font-semibold text-slate-500 dark:text-neutral-400;
   }
 
+  .ui-tile {
+    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-slate-800 text-slate-900 dark:border-neutral-600;
+  }
+
+  .ui-count {
+    @apply shrink-0 rounded-full border-2 border-slate-800 bg-white px-2 py-0.5 text-[11px] font-bold leading-4 tabular-nums text-slate-800 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-200;
+  }
+
+  .ui-tag {
+    @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold leading-4 text-slate-600 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-300;
+  }
+
+  .ui-tag-accent {
+    @apply border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-indigo-700 dark:bg-indigo-950 dark:text-indigo-300;
+  }
+
+  .ui-tag-success {
+    @apply border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-300;
+  }
+
+  .ui-tag-warning {
+    @apply border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-300;
+  }
+
+  .ui-tag-danger {
+    @apply border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-300;
+  }
+
   .ui-link {
     @apply font-semibold text-indigo-600 transition-colors hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300;
   }
 
+  .ui-alert-info,
+  .ui-alert-success,
+  .ui-alert-warning,
   .ui-alert-error {
-    @apply rounded-xl border-2 border-rose-200 bg-rose-50 p-3 text-sm font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-300;
+    @apply rounded-xl border-2 p-3 text-sm font-medium;
+  }
+
+  .ui-alert-info {
+    @apply border-indigo-300 bg-indigo-50 text-indigo-900 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-200;
+  }
+
+  .ui-alert-success {
+    @apply border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200;
+  }
+
+  .ui-alert-warning {
+    @apply border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200;
+  }
+
+  .ui-alert-error {
+    @apply border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-200;
+  }
+
+  .ui-banner {
+    @apply sticky top-0 -mt-2 mb-6 rounded-xl border-2 border-slate-800 px-3 py-2 shadow-hard-sm dark:border-neutral-600;
+  }
+
+  .ui-code {
+    @apply whitespace-pre-wrap break-words rounded-lg border-2 border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-800 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200;
+  }
+
+  .ui-page-title {
+    @apply mb-6 pl-1 font-display text-3xl text-slate-900 sm:mb-8 sm:text-5xl dark:text-white;
+  }
+
+  .ui-section-title {
+    @apply font-display text-2xl leading-8 text-slate-900 dark:text-white;
+  }
+
+  .ui-backdrop {
+    @apply bg-slate-900/40 backdrop-blur-sm dark:bg-black/60;
+  }
+
+  .ui-panel-header {
+    @apply flex items-center gap-3 border-b-2 border-slate-200 px-4 py-3.5 dark:border-neutral-700;
+  }
+
+  .ui-panel-header .ui-tile {
+    @apply h-9 w-9;
+  }
+
+  .ui-panel-title {
+    @apply min-w-0 truncate font-display text-xl leading-8 text-slate-900 dark:text-white;
+  }
+
+  .ui-panel-footer {
+    @apply flex items-center gap-3 border-t-2 border-slate-200 px-4 py-3.5 dark:border-neutral-700;
+  }
+
+  .ui-table-head {
+    @apply bg-slate-50 text-left text-xs text-slate-500 dark:bg-neutral-800 dark:text-neutral-400;
+  }
+
+  .ui-table-head th {
+    @apply px-4 py-2.5 font-semibold lg:px-5;
   }
 
   .auth-page {
@@ -120,39 +229,24 @@
   }
 
   .auth-heading {
-    @apply mt-4 text-4xl text-slate-900 dark:text-white;
-    font-family: var(--excalidash-display-font), sans-serif;
+    @apply mt-4 text-balance font-display text-3xl text-slate-900 sm:text-4xl dark:text-white;
+  }
+
+  .auth-subtitle {
+    @apply mt-2 text-sm text-slate-600 dark:text-neutral-400;
   }
 
   .auth-panel {
     @apply ui-card space-y-5 p-5 sm:p-6;
   }
 
-  .font-display {
-    font-family: var(--excalidash-display-font), sans-serif;
-  }
-
   .playful-avatar {
-    @apply relative isolate flex shrink-0 items-center justify-center rounded-[38%] border-2 border-slate-800 bg-amber-300 font-black text-white shadow-[2px_2px_0px_0px_rgba(30,41,59,0.9)] dark:border-neutral-600 dark:bg-amber-300 dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.18)];
-  }
-
-  /* Shared secondary-surface language: rounded and playful, without the
-     heavy offset shadows reserved for the dashboard's primary cards. */
-  .ui-popover {
-    @apply rounded-xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10 dark:border-neutral-700 dark:bg-neutral-900 dark:shadow-black/30;
-  }
-
-  .ui-dialog {
-    @apply rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/15 dark:border-neutral-700 dark:bg-neutral-900 dark:shadow-black/40;
-  }
-
-  .ui-side-panel {
-    @apply border-slate-200 bg-white shadow-xl shadow-slate-900/10 dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-black/30;
+    @apply relative isolate flex shrink-0 items-center justify-center rounded-[38%] border-2 border-slate-800 bg-amber-300 font-black text-slate-900 shadow-hard-sm dark:border-neutral-600;
   }
 
   /* Playful menus: bold border + hard shadow on floating layers only. */
   .ui-menu {
-    @apply rounded-xl border border-slate-800 bg-white p-1 shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] dark:border-neutral-600 dark:bg-neutral-900 dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.18)];
+    @apply rounded-xl border-2 border-slate-800 bg-white p-1 shadow-hard-sm dark:border-neutral-600 dark:bg-neutral-900;
   }
 
   .ui-menu-item {
@@ -170,6 +264,18 @@
   .ui-menu-separator {
     @apply my-1 border-t-2 border-slate-100 dark:border-neutral-800;
   }
+
+  .ui-nav-item {
+    @apply flex h-10 w-full cursor-pointer items-center gap-3 rounded-xl border-2 border-transparent px-3 text-sm font-semibold text-slate-600 outline-none hover:bg-slate-100 hover:text-slate-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100;
+  }
+
+  .ui-nav-item-active {
+    @apply border-slate-800 bg-indigo-50 text-indigo-900 shadow-hard-sm hover:bg-indigo-50 hover:text-indigo-900 dark:border-neutral-600 dark:bg-indigo-500/10 dark:text-indigo-100 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-100;
+  }
+}
+
+[data-sonner-toaster] [data-sonner-toast].ui-toast {
+  @apply rounded-xl border-2 border-slate-800 bg-white font-sans text-sm font-semibold text-slate-900 shadow-hard dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-100;
 }
 
 html.dark body {

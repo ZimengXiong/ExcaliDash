@@ -105,11 +105,11 @@ export const PasswordResetConfirm: React.FC = () => {
             <h2 className="auth-heading">
               {t("auth.resetConfirm.successTitle")}
             </h2>
-            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            <p className="auth-subtitle">
               {t("auth.resetConfirm.successMessage")}
             </p>
             <div className="mt-6">
-              <Link to="/login" className="ui-link">
+              <Link to="/login" className="ui-link text-sm">
                 {t("auth.goToLogin")}
               </Link>
             </div>
@@ -153,7 +153,7 @@ export const PasswordResetConfirm: React.FC = () => {
               <PasswordRequirements
                 password={password}
                 policy={passwordPolicy}
-                className="text-gray-600 dark:text-gray-400"
+                className="text-slate-600 dark:text-neutral-400"
               />
             </div>
             <div>
@@ -192,7 +192,7 @@ export const PasswordResetConfirm: React.FC = () => {
           </div>
 
           <div className="text-center">
-            <Link to="/login" className="ui-link">
+            <Link to="/login" className="ui-link text-sm">
               {t("auth.backToLogin")}
             </Link>
           </div>

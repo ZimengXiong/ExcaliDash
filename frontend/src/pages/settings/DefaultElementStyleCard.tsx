@@ -43,13 +43,13 @@ type DefaultElementStyleCardProps = {
 
 const itemClass = (selected: boolean) =>
   clsx(
-    "ui-button-group-item w-auto min-w-[34px] px-2.5 text-xs font-bold",
+    "ui-button-group-item w-auto min-w-8 px-2 text-xs font-bold sm:px-2.5",
     selected &&
       "bg-indigo-600 text-white hover:bg-indigo-600 hover:text-white dark:bg-indigo-500 dark:text-white dark:hover:bg-indigo-500 dark:hover:text-white",
   );
 
 const Field = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div className="flex flex-wrap items-center justify-between gap-2">
+  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
     <span className="ui-field-label">{label}</span>
     <div className="ui-button-group flex-wrap" role="group" aria-label={label}>
       {children}
@@ -174,7 +174,7 @@ export const DefaultElementStyleCard = ({
     <div data-testid="default-element-style">
       <SettingsRow
         icon={<Shapes size={20} />}
-        tileClassName="border-black bg-lime-400 text-black dark:border-neutral-700 dark:bg-lime-400 dark:text-black"
+        tileClassName="bg-lime-400"
         title={t("settings.defaultStyle.title")}
         description={t("settings.defaultStyle.description")}
       >

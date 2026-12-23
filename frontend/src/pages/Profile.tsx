@@ -5,9 +5,9 @@ import { useAuth } from "../context/AuthContext";
 import * as api from "../api";
 import type { Collection } from "../types";
 import { Save } from "lucide-react";
-import { displayFontFamily } from "../utils/displayFont";
 import { PasswordCard } from "./profile/PasswordCard";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
+import { PasswordInput } from "../components/PasswordInput";
 import { UserAvatar } from "../components/UserAvatar";
 import { useLocale } from "../context/useLocale";
 import {
@@ -168,37 +168,18 @@ export const Profile: React.FC = () => {
       onDeleteCollection={handleDeleteCollection}
     >
       <div className="mx-auto w-full max-w-3xl">
-        <h1
-          className="text-3xl sm:text-5xl mb-6 sm:mb-8 text-slate-900 dark:text-white pl-1"
-          style={{ fontFamily: displayFontFamily }}
-        >
-          {t("sidebar.profile")}
-        </h1>
+        <h1 className="ui-page-title">{t("sidebar.profile")}</h1>
 
-        {success && (
-          <div className="mb-4 p-3.5 bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-800 rounded-xl">
-            <p className="text-green-800 dark:text-green-200 font-medium">
-              {success}
-            </p>
-          </div>
-        )}
-        {error && (
-          <div className="mb-4 p-3.5 bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800 rounded-xl">
-            <p className="text-red-800 dark:text-red-200 font-medium">
-              {error}
-            </p>
-          </div>
-        )}
+        {success && <div className="ui-alert-success mb-6">{success}</div>}
+        {error && <div className="ui-alert-error mb-6">{error}</div>}
 
         <div className="space-y-6">
           {authEnabled ? (
             <section>
               {mustResetPassword && (
-                <div className="mb-3 p-3.5 bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-200 dark:border-amber-800 rounded-xl">
-                  <p className="text-amber-900 dark:text-amber-200 font-bold">
-                    {t("profile.resetRequired")}
-                  </p>
-                  <p className="text-xs text-amber-800 dark:text-amber-200/80 font-medium mt-0.5">
+                <div className="ui-alert-warning mb-6">
+                  <p className="font-bold">{t("profile.resetRequired")}</p>
+                  <p className="mt-0.5 text-xs">
                     {t("profile.resetRequiredHint")}
                   </p>
                 </div>
@@ -206,8 +187,8 @@ export const Profile: React.FC = () => {
 
               <SettingsCard>
                 {authUser && (
-                  <div className="relative overflow-hidden bg-indigo-50/70 px-5 py-5 dark:bg-indigo-950/20 sm:px-6">
-                    <div className="relative flex flex-wrap items-center gap-5">
+                  <div className="bg-indigo-50 px-4 py-5 dark:bg-indigo-500/10 sm:px-5">
+                    <div className="flex flex-wrap items-center gap-5">
                       <UserAvatar name={authUser.name} size="lg" />
                       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                         <input
@@ -238,7 +219,7 @@ export const Profile: React.FC = () => {
                 )}
                 <div className="px-4 py-3.5 sm:px-5">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <div className="min-w-0 flex-1 basis-40">
+                    <div className="min-w-0 flex-1 basis-32">
                       <h3 className="text-sm font-bold text-slate-900 dark:text-white sm:text-base">
                         {t("profile.email")}
                       </h3>
@@ -267,7 +248,7 @@ export const Profile: React.FC = () => {
                       <div>
                         <label
                           htmlFor="email"
-                          className="mb-1 block text-xs font-semibold text-slate-500 dark:text-neutral-400"
+                          className="ui-field-label mb-1 block"
                         >
                           {t("profile.newEmail")}
                         </label>
@@ -282,13 +263,12 @@ export const Profile: React.FC = () => {
                       <div>
                         <label
                           htmlFor="emailCurrentPassword"
-                          className="mb-1 block text-xs font-semibold text-slate-500 dark:text-neutral-400"
+                          className="ui-field-label mb-1 block"
                         >
                           {t("password.currentPassword")}
                         </label>
-                        <input
+                        <PasswordInput
                           id="emailCurrentPassword"
-                          type="password"
                           value={emailCurrentPassword}
                           onChange={(e) =>
                             setEmailCurrentPassword(e.target.value)
@@ -297,7 +277,19 @@ export const Profile: React.FC = () => {
                           placeholder={t("password.enterCurrent")}
                         />
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex justify-end gap-2 pt-1">
+                        <button
+                          onClick={() => {
+                            setShowEmailForm(false);
+                            setEmail(authUser?.email || "");
+                            setEmailCurrentPassword("");
+                            setError("");
+                          }}
+                          disabled={emailLoading}
+                          className={settingsButtonClass}
+                        >
+                          {t("common.cancel")}
+                        </button>
                         <button
                           onClick={handleUpdateEmail}
                           disabled={
@@ -311,18 +303,6 @@ export const Profile: React.FC = () => {
                           {emailLoading
                             ? t("common.saving")
                             : t("profile.saveEmail")}
-                        </button>
-                        <button
-                          onClick={() => {
-                            setShowEmailForm(false);
-                            setEmail(authUser?.email || "");
-                            setEmailCurrentPassword("");
-                            setError("");
-                          }}
-                          disabled={emailLoading}
-                          className={settingsButtonClass}
-                        >
-                          {t("common.cancel")}
                         </button>
                       </div>
                     </div>

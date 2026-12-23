@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState, useRef } from "react";
 import { Layout } from "../components/Layout";
 import { Loader2 } from "lucide-react";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
-import { Toaster } from "sonner";
+import { AppToaster } from "../components/AppToaster";
 import { useDebounce } from "../hooks/useDebounce";
 import { ConfirmModal } from "../components/ConfirmModal";
 import { useUploadFiles } from "../context/UploadContext";
@@ -23,7 +23,6 @@ import { useDashboardCollectionActions } from "./dashboard/useDashboardCollectio
 import { useDashboardDrawingActions } from "./dashboard/useDashboardDrawingActions";
 import { useDashboardSelection } from "./dashboard/useDashboardSelection";
 import { useDashboardSort } from "./dashboard/useDashboardSort";
-import { displayFontFamily } from "../utils/displayFont";
 import { isSlowConnection, preloadEditor } from "../editorRoute";
 import { prefetchDrawing } from "../utils/drawingPrefetch";
 import { hasPendingPreviewFetches } from "../utils/previewSvg";
@@ -247,13 +246,13 @@ const DashboardView: React.FC = () => {
       onDrop={actions.isSharedView ? undefined : actions.handleDrop}
     >
       {" "}
-      <Toaster position="top-right" />
+      <AppToaster />
       <DragPreview preview={actions.dragPreviewDrawings} />{" "}
       {selection.isDragSelecting && selection.selectionBounds && (
         <DragOverlayPortal>
           {" "}
           <div
-            className="fixed z-50 pointer-events-none border-2 border-black dark:border-neutral-500 bg-neutral-500/20 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.2)]"
+            className="fixed z-50 pointer-events-none rounded-md border-2 border-indigo-600 bg-indigo-500/15 dark:border-indigo-400"
             style={{
               left: selection.selectionBounds.left,
               top: selection.selectionBounds.top,
@@ -263,13 +262,7 @@ const DashboardView: React.FC = () => {
           />{" "}
         </DragOverlayPortal>
       )}{" "}
-      <h1
-        className="text-3xl sm:text-5xl mb-6 sm:mb-8 text-slate-900 dark:text-white pl-1"
-        style={{ fontFamily: displayFontFamily }}
-      >
-        {" "}
-        {viewTitle}{" "}
-      </h1>{" "}
+      <h1 className="ui-page-title"> {viewTitle} </h1>{" "}
       <ViewerActionToast message={actions.viewerActionError} />{" "}
       <DashboardToolbar
         search={search}
@@ -360,7 +353,7 @@ const DashboardView: React.FC = () => {
         >
           {" "}
           {isFetchingMore && (
-            <div className="flex items-center gap-2 text-indigo-600 font-bold animate-in fade-in slide-in-from-bottom-2">
+            <div className="flex items-center gap-2 font-bold text-indigo-600 dark:text-indigo-400 animate-in fade-in slide-in-from-bottom-2">
               {" "}
               <Loader2 size={24} className="animate-spin" />{" "}
               <span>{t("dashboard.loadingMore")}</span>{" "}

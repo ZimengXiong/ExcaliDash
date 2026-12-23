@@ -120,7 +120,7 @@ export const LinkExpirySelect: React.FC<{
       ref={menuRef}
       role="listbox"
       style={portalPosition}
-      className="ui-menu fixed z-[210] w-60 animate-in fade-in zoom-in-95 duration-100 flex flex-col p-1.5 gap-0.5"
+      className="ui-menu fixed z-[210] w-60 animate-in fade-in zoom-in-95 duration-100"
     >
       {options.map((option) => {
         const selected = expiryOption === option.value;
@@ -139,25 +139,21 @@ export const LinkExpirySelect: React.FC<{
               }
             }}
             className={clsx(
-              "ui-menu-item text-left w-full justify-between px-2.5 py-1.5 text-xs rounded-lg transition-colors",
+              "ui-menu-item",
               selected && "ui-menu-item-selected",
             )}
           >
             <span>{t(option.labelKey)}</span>
             {selected && (
-              <Check
-                size={12}
-                strokeWidth={3}
-                className="ml-auto shrink-0 text-indigo-600 dark:text-indigo-400"
-              />
+              <Check size={13} strokeWidth={3} className="ml-auto shrink-0" />
             )}
           </button>
         );
       })}
 
       {expiryOption === "custom" && (
-        <div className="border-t border-slate-100 dark:border-neutral-800 pt-2 px-1.5 pb-1 mt-1.5 flex flex-col gap-1.5">
-          <span className="pl-0.5 text-xs font-semibold text-slate-400 dark:text-neutral-500">
+        <div className="mt-1 flex flex-col gap-1.5 border-t-2 border-slate-100 px-1.5 pb-1.5 pt-2 dark:border-neutral-800">
+          <span className="ui-field-label">
             {t("editor.share.customExpiry")}
           </span>
           <input
@@ -167,7 +163,7 @@ export const LinkExpirySelect: React.FC<{
             onBlur={() => void handleUpdateLink()}
             onClick={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
-            className="w-full rounded-lg border-2 border-slate-800 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+            className="ui-input w-full px-2.5 text-xs"
           />
         </div>
       )}
@@ -181,13 +177,13 @@ export const LinkExpirySelect: React.FC<{
         type="button"
         onClick={() => setOpen(!open)}
         className={clsx(
-          "ui-icon-button h-[38px] w-[38px]",
-          open && "bg-indigo-50 dark:bg-indigo-900/30",
+          "ui-icon-button",
+          open && "bg-indigo-50 dark:bg-neutral-700",
         )}
         title={t("editor.share.setExpiration")}
         aria-label={t("editor.share.setExpiration")}
       >
-        <Clock size={14} className="text-indigo-600 dark:text-indigo-400" />
+        <Clock size={16} className="text-indigo-600 dark:text-indigo-400" />
       </button>
 
       {menu && createPortal(menu, document.body)}
@@ -208,12 +204,10 @@ export const GeneralAccessSection: React.FC<Props> = ({
   const { t } = useLocale();
   return (
     <section className="border-t-2 border-slate-100 pt-4 dark:border-neutral-800">
-      <h3 className="mb-3 text-xs font-semibold text-slate-400 dark:text-neutral-500">
-        {t("editor.share.generalAccess")}
-      </h3>
+      <h3 className="ui-field-label mb-2">{t("editor.share.generalAccess")}</h3>
 
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0 flex-1 max-sm:basis-full">
           <PlayfulSelect
             ariaLabel={t("editor.share.linkAccess")}
             portal
@@ -234,14 +228,13 @@ export const GeneralAccessSection: React.FC<Props> = ({
                 icon: <Globe size={14} />,
               },
             ]}
-            variant="playful"
             showCheck={false}
-            buttonClassName="py-2 px-3 text-sm font-semibold"
+            className="max-sm:w-full"
           />
         </div>
 
         {activeLink && (
-          <div className="flex items-center gap-2 shrink-0 animate-in fade-in duration-150">
+          <div className="flex shrink-0 items-center gap-2 animate-in fade-in duration-150 max-sm:ml-auto">
             <LinkExpirySelect
               expiryOption={expiryOption}
               customExpiry={customExpiry}
@@ -267,9 +260,7 @@ export const GeneralAccessSection: React.FC<Props> = ({
                   icon: <Pencil size={14} />,
                 },
               ]}
-              variant="playful"
-              className="w-32"
-              buttonClassName="w-full justify-between py-2 px-3 text-sm font-semibold"
+              align="right"
             />
           </div>
         )}

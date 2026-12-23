@@ -97,7 +97,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
   return (
     <div className="mb-6 flex flex-col items-stretch justify-between gap-3 lg:mb-8 2xl:flex-row 2xl:items-center">
       <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap 2xl:flex-1">
-        <div className="group relative w-full transition-transform duration-200 focus-within:-translate-y-0.5 sm:max-w-sm sm:flex-1 xl:max-w-md">
+        <div className="group relative w-full sm:max-w-sm sm:flex-1 xl:max-w-md">
           <input
             ref={searchInputRef}
             type="text"
@@ -105,10 +105,10 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
             aria-label={t("dashboard.searchLabel")}
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
-            className="h-[42px] w-full rounded-xl border-2 border-slate-800 bg-white pl-10 pr-12 text-sm text-slate-900 shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] outline-none transition-shadow placeholder:text-slate-400 focus:shadow-[3px_3px_0px_0px_rgba(79,70,229,0.9)] focus-visible:outline-none dark:border-neutral-600 dark:bg-neutral-900 dark:text-white dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.18)] dark:placeholder:text-neutral-500 dark:focus:shadow-[3px_3px_0px_0px_rgba(129,140,248,0.6)]"
+            className="ui-input w-full pl-10 pr-12"
           />
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-indigo-500 dark:text-neutral-500 dark:group-focus-within:text-indigo-300"
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-indigo-600 dark:text-neutral-400 dark:group-focus-within:text-indigo-300"
             size={17}
           />
           {search ? (
@@ -119,12 +119,12 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
                 searchInputRef.current?.focus();
               }}
               aria-label={t("dashboard.clearSearch")}
-              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-neutral-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+              className="ui-ghost-button absolute right-1.5 top-1/2 h-7 w-7 -translate-y-1/2 rounded-lg"
             >
               <X size={15} strokeWidth={2.5} />
             </button>
           ) : (
-            <kbd className="pointer-events-none absolute right-3 top-1/2 hidden h-5 -translate-y-1/2 items-center gap-0.5 rounded-md border border-slate-200 bg-slate-50 px-1.5 font-sans text-[10px] font-semibold text-slate-400 sm:inline-flex dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-500">
+            <kbd className="pointer-events-none absolute right-3 top-1/2 hidden h-5 -translate-y-1/2 items-center gap-0.5 rounded-md border border-slate-300 bg-slate-50 px-1.5 text-[10px] font-semibold text-slate-500 sm:inline-flex dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
               <span className="text-[11px]">⌘</span>K
             </kbd>
           )}
@@ -140,12 +140,12 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
               icon: option.icon,
             }))}
             className="min-w-0 flex-1 sm:flex-none"
-            buttonClassName="h-[42px] w-full px-3 sm:w-auto sm:min-w-[184px]"
+            buttonClassName="sm:min-w-[184px]"
             menuClassName="min-w-[184px]"
           />
           <button
             onClick={onSortDirectionToggle}
-            className="ui-icon-button h-[42px] w-[42px] text-indigo-600 dark:text-indigo-400"
+            className="ui-icon-button text-indigo-600 dark:text-indigo-400"
             title={
               sortConfig.direction === "asc"
                 ? t("dashboard.sort.ascending")
@@ -165,7 +165,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
           </button>
         </div>
       </div>
-      <div className="flex w-full flex-wrap items-center gap-2 sm:flex-nowrap 2xl:w-auto 2xl:justify-end">
+      <div className="flex w-full flex-wrap items-center gap-2 2xl:w-auto 2xl:justify-end">
         <div className="flex items-center gap-2 sm:mr-1">
           <div
             className="ui-button-group"
@@ -242,8 +242,8 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
                     className="fixed inset-0 z-10"
                     onClick={() => onShowBulkMoveMenuChange(false)}
                   />
-                  <div className="ui-menu absolute left-0 top-full z-50 mt-2 max-h-64 w-56 overflow-y-auto custom-scrollbar animate-in fade-in zoom-in-95 duration-100 sm:left-auto sm:right-0">
-                    <div className="px-2.5 py-1.5 text-xs font-semibold text-slate-400 dark:text-neutral-500">
+                  <div className="ui-menu absolute left-0 top-full z-50 mt-2 max-h-64 w-56 overflow-y-auto custom-scrollbar animate-in fade-in zoom-in-95 duration-100">
+                    <div className="ui-field-label px-2.5 py-1.5">
                       {t("dashboard.moveItemsTo", { count: selectedCount })}
                     </div>
                     <button
@@ -270,13 +270,13 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
             </div>
           </div>
           {hasSelection && (
-            <span className="whitespace-nowrap rounded-lg bg-indigo-50 px-2 py-1 text-xs font-bold tabular-nums text-indigo-700 animate-in fade-in zoom-in-95 duration-150 dark:bg-indigo-500/15 dark:text-indigo-300">
+            <span className="ui-tag ui-tag-accent tabular-nums animate-in fade-in zoom-in-95 duration-150">
               {t("dashboard.selectedCount", { count: selectedCount })}
             </span>
           )}
         </div>
         {isSharedView && (
-          <label className="flex h-[42px] items-center gap-2 whitespace-nowrap text-sm font-bold text-slate-700 dark:text-neutral-300">
+          <label className="flex h-10 items-center gap-2 whitespace-nowrap text-sm font-bold text-slate-700 dark:text-neutral-300">
             {t("dashboard.showHidden")}
             <PlayfulSwitch
               checked={showHidden}
@@ -310,7 +310,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
             }}
             disabled={isTrashView || isSharedView}
             className={clsx(
-              "ui-button-secondary h-[42px] flex-1 whitespace-nowrap px-4 sm:flex-none",
+              "ui-button-secondary flex-1 whitespace-nowrap px-4 sm:flex-none",
               !(isTrashView || isSharedView) &&
                 "text-indigo-700 dark:text-indigo-300",
             )}

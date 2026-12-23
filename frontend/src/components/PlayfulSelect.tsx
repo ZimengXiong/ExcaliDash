@@ -21,7 +21,6 @@ type PlayfulSelectProps = {
   menuClassName?: string;
   align?: "left" | "right";
   size?: "sm" | "md";
-  variant?: "playful" | "plain";
   showCheck?: boolean;
   portal?: boolean;
 };
@@ -37,7 +36,6 @@ export const PlayfulSelect: React.FC<PlayfulSelectProps> = ({
   menuClassName,
   align = "left",
   size = "md",
-  variant = "playful",
   showCheck = true,
   portal = false,
 }) => {
@@ -153,7 +151,10 @@ export const PlayfulSelect: React.FC<PlayfulSelectProps> = ({
   ) : null;
 
   return (
-    <div className={clsx("relative inline-flex", className)} ref={ref}>
+    <div
+      className={clsx("relative inline-flex max-w-full", className)}
+      ref={ref}
+    >
       <button
         ref={buttonRef}
         type="button"
@@ -177,12 +178,9 @@ export const PlayfulSelect: React.FC<PlayfulSelectProps> = ({
           setOpen((previous) => !previous);
         }}
         className={clsx(
-          "w-full",
-          variant === "playful"
-            ? "ui-button-secondary text-slate-700 dark:text-neutral-300"
-            : "border-slate-200 bg-white text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:border-neutral-500 dark:hover:bg-neutral-700",
-          open && variant === "playful" && "bg-indigo-50 dark:bg-indigo-900/30",
-          size === "sm" ? "gap-1.5 px-2 py-1 text-xs" : "px-2.5 py-1.5 text-sm",
+          "ui-button-secondary w-full min-w-0",
+          size === "sm" && "ui-button-sm",
+          open && "bg-indigo-50 dark:bg-neutral-700",
           buttonClassName,
         )}
       >
@@ -197,7 +195,7 @@ export const PlayfulSelect: React.FC<PlayfulSelectProps> = ({
         <ChevronDown
           size={size === "sm" ? 13 : 15}
           className={clsx(
-            "shrink-0 text-slate-400 transition-transform dark:text-neutral-500",
+            "shrink-0 text-slate-500 transition-transform dark:text-neutral-400",
             open && "rotate-180",
           )}
         />

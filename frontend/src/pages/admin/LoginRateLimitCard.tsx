@@ -57,14 +57,14 @@ export const LoginRateLimitCard: React.FC<LoginRateLimitCardProps> = ({
 }) => {
   const { t } = useLocale();
   return (
-    <section className="mb-6">
+    <section className="mb-8">
       <SettingsSectionHeader
         icon={<Timer size={20} />}
-        tileClassName="border-black bg-amber-400 text-black dark:border-neutral-700 dark:bg-amber-400 dark:text-black"
+        tileClassName="bg-amber-400"
         title={t("admin.rateLimit.title")}
         subtitle={t("admin.rateLimit.subtitle")}
       >
-        <span className="text-xs font-bold text-slate-400 dark:text-neutral-500">
+        <span className="ui-field-label">
           {loading
             ? t("admin.access.loading")
             : t(getSaveStatusKey(saving, autoSaveQueued, dirty))}
@@ -99,11 +99,9 @@ export const LoginRateLimitCard: React.FC<LoginRateLimitCardProps> = ({
             onChange={(event) =>
               onMaxAttemptsChange(Number(event.target.value))
             }
-            className={`${settingsSelectClass} w-20`}
+            className={`${settingsSelectClass} w-20 tabular-nums`}
           />
-          <span className="text-xs font-bold text-slate-400 dark:text-neutral-500">
-            {t("admin.rateLimit.per")}
-          </span>
+          <span className="ui-field-label">{t("admin.rateLimit.per")}</span>
           <input
             type="number"
             min={1}
@@ -112,9 +110,9 @@ export const LoginRateLimitCard: React.FC<LoginRateLimitCardProps> = ({
             onChange={(event) =>
               onWindowMinutesChange(Number(event.target.value))
             }
-            className={`${settingsSelectClass} w-20`}
+            className={`${settingsSelectClass} w-20 tabular-nums`}
           />
-          <span className="text-xs font-bold text-slate-400 dark:text-neutral-500">
+          <span className="ui-field-label">
             {t("admin.rateLimit.minutesShort")}
           </span>
         </SettingsRow>
@@ -129,7 +127,7 @@ export const LoginRateLimitCard: React.FC<LoginRateLimitCardProps> = ({
             value={resetIdentifier}
             onChange={(event) => onResetIdentifierChange(event.target.value)}
             placeholder="user@example.com"
-            className={`${settingsSelectClass} w-48`}
+            className={`${settingsSelectClass} w-48 max-sm:flex-1`}
           />
           <datalist id="admin-user-identifiers">
             {userEmails.map((email) => (

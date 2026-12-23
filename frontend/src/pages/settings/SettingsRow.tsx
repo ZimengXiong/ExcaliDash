@@ -30,15 +30,9 @@ export const SettingsSectionHeader: React.FC<SettingsSectionHeaderProps> = ({
   children,
 }) => (
   <div className="mb-3 flex items-center gap-3 px-1">
-    <div
-      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 ${tileClassName}`}
-    >
-      {icon}
-    </div>
+    <div className={`ui-tile ${tileClassName}`}>{icon}</div>
     <div className="min-w-0">
-      <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-        {title}
-      </h2>
+      <h2 className="ui-section-title">{title}</h2>
       {subtitle ? (
         <p className="text-xs font-medium text-slate-500 dark:text-neutral-400">
           {subtitle}
@@ -68,14 +62,10 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
 }) => (
   <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5 sm:px-5">
     {icon ? (
-      <div
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 ${tileClassName ?? ""}`}
-      >
-        {icon}
-      </div>
+      <div className={`ui-tile ${tileClassName ?? ""}`}>{icon}</div>
     ) : null}
-    <div className="min-w-0 flex-1 basis-40">
-      <h3 className="text-sm font-semibold text-slate-900 dark:text-white sm:text-base">
+    <div className="min-w-0 flex-1 basis-24 sm:basis-40">
+      <h3 className="text-sm font-bold text-slate-900 dark:text-white sm:text-base">
         {title}
       </h3>
       {description ? (

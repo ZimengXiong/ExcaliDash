@@ -23,9 +23,9 @@ export const PasswordRequirements: React.FC<Props> = ({
       {requirements.map((req) => (
         <li key={req.id} className="flex items-start gap-2">
           {req.ok ? (
-            <CheckCircle2 className="mt-0.5 h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <CheckCircle2 className="mt-px h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
           ) : (
-            <Circle className="mt-0.5 h-4 w-4 text-slate-400 dark:text-neutral-500" />
+            <Circle className="mt-px h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-neutral-500" />
           )}
           <span
             className={

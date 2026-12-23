@@ -13,7 +13,6 @@ import { ConfirmModal } from "./ConfirmModal";
 import { ShareCollectionModal } from "./ShareCollectionModal";
 import { Logo } from "./Logo";
 import { useAuth } from "../context/AuthContext";
-import { displayFontFamily } from "../utils/displayFont";
 import { SidebarItem } from "./sidebar/SidebarItem";
 import { SidebarFooter } from "./sidebar/SidebarFooter";
 import {
@@ -92,13 +91,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       <div className="w-full flex flex-col h-full bg-transparent">
         <div className="p-4 sm:p-5 pb-2">
-          <h1
-            className="text-2xl text-slate-900 dark:text-white flex items-center gap-3 tracking-tight"
-            style={{ fontFamily: displayFontFamily }}
-          >
+          <h1 className="flex items-center gap-3 font-display text-2xl tracking-tight text-slate-900 dark:text-white">
             <Logo className="w-10 h-10 shrink-0" />
             <span className="mt-1">ExcaliDash</span>
-            <span className="mt-2 whitespace-nowrap font-sans text-xs font-bold text-red-500">
+            <span className="mt-2 whitespace-nowrap font-sans text-xs font-bold tracking-normal text-red-500">
               {t("common.beta")}
             </span>
           </h1>
@@ -108,17 +104,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onContextMenu={handleBackgroundContextMenu}
         >
           <div className="space-y-1">
-            <div className="px-6 pb-2 text-xs font-semibold text-slate-400 dark:text-neutral-500">
+            <div className="ui-field-label px-6 pb-2">
               {t("sidebar.library")}
             </div>
             <div className="pl-3 pr-2">
               <button
                 onClick={() => onSelectCollection(undefined)}
                 className={clsx(
-                  "w-full flex items-center gap-3 px-3 py-2 text-sm font-semibold rounded-xl border-2",
-                  selectedCollectionId === undefined
-                    ? "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-900 dark:text-indigo-100 border-slate-800 dark:border-neutral-600 shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.18)]"
-                    : "text-slate-600 dark:text-neutral-400 border-transparent hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-neutral-800 dark:hover:text-neutral-100",
+                  "ui-nav-item",
+                  selectedCollectionId === undefined && "ui-nav-item-active",
                 )}
               >
                 <LayoutGrid
@@ -152,31 +146,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
           <div className="space-y-1">
             <div className="flex items-center justify-between px-6 pb-2 group/header">
-              <span className="text-xs font-semibold text-slate-400 dark:text-neutral-500">
-                {t("sidebar.collections")}
-              </span>
+              <span className="ui-field-label">{t("sidebar.collections")}</span>
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   setIsCreating(true);
                 }}
-                className="ui-icon-button h-7 w-7 border-transparent bg-transparent text-slate-400 shadow-none opacity-70 hover:opacity-100 group-hover/header:opacity-100 dark:border-transparent dark:bg-transparent dark:text-neutral-500 dark:shadow-none"
+                className="ui-ghost-button -my-1 h-7 w-7 rounded-lg"
                 title={t("sidebar.newCollection")}
                 aria-label={t("sidebar.newCollection")}
               >
-                <Plus size={14} strokeWidth={2.5} />
+                <Plus size={16} strokeWidth={2.5} />
               </button>
             </div>
             {isCreating && (
               <form
                 onSubmit={handleCreateSubmit}
-                className="mb-2 pl-3 pr-2"
+                className="pl-3 pr-2"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-1 dark:bg-neutral-800">
+                <div className="relative">
                   <Folder
                     size={18}
-                    className="shrink-0 text-slate-400 dark:text-neutral-500"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-neutral-500"
                   />
                   <input
                     autoFocus
@@ -185,7 +177,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onChange={(e) => setNewCollectionName(e.target.value)}
                     placeholder={t("sidebar.newCollectionPlaceholder")}
                     aria-label={t("collection.name")}
-                    className="ui-input min-w-0 w-full py-1.5 font-medium"
+                    className="ui-input w-full pl-11 font-semibold"
                     onBlur={() => !newCollectionName && setIsCreating(false)}
                     onKeyDown={(event) => {
                       if (event.key === "Escape") {
@@ -228,7 +220,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <div className="flex items-center gap-1">
                       {/* Shared indicator — only for owned collections that have been shared */}
                       {collection.isOwner !== false && collection.isShared && (
-                        <span className="rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400">
+                        <span className="ui-tag ui-tag-success">
                           {t("sidebar.shared")}
                         </span>
                       )}
@@ -236,10 +228,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       {collection.isOwner === false && (
                         <span
                           className={clsx(
-                            "shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-semibold",
+                            "ui-tag",
                             collection.sharedRole === "edit"
-                              ? "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800"
-                              : "bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800",
+                              ? "ui-tag-success"
+                              : "ui-tag-warning",
                           )}
                         >
                           {collection.sharedRole === "edit"

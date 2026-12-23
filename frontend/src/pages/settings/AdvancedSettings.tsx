@@ -48,10 +48,11 @@ export const AdvancedSettings = ({
 }: AdvancedSettingsProps) => {
   const { t } = useLocale();
   return (
-    <details className="ui-card group mt-10 overflow-hidden">
-      <summary className="flex cursor-pointer select-none items-center gap-2 px-4 py-3.5 text-sm font-bold text-slate-800 dark:text-neutral-200 sm:px-5 sm:text-base">
+    <details className="ui-card group mt-8 overflow-hidden">
+      <summary className="flex cursor-pointer select-none items-center gap-2 px-4 py-3.5 text-sm font-bold text-slate-900 dark:text-white sm:px-5 sm:text-base">
         <ChevronRight
           size={16}
+          strokeWidth={2.5}
           className="transition-transform group-open:rotate-90"
         />
         {t("settings.advanced")}
@@ -59,7 +60,7 @@ export const AdvancedSettings = ({
       <div className="divide-y divide-slate-100 border-t-2 border-slate-100 dark:divide-neutral-800 dark:border-neutral-800">
         <SettingsRow
           icon={<Upload size={20} />}
-          tileClassName="border-black bg-blue-400 text-black dark:border-neutral-700 dark:bg-blue-400 dark:text-black"
+          tileClassName="bg-blue-400"
           title={t("settings.importBackup")}
           description={t("settings.importBackupDescription")}
         >
@@ -90,7 +91,7 @@ export const AdvancedSettings = ({
 
         <SettingsRow
           icon={<ArchiveRestore size={20} />}
-          tileClassName="border-black bg-amber-300 text-black dark:border-neutral-700 dark:bg-amber-400 dark:text-black"
+          tileClassName="bg-amber-400"
           title={t("settings.legacyImport")}
           description={t("settings.legacyImportDescription")}
         >
@@ -155,7 +156,7 @@ export const AdvancedSettings = ({
 
         <SettingsRow
           icon={<ShieldCheck size={20} />}
-          tileClassName="border-black bg-slate-300 text-black dark:border-neutral-700 dark:bg-neutral-700 dark:text-white"
+          tileClassName="bg-slate-300"
           title={authEnabled ? t("settings.authOn") : t("settings.authOff")}
           description={
             isManagedAuthMode
@@ -189,19 +190,17 @@ export const AdvancedSettings = ({
 
         <SettingsRow
           icon={<Info size={20} />}
-          tileClassName="border-black bg-gray-300 text-black dark:border-neutral-700 dark:bg-neutral-700 dark:text-white"
+          tileClassName="bg-slate-300"
           title={t("settings.version")}
           description={
             buildLabel ? (
-              <span className="font-bold text-red-500 dark:text-red-400">
+              <span className="font-bold text-rose-600 dark:text-rose-400">
                 {buildLabel}
               </span>
             ) : undefined
           }
         >
-          <span className="rounded-full border-2 border-black px-2.5 py-0.5 text-xs font-black dark:border-neutral-600 dark:text-neutral-200">
-            {appVersion}
-          </span>
+          <span className="ui-count">{appVersion}</span>
         </SettingsRow>
       </div>
     </details>

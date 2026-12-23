@@ -42,14 +42,14 @@ export const SidebarItem: React.FC<SidebarItemProps> = ({
   return (
     <div className="relative group/item pl-3 pr-2">
       {isEditing ? (
-        <div className="py-1">
+        <div>
           <InlineEditInput
             value={editValue}
             onChange={(e) => onEditChange?.(e.target.value)}
             onCommit={() => onEditCommit?.()}
             onCancel={() => onEditCancel?.()}
             aria-label={t("collection.name")}
-            className="ui-input w-full font-medium"
+            className="ui-input w-full font-semibold"
           />
         </div>
       ) : (
@@ -76,10 +76,8 @@ export const SidebarItem: React.FC<SidebarItemProps> = ({
             onDrop?.(e, id);
           }}
           className={clsx(
-            "w-full flex items-center gap-3 px-3 py-2 text-sm font-semibold rounded-xl border-2 group cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:focus-visible:ring-2 dark:focus-visible:ring-neutral-500",
-            isActive || isDragOver
-              ? "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-900 dark:text-indigo-100 border-slate-800 dark:border-neutral-600 shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.18)]"
-              : "text-slate-600 dark:text-neutral-400 border-transparent hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-neutral-800 dark:hover:text-neutral-100",
+            "ui-nav-item group focus-visible:ring-2 focus-visible:ring-indigo-500",
+            (isActive || isDragOver) && "ui-nav-item-active",
           )}
         >
           <span
@@ -91,9 +89,7 @@ export const SidebarItem: React.FC<SidebarItemProps> = ({
           >
             {icon}
           </span>
-          <span className="min-w-0 flex-1 truncate text-left font-semibold">
-            {label}
-          </span>
+          <span className="min-w-0 flex-1 truncate text-left">{label}</span>
           {extraAction && (
             <div className="flex items-center gap-1 flex-shrink-0">
               {extraAction}

@@ -50,7 +50,7 @@ export const PasswordResetRequest: React.FC = () => {
               ? t("auth.mustReset.title")
               : t("auth.resetRequest.helpTitle")}
           </h2>
-          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+          <p className="auth-subtitle">
             {enabled
               ? t("auth.resetRequest.subtitle")
               : enabled === null
@@ -59,16 +59,16 @@ export const PasswordResetRequest: React.FC = () => {
           </p>
         </div>
 
-        <div className="mt-8 space-y-6">
+        <div className="space-y-6">
           {enabled && !submitted ? (
-            <form className="ui-card p-5 space-y-4" onSubmit={handleSubmit}>
+            <form className="auth-panel" onSubmit={handleSubmit}>
               <div>
                 <label className="sr-only" htmlFor="reset-email">
                   {t("auth.emailAddress")}
                 </label>
                 <input
                   id="reset-email"
-                  className="ui-input"
+                  className="ui-input block w-full"
                   type="email"
                   placeholder={t("auth.emailAddress")}
                   autoComplete="email"
@@ -77,13 +77,9 @@ export const PasswordResetRequest: React.FC = () => {
                   onChange={(event) => setEmail(event.target.value)}
                 />
               </div>
-              {error ? (
-                <p className="text-sm text-red-600 dark:text-red-400">
-                  {error}
-                </p>
-              ) : null}
+              {error ? <div className="ui-alert-error">{error}</div> : null}
               <button
-                className="ui-button ui-button-primary w-full"
+                className="ui-button-primary w-full"
                 type="submit"
                 disabled={loading}
               >
@@ -93,18 +89,18 @@ export const PasswordResetRequest: React.FC = () => {
               </button>
             </form>
           ) : enabled && submitted ? (
-            <div className="ui-card p-5 text-sm text-gray-700 dark:text-gray-200">
+            <div className="auth-panel text-sm font-medium text-slate-700 dark:text-neutral-200">
               {t("auth.resetRequest.sent")}
             </div>
           ) : enabled === false ? (
-            <div className="ui-card p-5 text-left space-y-3">
-              <div className="text-sm text-gray-700 dark:text-gray-200">
+            <div className="auth-panel !space-y-3 text-left">
+              <div className="text-sm text-slate-700 dark:text-neutral-200">
                 {t("auth.resetRequest.askAdmin")}
               </div>
-              <div className="text-xs text-gray-600 dark:text-gray-300">
+              <div className="text-xs text-slate-600 dark:text-neutral-300">
                 {t("auth.resetRequest.adminLockedOut")}
               </div>
-              <pre className="text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md p-3 overflow-x-auto">
+              <pre className="ui-code">
                 cd backend && node scripts/admin-recover.cjs --identifier
                 you@example.com --generate --activate --disable-login-rate-limit
               </pre>
@@ -112,7 +108,7 @@ export const PasswordResetRequest: React.FC = () => {
           ) : null}
 
           <div className="text-center">
-            <Link to="/login" className="ui-link">
+            <Link to="/login" className="ui-link text-sm">
               {t("auth.backToLogin")}
             </Link>
           </div>

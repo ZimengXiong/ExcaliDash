@@ -214,27 +214,27 @@ export const ImpersonationBanner: React.FC = () => {
   }
 
   return (
-    <div className="sticky top-0 z-[45] -mt-2 mb-6 rounded-xl border border-red-200 dark:border-red-800/50 bg-red-50/80 dark:bg-red-950/30 backdrop-blur-md px-3 py-2 shadow-sm transition-all duration-200">
+    <div className="ui-banner z-[45] bg-rose-50 dark:bg-rose-950">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 text-red-700 dark:text-red-400 flex-shrink-0">
+          <div className="flex items-center gap-1.5 text-rose-700 dark:text-rose-400 flex-shrink-0">
             <LogIn size={14} strokeWidth={2.5} />
             <span className="text-xs font-bold">
               {t("impersonation.impersonating")}
             </span>
           </div>
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-sm font-bold text-red-900 dark:text-red-100 truncate">
+            <span className="text-sm font-bold text-rose-900 dark:text-rose-100 truncate">
               {impersonation.target.name}
             </span>
-            <span className="hidden sm:inline text-xs font-medium text-red-800/60 dark:text-red-200/40 truncate">
+            <span className="hidden sm:inline text-xs font-medium text-rose-800 dark:text-rose-300 truncate">
               {impersonation.target.email}
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-2 ml-auto">
-          <div className="hidden items-center gap-1.5 text-xs font-semibold text-red-700/60 dark:text-red-400/40 lg:flex">
+          <div className="hidden items-center gap-1.5 text-xs font-semibold text-rose-800 dark:text-rose-300 lg:flex">
             {t("impersonation.switchLabel")}
           </div>
           <PlayfulSelect
@@ -255,7 +255,7 @@ export const ImpersonationBanner: React.FC = () => {
             type="button"
             onClick={stop}
             disabled={busy}
-            className="ui-button-danger h-8 px-3 text-[11px]"
+            className="ui-button-danger ui-button-sm"
           >
             <XCircle size={14} strokeWidth={2.5} />
             <span className="hidden sm:inline">{t("impersonation.stop")}</span>
@@ -264,7 +264,7 @@ export const ImpersonationBanner: React.FC = () => {
       </div>
 
       {(loadingTargets || error) && (
-        <div className="mt-1.5 pt-1.5 border-t border-red-200/50 dark:border-red-800/20 flex items-center gap-3 text-[10px] font-bold text-red-800 dark:text-red-300">
+        <div className="mt-1.5 pt-1.5 flex items-center gap-3 border-t-2 border-rose-200 text-xs font-semibold text-rose-800 dark:border-rose-900 dark:text-rose-300">
           {loadingTargets ? (
             <span className="inline-flex items-center gap-1.5">
               <RefreshCw size={10} className="animate-spin" />
@@ -276,7 +276,7 @@ export const ImpersonationBanner: React.FC = () => {
             <button
               type="button"
               onClick={() => void loadTargets()}
-              className="ui-icon-button h-7 w-7 border-transparent bg-transparent shadow-none dark:bg-transparent"
+              className="ui-link"
             >
               {t("common.retry")}
             </button>

@@ -1,6 +1,7 @@
 import React from "react";
 import { Edit2, Plus, Share2, Trash2 } from "lucide-react";
 import type { Collection } from "../../types";
+import { ContextMenu } from "../ContextMenu";
 import { useLocale } from "../../context/useLocale";
 
 export type SidebarContextMenuState = {
@@ -31,65 +32,52 @@ export const SidebarContextMenu: React.FC<SidebarContextMenuProps> = ({
 }) => {
   const { t } = useLocale();
   return (
-    <div
-      className="fixed inset-0 z-50"
-      onClick={onClose}
-      onContextMenu={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-    >
-      <div
-        className="ui-menu absolute w-52 animate-in fade-in zoom-in-95 duration-100"
-        style={{ top: contextMenu.y, left: contextMenu.x }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {contextMenu.type === "item" && contextMenu.id ? (
-          <>
-            <button
-              onClick={() => {
-                onShareCollection(contextMenu.id!);
-                onClose();
-              }}
-              className="ui-menu-item"
-            >
-              <Share2 size={14} /> {t("collection.share")}
-            </button>
-            <button
-              onClick={() => {
-                const collection = collections.find(
-                  (c) => c.id === contextMenu.id,
-                );
-                if (collection) onRenameCollection(collection);
-                onClose();
-              }}
-              className="ui-menu-item"
-            >
-              <Edit2 size={14} /> {t("collection.rename")}
-            </button>
-            <div className="ui-menu-separator" />
-            <button
-              onClick={() => {
-                onDeleteCollection(contextMenu.id!);
-                onClose();
-              }}
-              className="ui-menu-item ui-menu-item-danger"
-            >
-              <Trash2 size={14} /> {t("sidebar.deleteCollection")}
-            </button>
-          </>
-        ) : (
+    <ContextMenu position={contextMenu} onClose={onClose} className="w-52">
+      {contextMenu.type === "item" && contextMenu.id ? (
+        <>
           <button
             onClick={() => {
-              onCreateCollection();
+              onShareCollection(contextMenu.id!);
               onClose();
             }}
             className="ui-menu-item"
           >
-            <Plus size={14} /> {t("sidebar.newCollection")}
+            <Share2 size={14} /> {t("collection.share")}
           </button>
-        )}
-      </div>
-    </div>
+          <button
+            onClick={() => {
+              const collection = collections.find(
+                (c) => c.id === contextMenu.id,
+              );
+              if (collection) onRenameCollection(collection);
+              onClose();
+            }}
+            className="ui-menu-item"
+          >
+            <Edit2 size={14} /> {t("collection.rename")}
+          </button>
+          <div className="ui-menu-separator" />
+          <button
+            onClick={() => {
+              onDeleteCollection(contextMenu.id!);
+              onClose();
+            }}
+            className="ui-menu-item ui-menu-item-danger"
+          >
+            <Trash2 size={14} /> {t("sidebar.deleteCollection")}
+          </button>
+        </>
+      ) : (
+        <button
+          onClick={() => {
+            onCreateCollection();
+            onClose();
+          }}
+          className="ui-menu-item"
+        >
+          <Plus size={14} /> {t("sidebar.newCollection")}
+        </button>
+      )}
+    </ContextMenu>
   );
 };

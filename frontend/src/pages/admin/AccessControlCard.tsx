@@ -43,10 +43,10 @@ export const AccessControlCard: React.FC<AccessControlCardProps> = ({
 }) => {
   const { t } = useLocale();
   return (
-    <section className="mb-6">
+    <section className="mb-8">
       <SettingsSectionHeader
         icon={<UserPlus size={20} />}
-        tileClassName="border-black bg-emerald-400 text-black dark:border-neutral-700 dark:bg-emerald-400 dark:text-black"
+        tileClassName="bg-emerald-400"
         title={t("admin.access.title")}
         subtitle={t("admin.access.subtitle")}
       />

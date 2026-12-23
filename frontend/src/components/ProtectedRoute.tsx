@@ -32,7 +32,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
 
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-gray-600 dark:text-gray-400">
+        <div className="text-slate-600 dark:text-neutral-400">
           {t("auth.redirectingToSignIn")}
         </div>
       </div>
@@ -51,7 +51,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     }
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-gray-600 dark:text-gray-400">
+        <div className="text-slate-600 dark:text-neutral-400">
           {t("common.loading")}
         </div>
       </div>

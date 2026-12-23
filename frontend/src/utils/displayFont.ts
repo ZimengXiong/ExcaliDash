@@ -1,5 +1,3 @@
-export const displayFontFamily = "var(--excalidash-display-font, Excalifont)";
-
 const quoteCssString = (value: string): string =>
   `'${value
     .replace(/\0/g, "\uFFFD")

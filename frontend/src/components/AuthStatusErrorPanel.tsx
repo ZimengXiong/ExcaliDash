@@ -15,12 +15,12 @@ export const AuthStatusErrorPanel: React.FC<AuthStatusErrorPanelProps> = ({
 }) => {
   const { t } = useLocale();
   const panel = (
-    <div className="max-w-lg rounded-md bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-800 dark:text-red-200">
+    <div className="ui-alert-error max-w-lg p-4">
       <div>{t(message)}</div>
       <button
         type="button"
         onClick={() => void onRetry()}
-        className="ui-button-secondary mt-3 text-xs"
+        className="ui-button-secondary mt-3"
       >
         {t("auth.retryConnection")}
       </button>
@@ -31,9 +31,5 @@ export const AuthStatusErrorPanel: React.FC<AuthStatusErrorPanelProps> = ({
     return panel;
   }
 
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
-      {panel}
-    </div>
-  );
+  return <div className="auth-page">{panel}</div>;
 };

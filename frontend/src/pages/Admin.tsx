@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Layout } from "../components/Layout";
 import { useAuth } from "../context/AuthContext";
 import * as api from "../api";
-import { Toaster } from "sonner";
+import { AppToaster } from "../components/AppToaster";
 import { getPasswordPolicy } from "../utils/passwordPolicy";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 import { AccessControlCard } from "./admin/AccessControlCard";
@@ -197,7 +197,9 @@ export const Admin: React.FC = () => {
     return (
       <div className="min-h-screen flex items-center justify-center">
         {" "}
-        <div className="text-gray-600 dark:text-gray-400">Loading...</div>{" "}
+        <div className="text-slate-600 dark:text-neutral-400">
+          Loading...
+        </div>{" "}
       </div>
     );
   }
@@ -293,7 +295,7 @@ export const Admin: React.FC = () => {
           />
         ) : null}
       </div>{" "}
-      <Toaster position="bottom-center" />{" "}
+      <AppToaster />{" "}
     </Layout>
   );
 };

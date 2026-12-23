@@ -78,7 +78,7 @@ export const SidebarFooter: React.FC<SidebarFooterProps> = ({
   return (
     <div
       ref={footerRef}
-      className="relative shrink-0 px-3 py-3 border-t border-slate-200/50 dark:border-neutral-800"
+      className="relative shrink-0 border-t-2 border-slate-100 px-3 py-3 dark:border-neutral-800"
     >
       {compact && (
         <button
@@ -179,7 +179,13 @@ export const SidebarFooter: React.FC<SidebarFooterProps> = ({
         </button>
 
         {authEnabled && (
-          <div className="mt-2 pt-2 border-t border-slate-200 dark:border-neutral-700">
+          <div
+            className={
+              compact
+                ? "mt-1 border-t-2 border-slate-100 pt-1 dark:border-neutral-800"
+                : undefined
+            }
+          >
             <button
               onClick={() => {
                 setIsOpen(false);
