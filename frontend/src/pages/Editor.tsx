@@ -312,7 +312,7 @@ const ExcalidrawEditor: React.FC = () => {
     }),
     [isSyncing],
   );
-  const { handleCanvasChange, handleCanvasDropCapture } =
+  const { handleCanvasChange, handleCanvasDropCapture, generateIdForFile } =
     useEditorCanvasHandlers({
       appendDroppedDrawings,
       canEdit,
@@ -409,6 +409,7 @@ const ExcalidrawEditor: React.FC = () => {
         onBackIntent={handleBackIntent}
         onCanvasChange={handleSceneChange}
         onCanvasDropCapture={handleCanvasDropCapture}
+        generateIdForFile={generateIdForFile}
         onExportClick={handleExportClick}
         onLibraryChange={handleLibraryChange}
         onNavigateHome={() => navigate("/")}

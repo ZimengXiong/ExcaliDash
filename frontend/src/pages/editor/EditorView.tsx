@@ -56,6 +56,7 @@ type EditorViewProps = {
     files?: Record<string, any>,
   ) => void;
   onCanvasDropCapture: (event: React.DragEvent<HTMLDivElement>) => void;
+  generateIdForFile: (file: File) => string | Promise<string>;
   onExportClick: () => void;
   onLibraryChange: (items: readonly any[]) => void;
   onNavigateHome: () => void;
@@ -157,6 +158,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
   onBackIntent,
   onCanvasChange,
   onCanvasDropCapture,
+  generateIdForFile,
   onExportClick,
   onLibraryChange,
   onNavigateHome,
@@ -355,6 +357,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
           initialData={initialData}
           onChange={onCanvasChange}
           onPointerUpdate={onPointerUpdate}
+          generateIdForFile={generateIdForFile}
           onLibraryChange={onLibraryChange}
           excalidrawAPI={onSetExcalidrawAPI}
           UIOptions={UIOptions}

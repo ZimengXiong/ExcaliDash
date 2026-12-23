@@ -16,6 +16,21 @@ export const createDroppedId = (): string =>
     ? crypto.randomUUID()
     : `dropped-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
+export const createOriginalImageId = async (file: File): Promise<string> => {
+  try {
+    const digest = await crypto.subtle.digest(
+      "SHA-1",
+      await file.arrayBuffer(),
+    );
+    const hash = Array.from(new Uint8Array(digest), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+    return `original-${hash}`;
+  } catch {
+    return createDroppedId();
+  }
+};
+
 export type DropViewport = { height: number; zoom: number };
 
 /**
