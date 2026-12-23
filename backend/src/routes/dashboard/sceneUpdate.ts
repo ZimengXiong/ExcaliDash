@@ -34,6 +34,27 @@ const mergeFilesUnion = (
   return merged;
 };
 
+const contentOf = (entry: unknown): unknown =>
+  (entry as { dataURL?: unknown } | null | undefined)?.dataURL;
+
+const leavesSceneContentUnchanged = (
+  current: Pick<DrawingRow, "elements" | "files">,
+  mutation: SceneMutation,
+  parseJsonField: ApplySceneUpdateArgs["parseJsonField"],
+): boolean => {
+  const { elements, files } = mutation.data;
+  if (elements !== undefined && elements !== current.elements) return false;
+  if (files !== undefined && files !== current.files) return false;
+  const incoming = Object.entries(mutation.incomingFiles ?? {});
+  if (incoming.length === 0) return true;
+  const existing = parseJsonField<Record<string, unknown>>(current.files, {});
+  return incoming.every(([fileId, entry]) => {
+    const stored = existing[fileId];
+    if (stored === undefined) return false;
+    return isBlankFileEntry(entry) || contentOf(entry) === contentOf(stored);
+  });
+};
+
 // Live (non-deleted) element count per drawing at a committed version, so
 // the coalescing check below normally avoids parsing the stored scene.
 // Process-local and advisory: a miss just falls back to parsing.
@@ -134,6 +155,7 @@ type ApplySceneUpdateArgs = {
   resultSelect?: Prisma.DrawingSelect;
   // Autosave coalescing. Without it (history restore, imports) every update
   // snapshots the previous state.
+  skipUnchangedSnapshot?: boolean;
   snapshotCoalescing?: {
     minIntervalMs: number;
     // Live elements in the incoming scene; undefined when elements are not
@@ -161,6 +183,7 @@ export const applySceneUpdateTx = async (
     mutate,
     maxRetries = 0,
     resultSelect,
+    skipUnchangedSnapshot = false,
     snapshotCoalescing,
   } = args;
 
@@ -207,8 +230,15 @@ export const applySceneUpdateTx = async (
         // database by gigabytes per editing hour, so ordinary saves reuse a
         // snapshot younger than the interval. Saves that remove many live
         // elements still snapshot, so an accidental wipe stays restorable.
-        let takeSnapshot = true;
-        if (snapshotCoalescing && snapshotCoalescing.minIntervalMs > 0) {
+        let takeSnapshot = !(
+          skipUnchangedSnapshot &&
+          leavesSceneContentUnchanged(current, mutation, parseJsonField)
+        );
+        if (
+          takeSnapshot &&
+          snapshotCoalescing &&
+          snapshotCoalescing.minIntervalMs > 0
+        ) {
           const now = Date.now();
           const recentSnapshot = await tx.drawingSnapshot.findFirst({
             where: {
