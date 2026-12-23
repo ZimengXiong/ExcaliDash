@@ -24,12 +24,6 @@ export const parseTrustProxy = (): boolean | number => {
   return Number.isFinite(hops) && hops > 0 ? hops : false;
 };
 
-export const parseDrawingsCacheTtlMs = (): number => {
-  const parsed = Number(readRaw("DRAWINGS_CACHE_TTL_MS"));
-  if (!Number.isFinite(parsed) || parsed <= 0) return 5_000;
-  return parsed;
-};
-
 const parseLinkShareTtl = (name: string, defaultMs: number): number => {
   const raw = readRaw(name);
   const parsed = raw ? Number(raw) : NaN;

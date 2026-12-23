@@ -63,7 +63,6 @@ describe("scene save/load response efficiency", () => {
       }),
       getRequestPrincipal: async () => ({ kind: "user", userId: ownerId }),
       respondWithAuthErrorIfPresent: () => false,
-      invalidateDrawingsCache: vi.fn(),
       config: { nodeEnv: "test" },
       internDrawingFiles: async (files) => files,
       io: { to, sockets: { adapter: { rooms }, sockets } } as unknown as Server,

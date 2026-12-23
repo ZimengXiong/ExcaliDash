@@ -10,7 +10,7 @@ import multer from "multer";
 import { z } from "zod";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "crypto";
 import { PrismaClient, Prisma } from "./generated/client";
 import {
   sanitizeDrawingData,
@@ -37,7 +37,6 @@ import {
   reclaimSqliteFreeSpace,
   waitForSqliteMaintenance,
 } from "./db/sqliteMaintenance";
-import { createDrawingsCacheStore } from "./server/drawingsCache";
 import { registerCsrfProtection } from "./server/csrf";
 import { registerSocketHandlers } from "./server/socket";
 import {
@@ -190,13 +189,6 @@ const parseJsonField = <T>(
     return fallback;
   }
 };
-const DRAWINGS_CACHE_TTL_MS = config.drawingsCacheTtlMs;
-const {
-  buildDrawingsCacheKey,
-  getCachedDrawingsBody,
-  cacheDrawingsResponse,
-  invalidateDrawingsCache,
-} = createDrawingsCacheStore(DRAWINGS_CACHE_TTL_MS);
 const getUserTrashCollectionId = (userId: string): string => `trash:${userId}`;
 const ensureTrashCollection = async (
   db: Prisma.TransactionClient | PrismaClient,
@@ -253,7 +245,7 @@ app.use((req, _res, next) => {
   next();
 });
 app.use((req, res, next) => {
-  const requestId = uuidv4();
+  const requestId = randomUUID();
   req.headers["x-request-id"] = requestId;
   res.setHeader("X-Request-ID", requestId);
   next();
@@ -631,10 +623,6 @@ registerDashboardRoutes(app, {
   respondWithValidationErrors,
   collectionNameSchema,
   ensureTrashCollection,
-  invalidateDrawingsCache,
-  buildDrawingsCacheKey,
-  getCachedDrawingsBody,
-  cacheDrawingsResponse,
   MAX_PAGE_SIZE,
   config,
   logAuditEvent,
@@ -650,7 +638,6 @@ registerStorageRoutes(app, {
   requireAuth,
   asyncHandler,
   parseJsonField,
-  invalidateDrawingsCache,
   io,
 });
 registerImportExportRoutes({
@@ -666,7 +653,6 @@ registerImportExportRoutes({
   sanitizeText,
   validateImportedDrawing,
   ensureTrashCollection,
-  invalidateDrawingsCache,
   removeFileIfExists,
   verifyDatabaseIntegrityAsync,
   MAX_IMPORT_ARCHIVE_ENTRIES,

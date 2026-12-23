@@ -59,7 +59,6 @@ describe("persisted collaboration scene broadcasts", () => {
       }),
       getRequestPrincipal: async () => ({ kind: "user", userId: ownerId }),
       respondWithAuthErrorIfPresent: () => false,
-      invalidateDrawingsCache: vi.fn(),
       config: { nodeEnv: "test" },
       internDrawingFiles: async (files) => files,
       ensureTrashCollection: async (db, userId) => {

@@ -27,7 +27,6 @@ import {
 import {
   type LinkShareConfig,
   type UpdateCheckConfig,
-  parseDrawingsCacheTtlMs,
   parseTrustProxy,
   resolveLinkShareConfig,
   resolveUpdateCheckConfig,
@@ -67,7 +66,6 @@ interface Config {
   databaseUrl?: string;
   frontendUrl?: string;
   trustProxy: boolean | number;
-  drawingsCacheTtlMs: number;
   authMode: AuthMode;
   jwtSecret: string;
   jwtAccessExpiresIn: string;
@@ -350,7 +348,6 @@ export const config: Config = {
   databaseUrl: process.env.DATABASE_URL,
   frontendUrl: parseFrontendUrl(readRaw("FRONTEND_URL")),
   trustProxy: parseTrustProxy(),
-  drawingsCacheTtlMs: parseDrawingsCacheTtlMs(),
   authMode: resolvedAuthMode,
   jwtSecret: resolveJwtSecret(resolvedNodeEnv),
   jwtAccessExpiresIn: readString("JWT_ACCESS_EXPIRES_IN", "15m"),

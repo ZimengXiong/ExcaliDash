@@ -1,4 +1,4 @@
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "crypto";
 import {
   RegisterImportExportDeps,
   ImportValidationError,
@@ -31,7 +31,6 @@ export const registerLegacySqliteImportRoutes = (
     sanitizeText,
     validateImportedDrawing,
     ensureTrashCollection,
-    invalidateDrawingsCache,
     removeFileIfExists,
     verifyDatabaseIntegrityAsync,
     MAX_IMPORT_COLLECTIONS,
@@ -296,7 +295,7 @@ export const registerLegacySqliteImportRoutes = (
             const d = preparedDrawings[i];
             let finalId: string;
             if (!d.importedId) {
-              finalId = uuidv4();
+              finalId = randomUUID();
               d.importedId = finalId;
             } else {
               const existing = await prisma.drawing.findUnique({
@@ -305,7 +304,7 @@ export const registerLegacySqliteImportRoutes = (
               });
               finalId =
                 existing && existing.userId !== req.user!.id
-                  ? uuidv4()
+                  ? randomUUID()
                   : d.importedId;
             }
             finalDrawingIdMap.set(i, finalId);
@@ -364,7 +363,7 @@ export const registerLegacySqliteImportRoutes = (
                 continue;
               }
               if (!importedId) {
-                const newId = uuidv4();
+                const newId = randomUUID();
                 await tx.collection.create({
                   data: {
                     id: newId,
@@ -400,7 +399,7 @@ export const registerLegacySqliteImportRoutes = (
                 collectionsUpdated += 1;
                 continue;
               }
-              const newId = uuidv4();
+              const newId = randomUUID();
               await tx.collection.create({
                 data: {
                   id: newId,
@@ -440,7 +439,7 @@ export const registerLegacySqliteImportRoutes = (
                 ? await tx.drawing.findUnique({ where: { id: d.importedId } })
                 : null;
               const finalId =
-                finalDrawingIdMap.get(i) ?? d.importedId ?? uuidv4();
+                finalDrawingIdMap.get(i) ?? d.importedId ?? randomUUID();
               await assertImportedFilesAvailable(
                 tx,
                 finalId,
@@ -482,7 +481,8 @@ export const registerLegacySqliteImportRoutes = (
                 drawingsUpdated += 1;
                 continue;
               }
-              const createId = finalId === d.importedId ? uuidv4() : finalId;
+              const createId =
+                finalId === d.importedId ? randomUUID() : finalId;
               if (createId !== finalId) {
                 console.warn(
                   `[import/legacy] race conflict on drawing ${d.importedId}; ` +
@@ -521,7 +521,6 @@ export const registerLegacySqliteImportRoutes = (
               },
             };
           });
-          invalidateDrawingsCache();
           return res.json({ success: true, ...result });
         } catch (error) {
           if (error instanceof ImportValidationError) {

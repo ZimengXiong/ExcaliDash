@@ -45,13 +45,6 @@ export const serverEnv: readonly EnvVarSpec[] = [
     example: "1",
   },
   {
-    name: "DRAWINGS_CACHE_TTL_MS",
-    group: "Server",
-    kind: "number",
-    default: "5000",
-    doc: "In-memory drawings list cache TTL in milliseconds.",
-  },
-  {
     name: "SNAPSHOT_RETENTION_DAYS",
     group: "Server",
     kind: "number",

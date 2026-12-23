@@ -1,5 +1,5 @@
 import express from "express";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "crypto";
 import { rewritePreviewForInternedFiles } from "../../fileProcessing";
 import { Prisma } from "../../generated/client";
 import { drawingS3Prefix, isS3Enabled, listS3Objects } from "../../s3";
@@ -20,7 +20,6 @@ export const registerDrawingDeleteDuplicateRoutes = (
     requireAuth,
     asyncHandler,
     ensureTrashCollection,
-    invalidateDrawingsCache,
     config,
     logAuditEvent,
     parseJsonField,
@@ -88,7 +87,6 @@ export const registerDrawingDeleteDuplicateRoutes = (
         return res.status(404).json({ error: "Drawing not found" });
       }
 
-      invalidateDrawingsCache();
       try {
         await revalidateDrawingAccess?.(id);
       } catch (error) {
@@ -139,7 +137,7 @@ export const registerDrawingDeleteDuplicateRoutes = (
         duplicatedCollectionId = getUserTrashCollectionId(req.user.id);
       }
 
-      const newDrawingId = uuidv4();
+      const newDrawingId = randomUUID();
       const originalFiles = parseJsonField<Record<string, any>>(
         original.files,
         {},
@@ -197,7 +195,6 @@ export const registerDrawingDeleteDuplicateRoutes = (
         }
         throw error;
       }
-      invalidateDrawingsCache();
 
       return res.json({
         ...newDrawing,

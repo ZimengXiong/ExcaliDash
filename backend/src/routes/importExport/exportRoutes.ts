@@ -25,7 +25,6 @@ export const registerExcalidashExportRoute = (
     asyncHandler,
     getBackendVersion,
     parseJsonField,
-    MAX_IMPORT_DRAWING_BYTES,
     MAX_IMPORT_TOTAL_EXTRACTED_BYTES,
     MAX_UPLOAD_SIZE_BYTES,
   } = deps;
@@ -274,7 +273,7 @@ export const registerExcalidashExportRoute = (
       for (const drawing of drawings) {
         const drawingBytes = Buffer.byteLength(serializeDrawing(drawing));
         extractedBytes += drawingBytes;
-        if (drawingBytes > MAX_IMPORT_DRAWING_BYTES) {
+        if (drawingBytes > MAX_UPLOAD_SIZE_BYTES) {
           exceededLimit = "UPLOAD_MAX_MB";
         }
       }

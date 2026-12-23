@@ -1,5 +1,5 @@
 import express from "express";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "crypto";
 import { Prisma } from "../../generated/client";
 import {
   canEditDrawing,
@@ -53,7 +53,6 @@ export const registerDrawingCreateUpdateRoutes = (
     drawingUpdateSchema,
     respondWithValidationErrors,
     ensureTrashCollection,
-    invalidateDrawingsCache,
     config,
     internDrawingFiles,
     parseJsonField,
@@ -166,7 +165,7 @@ export const registerDrawingCreateUpdateRoutes = (
         await ensureTrashCollection(prisma, req.user.id);
       }
 
-      const newDrawingId = uuidv4();
+      const newDrawingId = randomUUID();
       const originalFiles = payload.files ?? {};
       const knownFileIdsBefore = await listDrawingFileIds(newDrawingId);
       const processedFiles = await internDrawingFiles(
@@ -204,7 +203,6 @@ export const registerDrawingCreateUpdateRoutes = (
         );
         throw error;
       }
-      invalidateDrawingsCache();
 
       const { elements, appState, files, ...meta } = newDrawing;
       return sendJsonWithRawFields(
@@ -479,7 +477,6 @@ export const registerDrawingCreateUpdateRoutes = (
       if (!updatedDrawing) {
         return res.status(404).json({ error: "Drawing not found" });
       }
-      invalidateDrawingsCache();
 
       if (savedScene) {
         await broadcastCommittedScene(context, req, principal, savedScene);

@@ -14,7 +14,6 @@ export const registerCollectionRoutes = (
     collectionNameSchema,
     sanitizeText,
     ensureTrashCollection,
-    invalidateDrawingsCache,
     config,
     logAuditEvent,
     revalidateDrawingAccess,
@@ -190,7 +189,6 @@ export const registerCollectionRoutes = (
         prisma.collectionShare.deleteMany({ where: { collectionId: id } }),
         prisma.collection.deleteMany({ where: { id, userId: req.user.id } }),
       ]);
-      invalidateDrawingsCache();
       try {
         await Promise.all(
           drawings.map((drawing) => revalidateDrawingAccess?.(drawing.id)),
@@ -306,7 +304,6 @@ export const registerCollectionRoutes = (
           granteeUser: { select: { id: true, name: true, email: true } },
         },
       });
-      invalidateDrawingsCache();
       await refreshLiveAccess(id);
 
       return res.json({ share });
@@ -344,7 +341,6 @@ export const registerCollectionRoutes = (
       });
       if (share.count === 0)
         return res.status(404).json({ error: "Share not found" });
-      invalidateDrawingsCache();
       await refreshLiveAccess(id);
 
       return res.json({ success: true });
@@ -368,7 +364,6 @@ export const registerCollectionRoutes = (
       await prisma.collectionShare.deleteMany({
         where: { collectionId: id, granteeUserId: userId },
       });
-      invalidateDrawingsCache();
       await refreshLiveAccess(id);
       return res.json({ success: true });
     }),

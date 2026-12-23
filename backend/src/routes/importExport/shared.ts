@@ -91,7 +91,6 @@ export type RegisterImportExportDeps = {
     db: Prisma.TransactionClient | PrismaClient,
     userId: string,
   ) => Promise<void>;
-  invalidateDrawingsCache: () => void;
   removeFileIfExists: (filePath?: string) => Promise<void>;
   verifyDatabaseIntegrityAsync: (filePath: string) => Promise<boolean>;
   MAX_IMPORT_ARCHIVE_ENTRIES: number;

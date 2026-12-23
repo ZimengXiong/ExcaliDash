@@ -1,7 +1,7 @@
 import { promises as fsPromises } from "fs";
 import path from "path";
 import JSZip from "jszip";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "crypto";
 import {
   RegisterImportExportDeps,
   ImportValidationError,
@@ -93,7 +93,6 @@ export const registerExcalidashImportRoutes = (
     sanitizeText,
     validateImportedDrawing,
     ensureTrashCollection,
-    invalidateDrawingsCache,
     removeFileIfExists,
     MAX_IMPORT_ARCHIVE_ENTRIES,
     MAX_IMPORT_COLLECTIONS,
@@ -357,7 +356,7 @@ export const registerExcalidashImportRoutes = (
           });
           const finalId =
             existing && existing.userId !== req.user!.id
-              ? uuidv4()
+              ? randomUUID()
               : prepared.id;
           finalDrawingIdMap.set(i, finalId);
           const knownFiles = await prisma.drawingFile.findMany({
@@ -475,7 +474,7 @@ export const registerExcalidashImportRoutes = (
                 collectionsUpdated += 1;
                 continue;
               }
-              const newId = uuidv4();
+              const newId = randomUUID();
               await tx.collection.create({
                 data: {
                   id: newId,
@@ -536,7 +535,7 @@ export const registerExcalidashImportRoutes = (
                   if (existingSnapshot?.drawingId === drawingId) continue;
                   await tx.drawingSnapshot.create({
                     data: {
-                      id: existingSnapshot ? uuidv4() : snapshot.id,
+                      id: existingSnapshot ? randomUUID() : snapshot.id,
                       drawingId,
                       version: snapshot.version,
                       createdAt: new Date(snapshot.createdAt),
@@ -588,7 +587,7 @@ export const registerExcalidashImportRoutes = (
                 drawingsUpdated += 1;
                 continue;
               }
-              const createId = finalId === prepared.id ? uuidv4() : finalId;
+              const createId = finalId === prepared.id ? randomUUID() : finalId;
               if (createId !== finalId) {
                 console.warn(
                   `[import/excalidash] race conflict on drawing ${prepared.id}; ` +
@@ -626,7 +625,6 @@ export const registerExcalidashImportRoutes = (
               },
             };
           });
-          invalidateDrawingsCache();
           return res.json({
             success: true,
             message: "Backup imported successfully",

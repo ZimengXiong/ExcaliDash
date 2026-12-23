@@ -129,7 +129,6 @@ describe("File reference lifetime", () => {
       requireAuth: auth,
       asyncHandler,
       parseJsonField,
-      invalidateDrawingsCache: vi.fn(),
       io: { to: () => ({ emit: vi.fn() }) } as unknown as Server,
     });
 
@@ -149,7 +148,6 @@ describe("File reference lifetime", () => {
       }),
       getRequestPrincipal: async () => ({ kind: "user", userId: ownerId }),
       respondWithAuthErrorIfPresent: () => false,
-      invalidateDrawingsCache: vi.fn(),
       config: { nodeEnv: "test" },
       internDrawingFiles: internFiles,
     } as unknown as DrawingRouteContext);
@@ -1029,7 +1027,6 @@ describe("File reference lifetime", () => {
       }),
       getRequestPrincipal: async () => ({ kind: "user", userId: ownerId }),
       respondWithAuthErrorIfPresent: () => false,
-      invalidateDrawingsCache: vi.fn(),
       config: { nodeEnv: "test" },
       internDrawingFiles: async (
         files: Record<string, any>,

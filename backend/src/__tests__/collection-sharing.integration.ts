@@ -268,7 +268,6 @@ describe("Collection Sharing - Backend Integration", () => {
       .set("User-Agent", userAgent)
       .set("Authorization", `Bearer ${viewerToken}`);
     expect(beforeRevokeListResponse.status).toBe(200);
-    expect(beforeRevokeListResponse.headers["x-cache"]).toBe("MISS");
 
     const deleteShareResponse = await ownerAgent
       .delete(`/collections/${collection.id}/shares/${viewer.id}`)

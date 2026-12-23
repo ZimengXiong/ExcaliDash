@@ -15,7 +15,6 @@ export const registerDrawingSharingRoutes = (
     prisma,
     requireAuth,
     asyncHandler,
-    invalidateDrawingsCache,
     config,
     logAuditEvent,
     resolveDefaultTtlMs,
@@ -179,7 +178,6 @@ export const registerDrawingSharingRoutes = (
         },
       });
 
-      invalidateDrawingsCache();
       await refreshLiveAccess(id);
 
       if (config.enableAuditLogging) {
@@ -215,7 +213,6 @@ export const registerDrawingSharingRoutes = (
       await prisma.drawingPermission.deleteMany({
         where: { id: permId, drawingId: id },
       });
-      invalidateDrawingsCache();
       await refreshLiveAccess(id);
 
       if (config.enableAuditLogging) {
