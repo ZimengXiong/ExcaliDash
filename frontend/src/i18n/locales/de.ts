@@ -31,13 +31,15 @@ export const de: LocaleMessages = {
   "settings.toggleAutoHideHeader":
     "Automatisches Ausblenden der Editor-Kopfzeile umschalten",
   "settings.compactSidebar": "Kompakte Seitenleiste",
-  "settings.compactSidebarDescription": "Kontoaktionen im Avatar-Menü",
+  "settings.compactSidebarDescription": "Kontoaktionen im Avatar-Menü behalten",
   "settings.toggleCompactSidebar": "Kompakte Seitenleiste umschalten",
   "settings.appendDropped": "Abgelegte Zeichnungen anhängen",
-  "settings.appendDroppedDescription": "Hinzufügen statt ersetzen",
+  "settings.appendDroppedDescription":
+    "Zur offenen Zeichnung hinzufügen, statt sie zu ersetzen",
   "settings.toggleAppendDropped": "Anhängen abgelegter Zeichnungen umschalten",
   "settings.defaultStyle.title": "Standardstil für neue Formen",
-  "settings.defaultStyle.description": "Board-Standards haben Vorrang",
+  "settings.defaultStyle.description":
+    "Boards mit eigenem Standard überschreiben dies",
   "settings.defaultStyle.reset": "Auf App-Standard zurücksetzen",
   "settings.defaultStyle.stroke": "Strich",
   "settings.defaultStyle.customStroke": "Eigene Strichfarbe",
@@ -68,7 +70,7 @@ export const de: LocaleMessages = {
   "settings.defaultStyle.code": "Code",
   "settings.defaultStyle.fontSize": "Schriftgröße",
   "settings.optimizedImages": "Optimierte Bilder",
-  "settings.compressImagesOver": "Komprimieren ab {size} MB",
+  "settings.compressImagesOver": "Bilder über {size} MB komprimieren",
   "settings.megabytes": "MB",
   "settings.compressionThreshold":
     "Schwellenwert für die Bildkomprimierung in MB",
@@ -76,9 +78,11 @@ export const de: LocaleMessages = {
   "settings.exportBackup": "Backup exportieren",
   "settings.advanced": "Erweitert",
   "settings.importBackup": "Backup importieren",
-  "settings.importBackupDescription": ".excalidash-Datei zusammenführen",
+  "settings.importBackupDescription":
+    "Ein .excalidash-Backup mit deinem Konto zusammenführen",
   "settings.legacyImport": "Import alter Formate",
-  "settings.legacyImportDescription": ".excalidraw, JSON, ZIP oder SQLite",
+  "settings.legacyImportDescription":
+    ".excalidraw-, JSON-, ZIP- oder SQLite-Dateien importieren",
   "settings.verifying": "Wird überprüft…",
   "settings.chooseFile": "Datei auswählen",
   "settings.chooseFiles": "Dateien auswählen",
@@ -111,7 +115,8 @@ export const de: LocaleMessages = {
   "settings.update.prerelease": "Vorabversion",
   "settings.update.check": "Prüfen",
   "settings.legacyDb.title": "Alte Datenbank zusammenführen?",
-  "settings.legacyDb.description": "Wird ohne Überschreiben zusammengeführt.",
+  "settings.legacyDb.description":
+    "Führt alte Daten in deinem Konto zusammen, ohne etwas zu überschreiben.",
   "settings.legacyDb.drawings": "Zeichnungen: {count}",
   "settings.legacyDb.collections": "Sammlungen: {count}",
   "settings.legacyDb.legacyMigration": "Alte Migration:",
@@ -122,12 +127,13 @@ export const de: LocaleMessages = {
   "settings.authToggle.enableTitle": "Authentifizierung aktivieren?",
   "settings.authToggle.disableTitle": "Authentifizierung deaktivieren?",
   "settings.authToggle.enableMessage":
-    "Anmeldung erforderlich. Danach Admin anlegen.",
+    "Alle müssen sich anmelden. Danach legst du ein Admin-Konto an.",
   "settings.authToggle.disableMessage": "Schaltet die Anmeldung für alle ab.",
-  "settings.authToggle.recommendation": "Nur in privaten Netzen.",
+  "settings.authToggle.recommendation":
+    "Nur in einem privaten Netzwerk deaktivieren.",
   "settings.authFinal.title": "Authentifizierung ausschalten?",
   "settings.authFinal.message":
-    "Jeder mit dieser URL kann lesen, bearbeiten oder dich aussperren.",
+    "Alle mit dieser URL können alles ansehen und bearbeiten oder dich sogar aussperren.",
   "settings.authFinal.keepEnabled": "Aktiviert lassen",
   "settings.backup.confirmTitle": "Backup importieren?",
   "settings.backup.confirmMessage":
@@ -138,27 +144,30 @@ export const de: LocaleMessages = {
     "Dieses Backup mit Ihrem Konto zusammenführen?",
   "settings.backup.import": "Importieren",
   "settings.backup.importedTitle": "Backup importiert",
-  "settings.backup.importedMessage": "In dein Konto zusammengeführt.",
+  "settings.backup.importedMessage": "Backup mit deinem Konto zusammengeführt.",
   "settings.backup.failedTitle": "Backup-Import fehlgeschlagen",
   "settings.backup.exportFailedTitle": "Backup-Export fehlgeschlagen",
   "settings.backup.exportRecovery": "Wiederherstellungskopie exportieren",
   "settings.backup.recoveredTitle": "Wiederherstellungskopie exportiert",
   "settings.backup.recoveredMessage":
-    "Unvollständiges Backup gespeichert ({count, plural, one {# fehlendes Bild} other {# fehlende Bilder}}).",
+    "Unvollständiges Backup mit {count, plural, one {# fehlendem Bild} other {# fehlenden Bildern}} gespeichert.",
   "settings.backup.exportedTitle": "Backup exportiert",
   "settings.backup.importLimit":
-    "Zu groß für diesen Server. Erhöhe {variable} und versuche es erneut.",
+    "Dieses Backup ist zu groß für diesen Server. Erhöhe {variable} und versuche es erneut.",
   "settings.errors.checkUpdates": "Updateprüfung fehlgeschlagen",
   "settings.errors.updateAuth":
     "Authentifizierungseinstellung konnte nicht aktualisiert werden",
   "settings.errors.exportBackup":
     "Backup konnte nicht exportiert werden. Bitte versuchen Sie es erneut.",
   "settings.errors.excalidashRequired": "Wählen Sie eine .excalidash-Datei.",
-  "settings.errors.verifyBackup": "Ungültige Backup-Datei.",
-  "settings.errors.verifyLegacyDb": "Ungültige Datenbankdatei.",
+  "settings.errors.verifyBackup": "Dieses Backup konnte nicht geprüft werden.",
+  "settings.errors.verifyLegacyDb":
+    "Diese Datenbankdatei konnte nicht geprüft werden.",
   "settings.errors.legacyDbSeparately": "Datenbankdateien einzeln importieren.",
-  "settings.errors.importLegacyDb": "Datenbankimport fehlgeschlagen.",
-  "settings.errors.importBackup": "Backup-Import fehlgeschlagen.",
+  "settings.errors.importLegacyDb":
+    "Diese Datenbank konnte nicht importiert werden.",
+  "settings.errors.importBackup":
+    "Dieses Backup konnte nicht importiert werden.",
   "common.loading": "Wird geladen…",
   "common.updating": "Wird aktualisiert…",
   "common.copy": "Kopieren",
@@ -231,9 +240,11 @@ export const de: LocaleMessages = {
     "Betrachter können keine Zeichnungen erstellen",
   "dashboard.viewerCannotImport":
     "Betrachter können keine Zeichnungen importieren",
-  "dashboard.restoredElsewhere": "Anderswo wiederhergestellt; nicht gelöscht.",
+  "dashboard.restoredElsewhere":
+    "Eine Zeichnung wurde in einem anderen Tab wiederhergestellt und deshalb nicht gelöscht.",
   "dashboard.dropFilesTitle": "Dateien zum Importieren ablegen",
-  "dashboard.dropFilesDescription": ".excalidraw, .json, .png oder .svg in",
+  "dashboard.dropFilesDescription":
+    "Lege .excalidraw-, .json-, .png- oder .svg-Dateien ab in",
   "dashboard.loadingDrawings": "Zeichnungen werden geladen",
   "dashboard.loadingMore": "Weitere werden geladen…",
   "dashboard.trashEmpty": "Papierkorb ist leer",
@@ -242,7 +253,7 @@ export const de: LocaleMessages = {
   "dashboard.clearSearch": "Suche löschen",
   "dashboard.deleteDrawing.title": "Zeichnung löschen",
   "dashboard.deleteDrawing.message":
-    "Endgültig löschen? Nicht rückgängig zu machen.",
+    "Diese Zeichnung endgültig löschen? Das lässt sich nicht rückgängig machen.",
   "dashboard.bulkDelete.title": "Ausgewählte Zeichnungen löschen",
   "dashboard.bulkDelete.message":
     "{count, plural, one {# Zeichnung} other {# Zeichnungen}} endgültig löschen? Nicht rückgängig zu machen.",
@@ -250,7 +261,7 @@ export const de: LocaleMessages = {
     "{count, plural, one {# Zeichnung} other {# Zeichnungen}} löschen",
   "dashboard.importFailed": "Import fehlgeschlagen",
   "dashboard.errors.libraryImportUnsupported":
-    ".excalidrawlib noch nicht unterstützt.",
+    ".excalidrawlib-Dateien werden noch nicht unterstützt.",
   "drawing.select": "{name} auswählen",
   "drawing.deselect": "Auswahl von {name} aufheben",
   "drawing.open": "{name} öffnen",
@@ -266,17 +277,18 @@ export const de: LocaleMessages = {
   "drawing.menu.exporting": "Wird exportiert…",
   "drawing.menu.hide": "Aus meiner Liste ausblenden",
   "drawing.menu.unhide": "Wieder einblenden",
-  "drawing.errors.exportFailed": "Export fehlgeschlagen.",
+  "drawing.errors.exportFailed":
+    "Diese Zeichnung konnte nicht exportiert werden.",
   "storage.title": "Speicherverwaltung",
   "storage.trimHistory": "Verlauf bereinigen",
   "storage.trimDescription":
-    "Gelöschte Elemente und ungenutzte Dateien entfernen.",
+    "Gelöschte Elemente und ungenutzte Dateien aufräumen.",
   "storage.fileComparison": "Dateivergleich",
   "storage.canvasRefs": "Verweise auf der Zeichenfläche:",
   "storage.columns.fileId": "Datei-ID",
   "storage.columns.canvas": "Zeichenfläche",
   "storage.columns.size": "Größe",
-  "storage.noFiles": "Keine Dateien.",
+  "storage.noFiles": "Keine Dateien gefunden.",
   "storage.status.active": "Aktiv",
   "storage.status.historyOnly": "Nur im Verlauf",
   "storage.status.missing": "Fehlt",
@@ -302,7 +314,7 @@ export const de: LocaleMessages = {
   "update.channelStable": "stabil",
   "update.channelPrerelease": "Vorabversion",
   "update.release": "Veröffentlichung",
-  "update.closeHint": "Schließen (erscheint später erneut)",
+  "update.closeHint": "Schließen (erscheint später wieder)",
   "update.ignoreVersion": "Diese Version ignorieren",
   "update.ignore": "Ignorieren",
   "update.recheck": "Jetzt erneut prüfen",
@@ -371,12 +383,15 @@ export const de: LocaleMessages = {
   "auth.resetRequest.submit": "Link senden",
   "auth.resetRequest.sending": "Wird gesendet…",
   "auth.resetRequest.sent":
-    "Falls vorhanden, wurde ein Link gesendet (60 Min. gültig).",
+    "Falls es dieses Konto gibt, haben wir einen Link gesendet, der eine Stunde gültig ist.",
   "auth.resetRequest.askAdmin":
     "Bitten Sie Ihren Admin um ein temporäres Passwort.",
-  "auth.resetRequest.adminLockedOut": "Admin ausgesperrt:",
-  "auth.resetRequest.failed": "Link konnte nicht gesendet werden.",
-  "auth.resetConfirm.invalidLink": "Ungültiger Link. Neuen anfordern.",
+  "auth.resetRequest.adminLockedOut":
+    "Falls du als Admin ausgesperrt bist, führe aus:",
+  "auth.resetRequest.failed":
+    "Der Link zum Zurücksetzen konnte nicht gesendet werden.",
+  "auth.resetConfirm.invalidLink":
+    "Dieser Link ist nicht gültig — fordere einen neuen an.",
   "auth.resetConfirm.invalidToken": "Ungültiges Token zum Zurücksetzen",
   "auth.resetConfirm.notEnabled": "Passwort-Reset deaktiviert.",
   "auth.resetConfirm.successTitle": "Passwort erfolgreich zurückgesetzt",
@@ -386,9 +401,9 @@ export const de: LocaleMessages = {
   "auth.retryConnection": "Verbindung erneut versuchen",
   "auth.redirectingToSignIn": "Weiterleitung zur Anmeldung…",
   "auth.errors.backendUnreachable":
-    "API nicht erreichbar. Prüfe BACKEND_URL, FRONTEND_URL und Proxy.",
+    "Die API ist nicht erreichbar. Prüfe BACKEND_URL, FRONTEND_URL und deinen Proxy.",
   "auth.errors.initFailed":
-    "Sitzung nicht ladbar. Backend prüfen und neu laden.",
+    "Deine Sitzung konnte nicht geladen werden. Prüfe das Backend und lade neu.",
   "auth.errors.disabled": "Die Authentifizierung ist deaktiviert",
   "auth.errors.loginFailed": "Anmeldung fehlgeschlagen",
   "auth.errors.registrationFailed": "Registrierung fehlgeschlagen",
@@ -397,7 +412,8 @@ export const de: LocaleMessages = {
   "authSetup.chooseTitle": "Authentifizierungsmodus wählen",
   "authSetup.confirmDisableTitle": "Anmeldung ausgeschaltet lassen?",
   "authSetup.existingData": "Vorhandene Daten erkannt.",
-  "authSetup.trustedNetworkOnly": "Nur in vertrauenswürdigen Netzen.",
+  "authSetup.trustedNetworkOnly":
+    "Nur in einem vertrauenswürdigen Netzwerk verwenden.",
   "authSetup.secureTitle": "ExcaliDash schützen",
   "authSetup.secureDescription": "Admin-Konto anlegen.",
   "authSetup.enable": "Authentifizierung aktivieren",
@@ -421,8 +437,8 @@ export const de: LocaleMessages = {
   "password.change": "Passwort ändern",
   "password.changing": "Wird geändert…",
   "password.changed": "Passwort geändert",
-  "password.signedOutAfterwards": "Meldet dich ab",
-  "password.errors.allRequired": "Alle Passwortfelder ausfüllen",
+  "password.signedOutAfterwards": "Danach wirst du abgemeldet",
+  "password.errors.allRequired": "Bitte alle Passwortfelder ausfüllen",
   "password.errors.changeFailed": "Passwort konnte nicht geändert werden",
   "profile.resetRequired": "Passwort muss zurückgesetzt werden",
   "profile.resetRequiredHint": "Unten neues Passwort festlegen.",
@@ -435,14 +451,14 @@ export const de: LocaleMessages = {
   "profile.emailUpdated": "E-Mail aktualisiert",
   "profile.errors.resetBeforeProfile": "Passwort zuerst zurücksetzen.",
   "profile.errors.resetBeforeEmail": "Passwort zuerst zurücksetzen.",
-  "profile.errors.nameEmpty": "Name erforderlich",
-  "profile.errors.emailEmpty": "E-Mail erforderlich",
-  "profile.errors.currentPasswordRequired": "Aktuelles Passwort eingeben",
+  "profile.errors.nameEmpty": "Bitte einen Namen eingeben",
+  "profile.errors.emailEmpty": "Bitte eine E-Mail-Adresse eingeben",
+  "profile.errors.currentPasswordRequired": "Gib dein aktuelles Passwort ein",
   "profile.errors.updateName": "Name konnte nicht aktualisiert werden",
   "profile.errors.updateEmail": "E-Mail konnte nicht aktualisiert werden",
   "apiKeys.title": "API-Schlüssel",
   "apiKeys.unavailable": "Zuerst Passwort zurücksetzen.",
-  "apiKeys.copyNow": "Nur einmal sichtbar. Jetzt kopieren.",
+  "apiKeys.copyNow": "Kopiere diesen Key jetzt — er wird nur einmal angezeigt.",
   "apiKeys.newKey": "Neuer API-Schlüssel: {name}",
   "apiKeys.generatedToken": "Generiertes API-Token für {name}",
   "apiKeys.copyGeneratedToken": "Generiertes API-Token kopieren",
@@ -470,17 +486,19 @@ export const de: LocaleMessages = {
   "apiKeys.revokeKey": "API-Schlüssel {name} widerrufen",
   "apiKeys.revokeTitle": "API-Schlüssel widerrufen",
   "apiKeys.revokeMessage":
-    "„{name}“ widerrufen? Verbundene Apps verlieren Zugriff.",
+    "„{name}“ widerrufen? Alles, was ihn nutzt, verliert den Zugriff.",
   "apiKeys.showLess": "Weniger anzeigen",
   "apiKeys.showMore": "{count} weitere anzeigen",
-  "apiKeys.created": "Key erstellt. Nur einmal sichtbar.",
+  "apiKeys.created":
+    "Key erstellt — kopiere ihn jetzt, du siehst ihn kein zweites Mal.",
   "apiKeys.tokenCopied": "Token kopiert",
   "apiKeys.revoked": "API-Schlüssel widerrufen",
   "apiKeys.errors.load": "API-Schlüssel konnten nicht geladen werden",
   "apiKeys.errors.create": "API-Schlüssel konnte nicht erstellt werden",
   "apiKeys.errors.revoke": "API-Schlüssel konnte nicht widerrufen werden",
-  "apiKeys.errors.copy": "Kopieren fehlgeschlagen.",
-  "apiKeys.errors.nameRequired": "Name erforderlich",
+  "apiKeys.errors.copy":
+    "Konnte nicht kopiert werden — bitte manuell markieren.",
+  "apiKeys.errors.nameRequired": "Bitte einen Namen für den Key eingeben",
   "apiKeys.errors.scopeRequired": "Mindestens eine Berechtigung wählen",
   "admin.newUser": "Neuer Benutzer",
   "admin.role": "Rolle",
@@ -512,8 +530,10 @@ export const de: LocaleMessages = {
     "Automatische Kontoerstellung über {provider}",
   "admin.access.toggleAutoProvisioning":
     "Automatische Kontoerstellung über {provider} umschalten",
-  "admin.access.autoProvisioningOn": "Bei erster Anmeldung anlegen",
-  "admin.access.autoProvisioningOff": "Nur auf Einladung",
+  "admin.access.autoProvisioningOn":
+    "Legt bei der ersten Anmeldung ein Konto an",
+  "admin.access.autoProvisioningOff":
+    "Nur vorab erstellte Benutzer können sich anmelden",
   "admin.access.registrationEnabled": "Registrierung aktiviert",
   "admin.access.registrationDisabled": "Registrierung deaktiviert",
   "admin.access.autoProvisioningEnabled":
@@ -532,7 +552,7 @@ export const de: LocaleMessages = {
   "admin.createUser.oidcInvite": "Einladung nur für OIDC",
   "admin.createUser.localAccount": "Lokales Konto mit Passwort",
   "admin.createUser.oidcInviteHint":
-    "Kein lokales Passwort; per E-Mail zugeordnet.",
+    "Meldet sich per OIDC an, wenn die E-Mail-Adresse übereinstimmt.",
   "admin.createUser.tempPassword": "Temporäres Passwort",
   "admin.createUser.passwordReset": "Passwort zurücksetzen",
   "admin.createUser.notUsedForOidc": "Bei Nur-OIDC nicht verwendet",
@@ -544,7 +564,8 @@ export const de: LocaleMessages = {
   "admin.rateLimit.saved": "Gespeichert",
   "admin.rateLimit.unsaved": "Nicht gespeichert",
   "admin.rateLimit.rowTitle": "Begrenzung",
-  "admin.rateLimit.inactive": "Nur in vertrauenswürdigen Netzen",
+  "admin.rateLimit.inactive":
+    "Nur in einem vertrauenswürdigen Netzwerk deaktivieren",
   "admin.rateLimit.toggle": "Begrenzung der Anmeldeversuche umschalten",
   "admin.rateLimit.attempts": "Versuche",
   "admin.rateLimit.maxAttempts": "Maximale Versuche",
@@ -566,23 +587,25 @@ export const de: LocaleMessages = {
   "admin.rateLimit.errors.identifierRequired":
     "Geben Sie eine E-Mail oder einen Benutzernamen zum Zurücksetzen ein",
   "admin.impersonate.title": "Identitätswechsel starten?",
-  "admin.impersonate.message": "Als {email} agieren bis zum Beenden.",
+  "admin.impersonate.message": "Du handelst als {email}, bis du es beendest.",
   "admin.impersonate.confirm": "Identität annehmen",
   "admin.tempPassword.title": "Temporäres Passwort",
   "admin.tempPassword.forPrefix": "Temporäres Passwort für",
-  "admin.tempPassword.forSuffix": ". Beim nächsten Login ändern.",
+  "admin.tempPassword.forSuffix":
+    ". Beim nächsten Login muss es geändert werden.",
   "admin.users.title": "Benutzer",
   "admin.users.user": "Benutzer",
   "admin.users.reset": "Zurücksetzen?",
   "admin.users.actions": "Aktionen",
   "admin.users.roleFor": "Rolle für {name}",
-  "admin.users.useProfileForOwn": "Eigenes Passwort im Profil ändern",
+  "admin.users.useProfileForOwn": "Dein eigenes Passwort änderst du im Profil",
   "admin.users.generateTempPassword": "Temporäres Passwort generieren",
   "admin.users.generating": "Wird generiert…",
-  "admin.users.empty": "Keine Benutzer.",
+  "admin.users.empty": "Keine Benutzer gefunden.",
   "editor.savingChanges": "Änderungen werden gespeichert…",
   "editor.unsavedChanges": "Nicht gespeicherte Änderungen",
-  "editor.unsavedChangesHint": "Speichern fehlgeschlagen. Verbindung prüfen.",
+  "editor.unsavedChangesHint":
+    "Konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut.",
   "editor.readOnly": "Schreibgeschützt",
   "editor.versionHistory": "Versionsverlauf",
   "editor.share": "Freigeben",
@@ -659,18 +682,22 @@ export const de: LocaleMessages = {
     "Nicht gespeicherte Änderungen wiederhergestellt",
   "editor.toast.saveBeforeLeaveFailed":
     "Noch nicht gespeichert — vor dem Schließen erneut versuchen.",
-  "editor.toast.blankSceneSkipped": "Leere Zeichenfläche; Autosave pausiert.",
-  "editor.toast.conflict": "Anderswo aktualisiert. Neu laden.",
+  "editor.toast.blankSceneSkipped":
+    "Eine leere Zeichenfläche wurde geladen, daher ist das automatische Speichern pausiert.",
+  "editor.toast.conflict":
+    "In einem anderen Tab aktualisiert — lade neu für den neuesten Stand.",
   "editor.toast.renameFailed": "Zeichnung konnte nicht umbenannt werden",
   "editor.toast.exported": "Zeichnung exportiert",
-  "editor.toast.exportFailed": "Export fehlgeschlagen.",
+  "editor.toast.exportFailed":
+    "Diese Zeichnung konnte nicht exportiert werden.",
   "editor.toast.saveLibraryFailed":
     "Bibliothek konnte nicht gespeichert werden",
-  "editor.toast.serverStorageChanged": "Auf dem Server geändert. Lade neu…",
-  "editor.toast.viewOnly": "Jetzt schreibgeschützt.",
+  "editor.toast.serverStorageChanged":
+    "Diese Zeichnung wurde auf dem Server geändert — wird neu geladen…",
+  "editor.toast.viewOnly": "Du hast für diese Zeichnung nur Leserecht.",
   "editor.toast.drawingGone":
     "Diese Zeichnung wurde gelöscht. Änderungen werden nicht gespeichert.",
-  "editor.toast.accessLost": "Zugriff verloren.",
+  "editor.toast.accessLost": "Du hast keinen Zugriff mehr auf diese Zeichnung.",
   "editor.drop.fileFallback": "abgelegte Datei",
   "editor.drop.unsupported": "Nicht unterstützte Datei übersprungen: {name}",
   "editor.drop.tooLarge": "{name} übersprungen: Größenlimit überschritten",
@@ -682,8 +709,9 @@ export const de: LocaleMessages = {
   "editor.library.imported": "Bibliothek importiert",
   "editor.library.failed": "Bibliothek konnte nicht importiert werden",
   "editor.load.failed": "Zeichnung konnte nicht geladen werden",
-  "editor.load.offline": "Offline — letzte gespeicherte Kopie.",
-  "editor.load.forbidden": "Kein Zugriff",
+  "editor.load.offline":
+    "Offline — es wird die zuletzt gespeicherte Kopie angezeigt.",
+  "editor.load.forbidden": "Du hast keinen Zugriff auf diese Zeichnung",
   "editor.load.notFound": "Zeichnung nicht gefunden",
   "slides.title": "Folien",
   "slides.present": "Präsentieren",
@@ -704,7 +732,7 @@ export const de: LocaleMessages = {
   "slides.notes": "Vortragsnotizen",
   "slides.addNotes": "Notizen hinzufügen",
   "slides.notesPlaceholder": "Notizen hinzufügen…",
-  "slides.ratioWarning": "Nicht 16:9; ggf. schwarze Balken.",
+  "slides.ratioWarning": "Nicht 16:9, daher können schwarze Balken erscheinen.",
   "slides.previewFailed": "Vorschau konnte nicht aktualisiert werden",
   "slides.resize": "Ziehen zum Ändern · Doppelklick zum Zurücksetzen",
   "slides.export": "Exportieren",
@@ -716,8 +744,9 @@ export const de: LocaleMessages = {
     "{count, plural, one {# Folie als PDF exportiert.} other {# Folien als PDF exportiert.}}",
   "slides.export.pptxDone":
     "{count, plural, one {# Folie als PowerPoint exportiert.} other {# Folien als PowerPoint exportiert.}}",
-  "slides.export.failed": "Export fehlgeschlagen.",
-  "slides.show.none": "Keine sichtbaren Rahmen.",
+  "slides.export.failed": "Die Folien konnten nicht exportiert werden.",
+  "slides.show.none":
+    "Noch nichts zu präsentieren — füge einen Frame hinzu oder blende einen ein.",
   "slides.show.end": "Ende der Präsentation.",
   "slides.show.ended": "Fertig",
   "slides.show.renderFailed": "Diese Folie konnte nicht gerendert werden.",
@@ -730,7 +759,8 @@ export const de: LocaleMessages = {
   "slides.show.fullscreen": "Vollbild (F)",
   "slides.show.exit": "Beenden (Esc)",
   "slides.show.openView": "Referentenansicht (P)",
-  "slides.show.openViewSecond": "Referentenansicht (P) — zweiter Bildschirm",
+  "slides.show.openViewSecond":
+    "Moderatorenansicht (P) auf dem zweiten Bildschirm",
   "slides.show.popupBlocked": "Popup blockiert. Erlauben und P drücken.",
   "slides.show.pressFullscreen": "Hier klicken und F für Vollbild drücken.",
   "slides.show.screensReady": "P drücken für Referentenansicht.",
@@ -740,7 +770,8 @@ export const de: LocaleMessages = {
   "slides.view.waiting": "Warten auf Folien…",
   "slides.view.ended": "Präsentation beendet.",
   "slides.view.noSession": "Präsentation starten, dann P drücken.",
-  "slides.view.notFullscreen": "Folienfenster anklicken und F drücken.",
+  "slides.view.notFullscreen":
+    "Klicke in das Folienfenster und drücke F für Vollbild.",
   "slides.view.end": "Beenden",
   "slides.view.elapsed": "Timer",
   "slides.view.timerPause": "Pause",
@@ -777,14 +808,17 @@ export const de: LocaleMessages = {
   "import.errors.noSupportedFiles": "Keine unterstützten Dateien gefunden.",
   "import.errors.invalidFileStructure": "Ungültige Dateistruktur: {name}",
   "import.errors.uploadFailed": "Upload fehlgeschlagen",
-  "import.errors.noEmbeddedScene": "Keine Szene in {name}.",
-  "import.errors.unreadableImageScene": "Szene in {name} nicht lesbar.",
-  "import.errors.legacyNoDrawings": "Keine Zeichnungen in JSON.",
+  "import.errors.noEmbeddedScene": "Keine Excalidraw-Szene in {name} gefunden.",
+  "import.errors.unreadableImageScene":
+    "Die Szene in {name} konnte nicht gelesen werden.",
+  "import.errors.legacyNoDrawings":
+    "Keine Zeichnungen in dieser JSON-Datei gefunden.",
   "import.errors.invalidLegacyDrawing":
     "Zeichnung {number}: Ungültige Struktur (elements/appState fehlt)",
   "import.errors.looksLikeBackup":
-    "Backup-Datei — „Backup importieren“ nutzen.",
-  "import.errors.zipNoDrawings": "Keine Zeichnungen im ZIP.",
+    "Das sieht nach einem Backup aus — nutze stattdessen „Backup importieren“.",
+  "import.errors.zipNoDrawings":
+    "Keine Zeichnungen in dieser Zip-Datei gefunden.",
   "import.errors.invalidJson": "Ungültiges JSON: {name}",
   "import.errors.invalidDrawingStructure":
     "Ungültige Zeichnungsstruktur: {name}",

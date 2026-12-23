@@ -31,13 +31,15 @@ export const ja: LocaleMessages = {
   "settings.toggleAutoHideHeader":
     "エディターのヘッダーを自動的に隠す設定を切り替え",
   "settings.compactSidebar": "コンパクトなサイドバー",
-  "settings.compactSidebarDescription": "アカウント操作をアバターに収納",
+  "settings.compactSidebarDescription":
+    "アカウント操作をアバターメニューにまとめます",
   "settings.toggleCompactSidebar": "コンパクトなサイドバーを切り替え",
   "settings.appendDropped": "ドロップした図面を追加",
-  "settings.appendDroppedDescription": "置換せず追加",
+  "settings.appendDroppedDescription": "置き換えずに開いている描画へ追加します",
   "settings.toggleAppendDropped": "ドロップした図面の追加を切り替え",
   "settings.defaultStyle.title": "新しい図形のデフォルトスタイル",
-  "settings.defaultStyle.description": "ボードの既定値が優先",
+  "settings.defaultStyle.description":
+    "個別の既定スタイルがあるボードではそちらが優先されます",
   "settings.defaultStyle.reset": "アプリのデフォルトに戻す",
   "settings.defaultStyle.stroke": "線",
   "settings.defaultStyle.customStroke": "線のカスタムカラー",
@@ -68,16 +70,18 @@ export const ja: LocaleMessages = {
   "settings.defaultStyle.code": "コード",
   "settings.defaultStyle.fontSize": "フォントの大きさ",
   "settings.optimizedImages": "画像の最適化",
-  "settings.compressImagesOver": "{size} MB 超を圧縮",
+  "settings.compressImagesOver": "{size} MB を超える画像を圧縮します",
   "settings.megabytes": "MB",
   "settings.compressionThreshold": "画像圧縮のしきい値（MB）",
   "settings.toggleImageOptimization": "画像の最適化を切り替え",
   "settings.exportBackup": "バックアップをエクスポート",
   "settings.advanced": "詳細設定",
   "settings.importBackup": "バックアップをインポート",
-  "settings.importBackupDescription": ".excalidash を結合",
+  "settings.importBackupDescription":
+    ".excalidash バックアップをアカウントに統合します",
   "settings.legacyImport": "旧形式のインポート",
-  "settings.legacyImportDescription": ".excalidraw / JSON / ZIP / SQLite",
+  "settings.legacyImportDescription":
+    ".excalidraw・JSON・ZIP・SQLite を読み込みます",
   "settings.verifying": "検証中…",
   "settings.chooseFile": "ファイルを選択",
   "settings.chooseFiles": "ファイルを選択",
@@ -108,7 +112,8 @@ export const ja: LocaleMessages = {
   "settings.update.prerelease": "プレリリース",
   "settings.update.check": "確認",
   "settings.legacyDb.title": "旧データベースを統合しますか？",
-  "settings.legacyDb.description": "上書きせずアカウントに結合します。",
+  "settings.legacyDb.description":
+    "既存データを上書きせずにアカウントへ統合します。",
   "settings.legacyDb.drawings": "図面: {count}",
   "settings.legacyDb.collections": "コレクション: {count}",
   "settings.legacyDb.legacyMigration": "旧マイグレーション:",
@@ -119,12 +124,13 @@ export const ja: LocaleMessages = {
   "settings.authToggle.enableTitle": "認証を有効にしますか？",
   "settings.authToggle.disableTitle": "認証を無効にしますか？",
   "settings.authToggle.enableMessage":
-    "ログイン必須にし、次に管理者を作成します。",
+    "全員のログインが必要になります。続けて管理者アカウントを作成します。",
   "settings.authToggle.disableMessage": "全員のログインを無効にします。",
-  "settings.authToggle.recommendation": "プライベートネットワーク専用。",
+  "settings.authToggle.recommendation":
+    "プライベートネットワークでのみ無効にしてください。",
   "settings.authFinal.title": "認証をオフにしますか？",
   "settings.authFinal.message":
-    "この URL を知る全員が閲覧・編集・ロック可能です。",
+    "この URL を知る人は誰でも閲覧・編集でき、ロックアウトされる可能性もあります。",
   "settings.authFinal.keepEnabled": "オンのままにする",
   "settings.backup.confirmTitle": "バックアップをインポートしますか？",
   "settings.backup.confirmMessage":
@@ -135,29 +141,31 @@ export const ja: LocaleMessages = {
     "このバックアップをアカウントに統合しますか？",
   "settings.backup.import": "インポート",
   "settings.backup.importedTitle": "バックアップをインポートしました",
-  "settings.backup.importedMessage": "アカウントに結合しました。",
+  "settings.backup.importedMessage": "バックアップをアカウントに統合しました。",
   "settings.backup.failedTitle": "バックアップのインポートに失敗しました",
   "settings.backup.exportFailedTitle":
     "バックアップのエクスポートに失敗しました",
   "settings.backup.exportRecovery": "復旧用コピーをエクスポート",
   "settings.backup.recoveredTitle": "復旧用コピーをエクスポートしました",
   "settings.backup.recoveredMessage":
-    "不完全なバックアップを保存しました（{count, plural, other {# 件の画像が欠損}}）。",
+    "不完全なバックアップを保存しました（{count, plural, other {# 件の画像が欠落しています}}）。",
   "settings.backup.exportedTitle": "バックアップをエクスポートしました",
   "settings.backup.importLimit":
-    "サイズ超過。{variable} を上げて再試行してください。",
+    "このバックアップはサーバーの上限を超えています。{variable} を上げてからもう一度お試しください。",
   "settings.errors.checkUpdates": "アップデートを確認できませんでした",
   "settings.errors.updateAuth": "認証設定を更新できませんでした",
   "settings.errors.exportBackup":
     "バックアップをエクスポートできませんでした。もう一度お試しください。",
   "settings.errors.excalidashRequired":
     ".excalidash ファイルを選んでください。",
-  "settings.errors.verifyBackup": "無効なバックアップです。",
-  "settings.errors.verifyLegacyDb": "無効なデータベースです。",
+  "settings.errors.verifyBackup":
+    "バックアップファイルを確認できませんでした。",
+  "settings.errors.verifyLegacyDb":
+    "データベースファイルを確認できませんでした。",
   "settings.errors.legacyDbSeparately":
     "DB ファイルは単独で読み込んでください。",
-  "settings.errors.importLegacyDb": "DB のインポートに失敗。",
-  "settings.errors.importBackup": "バックアップのインポートに失敗。",
+  "settings.errors.importLegacyDb": "データベースを読み込めませんでした。",
+  "settings.errors.importBackup": "バックアップを読み込めませんでした。",
   "common.loading": "読み込み中…",
   "common.updating": "更新中…",
   "common.copy": "コピー",
@@ -224,9 +232,11 @@ export const ja: LocaleMessages = {
   "dashboard.showHidden": "非表示の図面を表示",
   "dashboard.viewerCannotCreate": "閲覧者は新しい図面を作成できません",
   "dashboard.viewerCannotImport": "閲覧者は図面をインポートできません",
-  "dashboard.restoredElsewhere": "別タブで復元されたため未削除。",
+  "dashboard.restoredElsewhere":
+    "別のタブで描画が復元されたため、削除されませんでした。",
   "dashboard.dropFilesTitle": "ファイルをドロップしてインポート",
-  "dashboard.dropFilesDescription": ".excalidraw / .json / .png / .svg を追加:",
+  "dashboard.dropFilesDescription":
+    ".excalidraw・.json・.png・.svg ファイルをドロップ先：",
   "dashboard.loadingDrawings": "図面を読み込み中",
   "dashboard.loadingMore": "さらに読み込み中…",
   "dashboard.trashEmpty": "ゴミ箱は空です",
@@ -234,13 +244,15 @@ export const ja: LocaleMessages = {
   "dashboard.noResults": "「{search}」に一致する結果はありません",
   "dashboard.clearSearch": "検索をクリア",
   "dashboard.deleteDrawing.title": "図面を削除",
-  "dashboard.deleteDrawing.message": "完全に削除しますか？元に戻せません。",
+  "dashboard.deleteDrawing.message":
+    "この描画を完全に削除しますか？この操作は元に戻せません。",
   "dashboard.bulkDelete.title": "選択した図面を削除",
   "dashboard.bulkDelete.message":
     "{count, plural, other {# 件の図形}}を完全に削除しますか？元に戻せません。",
   "dashboard.bulkDelete.confirm": "{count} 個の図面を削除",
   "dashboard.importFailed": "インポートに失敗しました",
-  "dashboard.errors.libraryImportUnsupported": ".excalidrawlib は未対応です。",
+  "dashboard.errors.libraryImportUnsupported":
+    ".excalidrawlib ファイルにはまだ対応していません。",
   "drawing.select": "{name} を選択",
   "drawing.deselect": "{name} の選択を解除",
   "drawing.open": "{name} を開く",
@@ -255,16 +267,17 @@ export const ja: LocaleMessages = {
   "drawing.menu.exporting": "エクスポート中…",
   "drawing.menu.hide": "自分のリストで非表示にする",
   "drawing.menu.unhide": "再表示",
-  "drawing.errors.exportFailed": "エクスポート失敗。",
+  "drawing.errors.exportFailed": "描画を書き出せませんでした。",
   "storage.title": "ストレージ管理",
   "storage.trimHistory": "履歴を整理",
-  "storage.trimDescription": "削除済み要素と未使用ファイルを整理。",
+  "storage.trimDescription":
+    "削除済みの要素と使われていないファイルを整理します。",
   "storage.fileComparison": "ファイルの比較",
   "storage.canvasRefs": "キャンバスの参照:",
   "storage.columns.fileId": "ファイル ID",
   "storage.columns.canvas": "キャンバス",
   "storage.columns.size": "サイズ",
-  "storage.noFiles": "ファイルなし。",
+  "storage.noFiles": "ファイルは見つかりませんでした。",
   "storage.status.active": "使用中",
   "storage.status.historyOnly": "履歴のみ",
   "storage.status.missing": "欠落",
@@ -288,7 +301,7 @@ export const ja: LocaleMessages = {
   "update.channelStable": "安定版",
   "update.channelPrerelease": "プレリリース",
   "update.release": "リリース",
-  "update.closeHint": "閉じる（後で再表示）",
+  "update.closeHint": "閉じる（あとで再表示されます）",
   "update.ignoreVersion": "このバージョンを無視",
   "update.ignore": "無視",
   "update.recheck": "今すぐ再確認",
@@ -354,11 +367,14 @@ export const ja: LocaleMessages = {
     "このサーバーではリセットメールを送信できません。",
   "auth.resetRequest.submit": "リセットリンクを送信",
   "auth.resetRequest.sending": "送信中…",
-  "auth.resetRequest.sent": "該当アカウントがあれば送信しました（60分有効）。",
+  "auth.resetRequest.sent":
+    "該当するアカウントがあれば、1時間有効なリセットリンクを送信しました。",
   "auth.resetRequest.askAdmin": "管理者に一時パスワードを依頼してください。",
-  "auth.resetRequest.adminLockedOut": "管理者がロックアウト時:",
-  "auth.resetRequest.failed": "送信できませんでした。",
-  "auth.resetConfirm.invalidLink": "無効なリンクです。再発行してください。",
+  "auth.resetRequest.adminLockedOut":
+    "管理者がロックアウトされた場合は以下を実行してください：",
+  "auth.resetRequest.failed": "リセットリンクを送信できませんでした。",
+  "auth.resetConfirm.invalidLink":
+    "そのリセットリンクは無効です。新しくリクエストしてください。",
   "auth.resetConfirm.invalidToken": "リセットトークンが無効です",
   "auth.resetConfirm.notEnabled": "パスワードリセットは無効です。",
   "auth.resetConfirm.successTitle": "パスワードをリセットしました",
@@ -368,9 +384,9 @@ export const ja: LocaleMessages = {
   "auth.retryConnection": "再接続",
   "auth.redirectingToSignIn": "ログイン画面に移動しています…",
   "auth.errors.backendUnreachable":
-    "API に接続できません。BACKEND_URL / FRONTEND_URL / プロキシを確認してください。",
+    "API に接続できません。BACKEND_URL、FRONTEND_URL、プロキシを確認してください。",
   "auth.errors.initFailed":
-    "セッション読込失敗。バックエンドを確認して再読み込み。",
+    "セッションを読み込めませんでした。バックエンドを確認して再読み込みしてください。",
   "auth.errors.disabled": "認証は無効です",
   "auth.errors.loginFailed": "ログインに失敗しました",
   "auth.errors.registrationFailed": "登録に失敗しました",
@@ -379,7 +395,8 @@ export const ja: LocaleMessages = {
   "authSetup.chooseTitle": "認証モードを選択",
   "authSetup.confirmDisableTitle": "ログインをオフのままにしますか？",
   "authSetup.existingData": "既存のデータが検出されました。",
-  "authSetup.trustedNetworkOnly": "信頼できるネットワーク専用。",
+  "authSetup.trustedNetworkOnly":
+    "信頼できるネットワークでのみ使用してください。",
   "authSetup.secureTitle": "ExcaliDash を保護",
   "authSetup.secureDescription": "管理者アカウントを作成します。",
   "authSetup.enable": "認証を有効にする",
@@ -403,7 +420,7 @@ export const ja: LocaleMessages = {
   "password.changing": "変更中…",
   "password.changed": "パスワードを変更しました",
   "password.signedOutAfterwards": "変更後にログアウトされます",
-  "password.errors.allRequired": "全項目を入力してください",
+  "password.errors.allRequired": "パスワード欄をすべて入力してください",
   "password.errors.changeFailed": "パスワードを変更できませんでした",
   "profile.resetRequired": "パスワードのリセットが必要です",
   "profile.resetRequiredHint": "下で新しいパスワードを設定してください。",
@@ -416,15 +433,16 @@ export const ja: LocaleMessages = {
   "profile.emailUpdated": "メールを更新しました",
   "profile.errors.resetBeforeProfile": "先にパスワードをリセットしてください。",
   "profile.errors.resetBeforeEmail": "先にパスワードをリセットしてください。",
-  "profile.errors.nameEmpty": "名前は必須です",
-  "profile.errors.emailEmpty": "メールは必須です",
+  "profile.errors.nameEmpty": "名前を入力してください",
+  "profile.errors.emailEmpty": "メールアドレスを入力してください",
   "profile.errors.currentPasswordRequired":
     "現在のパスワードを入力してください",
   "profile.errors.updateName": "名前を更新できませんでした",
   "profile.errors.updateEmail": "メールを更新できませんでした",
   "apiKeys.title": "API キー",
   "apiKeys.unavailable": "先にパスワードをリセットしてください。",
-  "apiKeys.copyNow": "一度のみ表示。今コピーしてください。",
+  "apiKeys.copyNow":
+    "このキーは一度しか表示されないため、今すぐコピーしてください。",
   "apiKeys.newKey": "新しい API キー: {name}",
   "apiKeys.generatedToken": "{name} 用に生成された API トークン",
   "apiKeys.copyGeneratedToken": "生成された API トークンをコピー",
@@ -452,17 +470,19 @@ export const ja: LocaleMessages = {
   "apiKeys.revokeKey": "API キー {name} を失効させる",
   "apiKeys.revokeTitle": "API キーを失効させる",
   "apiKeys.revokeMessage":
-    "「{name}」を失効させますか？使用中のアプリが停止します。",
+    "「{name}」を失効させますか？使用しているアプリはアクセスできなくなります。",
   "apiKeys.showLess": "表示を減らす",
   "apiKeys.showMore": "さらに {count} 件表示",
-  "apiKeys.created": "作成しました。一度のみ表示されます。",
+  "apiKeys.created":
+    "キーを作成しました。二度と表示されないため今すぐコピーしてください。",
   "apiKeys.tokenCopied": "コピーしました",
   "apiKeys.revoked": "API キーを失効させました",
   "apiKeys.errors.load": "API キーを読み込めませんでした",
   "apiKeys.errors.create": "API キーを作成できませんでした",
   "apiKeys.errors.revoke": "API キーを失効させられませんでした",
-  "apiKeys.errors.copy": "コピー失敗。",
-  "apiKeys.errors.nameRequired": "名前は必須です",
+  "apiKeys.errors.copy":
+    "コピーできませんでした。手動で選択してコピーしてください。",
+  "apiKeys.errors.nameRequired": "キー名を入力してください",
   "apiKeys.errors.scopeRequired": "スコープを1つ以上選択",
   "admin.newUser": "新しいユーザー",
   "admin.role": "権限",
@@ -491,8 +511,9 @@ export const ja: LocaleMessages = {
   "admin.access.autoProvisioning": "{provider} の自動アカウント作成",
   "admin.access.toggleAutoProvisioning":
     "{provider} の自動アカウント作成を切り替え",
-  "admin.access.autoProvisioningOn": "初回ログイン時に自動作成",
-  "admin.access.autoProvisioningOff": "招待のみ",
+  "admin.access.autoProvisioningOn": "初回ログイン時にアカウントを作成します",
+  "admin.access.autoProvisioningOff":
+    "事前に作成されたユーザーのみログインできます",
   "admin.access.registrationEnabled": "登録を有効にしました",
   "admin.access.registrationDisabled": "登録を無効にしました",
   "admin.access.autoProvisioningEnabled":
@@ -507,7 +528,8 @@ export const ja: LocaleMessages = {
   "admin.createUser.accountType": "アカウントの種類",
   "admin.createUser.oidcInvite": "OIDC 専用の招待",
   "admin.createUser.localAccount": "ローカルパスワードのアカウント",
-  "admin.createUser.oidcInviteHint": "ローカルパスワードなし（メール一致）。",
+  "admin.createUser.oidcInviteHint":
+    "メールアドレスが一致すると OIDC でログインできます。",
   "admin.createUser.tempPassword": "一時パスワード",
   "admin.createUser.passwordReset": "パスワードのリセット",
   "admin.createUser.notUsedForOidc": "OIDC 専用では使用しません",
@@ -519,7 +541,7 @@ export const ja: LocaleMessages = {
   "admin.rateLimit.saved": "保存済み",
   "admin.rateLimit.unsaved": "未保存",
   "admin.rateLimit.rowTitle": "試行回数の制限",
-  "admin.rateLimit.inactive": "信頼できるネットワーク専用",
+  "admin.rateLimit.inactive": "信頼できるネットワークでのみ無効にしてください",
   "admin.rateLimit.toggle": "ログイン試行の制限を切り替え",
   "admin.rateLimit.attempts": "試行回数",
   "admin.rateLimit.maxAttempts": "最大試行回数",
@@ -541,19 +563,21 @@ export const ja: LocaleMessages = {
   "admin.impersonate.confirm": "代理ログイン",
   "admin.tempPassword.title": "一時パスワード",
   "admin.tempPassword.forPrefix": "一時パスワードの対象:",
-  "admin.tempPassword.forSuffix": "。次回ログイン時に変更が必要です。",
+  "admin.tempPassword.forSuffix": "。次回ログイン時に変更する必要があります。",
   "admin.users.title": "ユーザー",
   "admin.users.user": "ユーザー",
   "admin.users.reset": "リセットしますか？",
   "admin.users.actions": "操作",
   "admin.users.roleFor": "{name} の権限",
-  "admin.users.useProfileForOwn": "自分の分はプロフィールで変更",
+  "admin.users.useProfileForOwn":
+    "ご自身のパスワードはプロフィールから変更してください",
   "admin.users.generateTempPassword": "一時パスワードを生成",
   "admin.users.generating": "生成中…",
-  "admin.users.empty": "ユーザーなし。",
+  "admin.users.empty": "ユーザーが見つかりませんでした。",
   "editor.savingChanges": "変更を保存中…",
   "editor.unsavedChanges": "未保存の変更",
-  "editor.unsavedChangesHint": "保存失敗。接続を確認して再試行。",
+  "editor.unsavedChangesHint":
+    "保存できませんでした。接続を確認してからもう一度お試しください。",
   "editor.readOnly": "読み取り専用",
   "editor.versionHistory": "バージョン履歴",
   "editor.share": "共有",
@@ -624,18 +648,20 @@ export const ja: LocaleMessages = {
   "editor.toast.draftRecovered": "未保存の変更を復元しました",
   "editor.toast.saveBeforeLeaveFailed":
     "まだ保存されていません — 閉じる前に再試行してください。",
-  "editor.toast.blankSceneSkipped": "空のキャンバスのため自動保存を一時停止。",
-  "editor.toast.conflict": "他で更新されました。再読み込みしてください。",
+  "editor.toast.blankSceneSkipped":
+    "空のキャンバスが読み込まれたため、自動保存を一時停止しています。",
+  "editor.toast.conflict":
+    "別のタブで更新されました。最新を表示するには再読み込みしてください。",
   "editor.toast.renameFailed": "図面の名前を変更できませんでした",
   "editor.toast.exported": "図面をエクスポートしました",
-  "editor.toast.exportFailed": "エクスポート失敗。",
+  "editor.toast.exportFailed": "この描画を書き出せませんでした。",
   "editor.toast.saveLibraryFailed": "ライブラリを保存できませんでした",
   "editor.toast.serverStorageChanged":
-    "サーバーで変更されました。再読み込み中…",
-  "editor.toast.viewOnly": "閲覧専用になりました。",
+    "この描画はサーバー上で変更されたため、再読み込みしています…",
+  "editor.toast.viewOnly": "この描画は閲覧のみ可能です。",
   "editor.toast.drawingGone":
     "この図面は削除されました。変更は保存されません。",
-  "editor.toast.accessLost": "アクセス権がなくなりました。",
+  "editor.toast.accessLost": "この描画へのアクセス権がなくなりました。",
   "editor.drop.fileFallback": "ドロップしたファイル",
   "editor.drop.unsupported": "対応していないファイルをスキップしました: {name}",
   "editor.drop.tooLarge":
@@ -648,8 +674,9 @@ export const ja: LocaleMessages = {
   "editor.library.imported": "ライブラリを読み込みました",
   "editor.library.failed": "ライブラリをインポートできませんでした",
   "editor.load.failed": "図面を読み込めませんでした",
-  "editor.load.offline": "オフライン — 前回の保存を表示。",
-  "editor.load.forbidden": "アクセス不可",
+  "editor.load.offline":
+    "オフラインのため、最後に保存されたコピーを表示しています。",
+  "editor.load.forbidden": "この描画へのアクセス権がありません",
   "editor.load.notFound": "図面が見つかりません",
   "slides.title": "スライド",
   "slides.present": "発表",
@@ -670,7 +697,8 @@ export const ja: LocaleMessages = {
   "slides.notes": "発表者ノート",
   "slides.addNotes": "ノートを追加",
   "slides.notesPlaceholder": "ノートを追加…",
-  "slides.ratioWarning": "16:9 以外（黒帯が出ます）。",
+  "slides.ratioWarning":
+    "16:9 ではないため、黒い帯が表示されることがあります。",
   "slides.previewFailed": "プレビューを更新できませんでした",
   "slides.resize": "ドラッグで幅を変更 · ダブルクリックでリセット",
   "slides.export": "エクスポート",
@@ -680,8 +708,9 @@ export const ja: LocaleMessages = {
   "slides.export.progress": "書き出し中 {done}/{total}…",
   "slides.export.pdfDone": "{count} 枚を PDF に書き出しました。",
   "slides.export.pptxDone": "{count} 枚を PowerPoint に書き出しました。",
-  "slides.export.failed": "エクスポート失敗。",
-  "slides.show.none": "表示するフレームがありません。",
+  "slides.export.failed": "スライドを書き出せませんでした。",
+  "slides.show.none":
+    "まだ発表できるスライドがありません。フレームを追加するか再表示してください。",
   "slides.show.end": "終了。",
   "slides.show.ended": "完了",
   "slides.show.renderFailed": "このスライドを描画できませんでした。",
@@ -694,7 +723,7 @@ export const ja: LocaleMessages = {
   "slides.show.fullscreen": "全画面（F）",
   "slides.show.exit": "終了（Esc）",
   "slides.show.openView": "発表者ビュー（P）",
-  "slides.show.openViewSecond": "発表者ビュー (P) — サブ画面",
+  "slides.show.openViewSecond": "2つ目の画面で発表者ビュー（P）",
   "slides.show.popupBlocked":
     "ポップアップがブロックされました。許可して P を押してください。",
   "slides.show.pressFullscreen": "ここをクリックして F で全画面。",
@@ -705,7 +734,7 @@ export const ja: LocaleMessages = {
   "slides.view.ended": "発表が終了しました。",
   "slides.view.noSession": "発表を開始してから P を押してください。",
   "slides.view.notFullscreen":
-    "スライド画面をクリックして F を押してください。",
+    "スライドのウィンドウをクリックし、F キーで全画面にしてください。",
   "slides.view.end": "終了",
   "slides.view.elapsed": "タイマー",
   "slides.view.timerPause": "一時停止",
@@ -740,14 +769,18 @@ export const ja: LocaleMessages = {
   "import.errors.noSupportedFiles": "対応しているファイルが見つかりません。",
   "import.errors.invalidFileStructure": "ファイル構造が無効です: {name}",
   "import.errors.uploadFailed": "アップロードに失敗しました",
-  "import.errors.noEmbeddedScene": "{name} にシーンがありません。",
-  "import.errors.unreadableImageScene": "{name} のシーンを読めません。",
-  "import.errors.legacyNoDrawings": "JSON に図面がありません。",
+  "import.errors.noEmbeddedScene":
+    "{name} に Excalidraw シーンが見つかりませんでした。",
+  "import.errors.unreadableImageScene":
+    "{name} のシーンを読み取れませんでした。",
+  "import.errors.legacyNoDrawings":
+    "その JSON ファイルには描画が見つかりませんでした。",
   "import.errors.invalidLegacyDrawing":
     "図面 {number}: 構造が無効です（elements/appState がありません）",
   "import.errors.looksLikeBackup":
-    "バックアップファイルです。「バックアップを読み込む」を使用。",
-  "import.errors.zipNoDrawings": "ZIP に図面がありません。",
+    "バックアップファイルのようです。代わりに「バックアップを読み込む」を使ってください。",
+  "import.errors.zipNoDrawings":
+    "その ZIP ファイルには描画が見つかりませんでした。",
   "import.errors.invalidJson": "JSON が無効です: {name}",
   "import.errors.invalidDrawingStructure": "図面の構造が無効です: {name}",
   "import.errors.zipEntryFailed": "zip 内の項目をインポートできませんでした",
