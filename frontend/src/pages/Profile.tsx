@@ -173,7 +173,7 @@ export const Profile: React.FC = () => {
         {success && <div className="ui-alert-success mb-6">{success}</div>}
         {error && <div className="ui-alert-error mb-6">{error}</div>}
 
-        <div className="space-y-6">
+        <div className="space-y-8">
           {authEnabled ? (
             <section>
               {mustResetPassword && (

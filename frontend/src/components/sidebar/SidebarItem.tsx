@@ -40,7 +40,7 @@ export const SidebarItem: React.FC<SidebarItemProps> = ({
   const [isDragOver, setIsDragOver] = useState(false);
 
   return (
-    <div className="relative group/item pl-3 pr-2">
+    <div className="relative group/item px-3">
       {isEditing ? (
         <div>
           <InlineEditInput

@@ -222,7 +222,10 @@ export const DrawingCard = memo(function DrawingCard({
             }
           }}
           className={clsx(
-            "aspect-[16/10] [content-visibility:auto] [contain-intrinsic-size:auto_0px] bg-slate-50 dark:bg-neutral-800/40 relative overflow-hidden flex items-center justify-center border-b-2 border-slate-800 dark:border-neutral-600 rounded-t-[14px] transition-colors",
+            "aspect-[16/10] [content-visibility:auto] [contain-intrinsic-size:auto_0px] bg-slate-50 dark:bg-neutral-800/40 relative overflow-hidden flex items-center justify-center border-b-2 rounded-t-[14px] transition-colors",
+            isSelected
+              ? "border-indigo-600 dark:border-indigo-400"
+              : "border-slate-800 dark:border-neutral-600",
             !isTrash && "cursor-pointer active:opacity-70",
             isTrash && "cursor-default",
           )}

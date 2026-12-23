@@ -100,14 +100,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </h1>
         </div>
         <nav
-          className="flex-1 overflow-y-auto py-3 sm:py-4 space-y-4 sm:space-y-8 custom-scrollbar"
+          className="flex-1 overflow-y-auto py-3 sm:py-4 space-y-4 sm:space-y-8 no-scrollbar"
           onContextMenu={handleBackgroundContextMenu}
         >
           <div className="space-y-1">
             <div className="ui-field-label px-6 pb-2">
               {t("sidebar.library")}
             </div>
-            <div className="pl-3 pr-2">
+            <div className="px-3">
               <button
                 onClick={() => onSelectCollection(undefined)}
                 className={clsx(
@@ -162,7 +162,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {isCreating && (
               <form
                 onSubmit={handleCreateSubmit}
-                className="pl-3 pr-2"
+                className="px-3"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="relative">
@@ -177,7 +177,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onChange={(e) => setNewCollectionName(e.target.value)}
                     placeholder={t("sidebar.newCollectionPlaceholder")}
                     aria-label={t("collection.name")}
-                    className="ui-input w-full pl-11 font-semibold"
+                    className="ui-input w-full pl-[42px] font-semibold"
                     onBlur={() => !newCollectionName && setIsCreating(false)}
                     onKeyDown={(event) => {
                       if (event.key === "Escape") {

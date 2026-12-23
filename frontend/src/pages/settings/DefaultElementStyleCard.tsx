@@ -108,7 +108,7 @@ const ColorField = ({
           onClick={() => onChange(color)}
         >
           <span
-            className="h-4 w-4 rounded border border-slate-400 dark:border-neutral-500"
+            className="ui-swatch"
             style={
               color === "transparent"
                 ? {
@@ -121,14 +121,14 @@ const ColorField = ({
         </button>
       ))}
       <label
-        className={clsx(itemClass(isCustom), "cursor-pointer gap-1")}
+        className={clsx(itemClass(isCustom), "cursor-pointer")}
         title={customLabel}
       >
         <input
           ref={inputRef}
           type="color"
           aria-label={customLabel}
-          className="h-4 w-5 cursor-pointer border-0 bg-transparent p-0"
+          className="ui-swatch ui-swatch-input"
           defaultValue={pickerValue}
         />
       </label>

@@ -55,6 +55,7 @@ export const CollectionPicker: React.FC<CollectionPickerProps> = ({
             disabled={isShared || isSharedCollection}
             className={clsx(
               "ui-tag block max-w-[140px] truncate transition-colors",
+              isShared && "ui-tag-success",
               isShared || isSharedCollection
                 ? "cursor-not-allowed"
                 : "cursor-pointer hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:border-indigo-500 dark:hover:bg-indigo-950 dark:hover:text-indigo-300",
@@ -66,7 +67,7 @@ export const CollectionPicker: React.FC<CollectionPickerProps> = ({
           {!isShared && isOpen && (
             <>
               <div className="fixed inset-0 z-10" onClick={onClose} />
-              <div className="ui-menu absolute right-0 bottom-full mb-1.5 w-48 z-20 max-h-56 overflow-y-auto custom-scrollbar animate-in fade-in slide-in-from-bottom-2 duration-150">
+              <div className="ui-menu absolute right-0 bottom-full mb-1.5 w-56 z-20 max-h-56 overflow-y-auto custom-scrollbar animate-in fade-in slide-in-from-bottom-2 duration-150">
                 <CollectionMoveOptions
                   collections={collections}
                   currentCollectionId={drawing.collectionId}

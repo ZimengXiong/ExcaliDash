@@ -30,11 +30,16 @@ interface SidebarFooterProps {
   onLogout: () => void;
 }
 
+const footerItemClass = (compact: boolean) =>
+  compact
+    ? "ui-menu-item gap-3 px-2"
+    : "ui-button-secondary w-full justify-start gap-3";
+
 const footerButtonClass = (isActive: boolean, compact: boolean) =>
   clsx(
-    compact ? "ui-menu-item" : "ui-button-secondary w-full justify-start",
+    footerItemClass(compact),
     isActive
-      ? "bg-indigo-50 text-indigo-900 -translate-y-0.5 dark:bg-neutral-700 dark:text-white"
+      ? "bg-indigo-50 text-indigo-900 dark:bg-neutral-700 dark:text-white"
       : "",
   );
 
@@ -123,11 +128,9 @@ export const SidebarFooter: React.FC<SidebarFooterProps> = ({
           }}
           onClick={() => selectPage("/collections?id=trash")}
           className={clsx(
-            compact
-              ? "ui-menu-item"
-              : "ui-button-secondary w-full justify-start",
+            footerItemClass(compact),
             selectedCollectionId === "trash" || isTrashDragOver
-              ? "bg-rose-50 dark:bg-rose-900/30 text-rose-900 dark:text-rose-300 -translate-y-0.5"
+              ? "bg-rose-50 dark:bg-rose-900/30 text-rose-900 dark:text-rose-300"
               : "hover:bg-rose-50 hover:text-rose-900 dark:hover:bg-rose-900/30 dark:hover:text-rose-300",
           )}
         >
@@ -192,9 +195,7 @@ export const SidebarFooter: React.FC<SidebarFooterProps> = ({
                 onLogout();
               }}
               className={clsx(
-                compact
-                  ? "ui-menu-item"
-                  : "ui-button-secondary w-full justify-start",
+                footerItemClass(compact),
                 "text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/30",
               )}
             >

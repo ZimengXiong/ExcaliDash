@@ -127,9 +127,9 @@ export const UploadStatus: React.FC = () => {
             {tasks.map((task) => (
               <div
                 key={task.id}
-                className="group flex items-center gap-3 p-2 hover:bg-slate-50 dark:hover:bg-neutral-800 rounded-lg transition-colors"
+                className="group flex items-start gap-3 px-3 py-2 hover:bg-slate-50 dark:hover:bg-neutral-800 rounded-lg transition-colors"
               >
-                <div className="flex-shrink-0">
+                <div className="flex h-7 shrink-0 items-center">
                   {task.status === "uploading" && (
                     <Loader2
                       size={18}
@@ -154,7 +154,7 @@ export const UploadStatus: React.FC = () => {
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
+                  <div className="flex h-7 items-center justify-between gap-2">
                     <p
                       className="text-sm font-medium text-slate-800 dark:text-neutral-100 truncate"
                       title={task.fileName}
@@ -170,33 +170,31 @@ export const UploadStatus: React.FC = () => {
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-2 mt-1">
-                    <div className="flex-1 h-1.5 bg-slate-100 dark:bg-neutral-800 rounded-full overflow-hidden">
-                      <div
-                        className={clsx(
-                          "h-full transition-all duration-300 ease-out rounded-full",
-                          task.status === "error"
-                            ? "bg-rose-500"
-                            : task.status === "success"
+                  {task.status === "error" ? (
+                    <p
+                      className="break-words text-xs font-medium text-rose-600 dark:text-rose-400"
+                      title={task.error}
+                    >
+                      {task.error || t("upload.failed")}
+                    </p>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 h-1.5 bg-slate-100 dark:bg-neutral-800 rounded-full overflow-hidden">
+                        <div
+                          className={clsx(
+                            "h-full transition-all duration-300 ease-out rounded-full",
+                            task.status === "success"
                               ? "bg-emerald-500"
                               : "bg-indigo-600",
-                        )}
-                        style={{ width: `${task.progress}%` }}
-                      />
-                    </div>
-                    {task.status === "error" ? (
-                      <span
-                        className="max-w-[80px] truncate text-[11px] font-medium text-rose-600 dark:text-rose-400"
-                        title={task.error}
-                      >
-                        {task.error || t("upload.failed")}
-                      </span>
-                    ) : (
+                          )}
+                          style={{ width: `${task.progress}%` }}
+                        />
+                      </div>
                       <span className="w-8 text-right text-[11px] font-medium tabular-nums text-slate-500 dark:text-neutral-400">
                         {task.progress}%
                       </span>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}

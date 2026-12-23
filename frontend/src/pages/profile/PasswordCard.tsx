@@ -10,7 +10,6 @@ import {
 } from "../../utils/passwordPolicy";
 import {
   SettingsCard,
-  SettingsRow,
   settingsButtonClass,
   settingsSelectClass,
 } from "../settings/SettingsRow";
@@ -99,21 +98,28 @@ export const PasswordCard: React.FC<Props> = ({
   return (
     <section aria-label={t("password.change")}>
       <SettingsCard>
-        {!showPasswordForm ? (
-          <SettingsRow
-            title={t("password.change")}
-            description={t("password.signedOutAfterwards")}
-          >
-            <button
-              onClick={() => setShowPasswordForm(true)}
-              className={roseButtonClass}
-            >
-              {t("password.change")}
-            </button>
-          </SettingsRow>
-        ) : (
-          <div className="px-4 py-3.5 sm:px-5">
-            <div className="max-w-md space-y-3">
+        <div className="px-4 py-3.5 sm:px-5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div className="min-w-0 flex-1 basis-32">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white sm:text-base">
+                {t("password.change")}
+              </h3>
+              <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-neutral-400">
+                {t("password.signedOutAfterwards")}
+              </p>
+            </div>
+            {!showPasswordForm && (
+              <button
+                onClick={() => setShowPasswordForm(true)}
+                className={`${roseButtonClass} ml-auto`}
+              >
+                {t("password.change")}
+              </button>
+            )}
+          </div>
+
+          {showPasswordForm && (
+            <div className="mt-3 max-w-md space-y-3">
               <div>
                 <label htmlFor="currentPassword" className={fieldLabelClass}>
                   {t("password.currentPassword")}
@@ -192,8 +198,8 @@ export const PasswordCard: React.FC<Props> = ({
                 </button>
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </SettingsCard>
     </section>
   );
