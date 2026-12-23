@@ -59,7 +59,6 @@ const openTrash = async (page: Page) => {
 test("sign in, draw, rename, switch language, share, hide, inspect history, trash and restore", async ({
   api,
   guard,
-  openApi,
   openSession,
 }, testInfo) => {
   test.setTimeout(180_000);
@@ -114,11 +113,6 @@ test("sign in, draw, rename, switch language, share, hide, inspect history, tras
     await expect(
       page.getByRole("heading", { name: "Settings", exact: true }),
     ).toBeVisible();
-    const language = page.getByRole("button", {
-      name: "Language",
-      exact: true,
-    });
-    if (!(await language.isVisible())) return;
     await chooseLanguage(page, "Language", "简体中文");
     await expect(page.getByText("全部绘图", { exact: true })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
@@ -149,7 +143,6 @@ test("sign in, draw, rename, switch language, share, hide, inspect history, tras
 
   const guestSession = await openSession(null);
   const guestPage = await guestSession.newPage();
-  const guestApi = await openApi(editor);
 
   await test.step("the second user edits and both editors agree", async () => {
     await signIn(guestPage, editor);
@@ -184,9 +177,19 @@ test("sign in, draw, rename, switch language, share, hide, inspect history, tras
       guestPage.getByPlaceholder("Search drawings..."),
     ).toBeVisible();
     await expect(card(guestPage, name)).toHaveCount(0);
-    await guestApi.json("PATCH", `/drawings/${drawingId}/shared-visibility`, {
-      hidden: false,
+    const showHidden = guestPage.getByRole("switch", {
+      name: "Show hidden",
+      exact: true,
     });
+    await showHidden.click();
+    await expect(showHidden).toHaveAttribute("aria-checked", "true");
+    await expect(card(guestPage, name)).toBeVisible();
+    await untilSaved(guestPage, "PATCH", /\/shared-visibility$/, () =>
+      chooseFromCard(guestPage, name, "Unhide"),
+    );
+    await showHidden.click();
+    await expect(showHidden).toHaveAttribute("aria-checked", "false");
+    await expect(card(guestPage, name)).toBeVisible();
     await guestPage.reload();
     await expect(card(guestPage, name)).toBeVisible();
   });
