@@ -287,6 +287,11 @@ export class EditorTab {
       .toBe(true);
   }
 
+  async zoomToFit() {
+    await this.page.locator(".excalidraw-container").first().focus();
+    await this.page.keyboard.press("Shift+Digit1");
+  }
+
   async remove(id: string) {
     await this.select(id);
     await this.page.keyboard.press("Delete");
