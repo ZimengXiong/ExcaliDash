@@ -1,12 +1,5 @@
-import { formatDistanceToNow, type Locale as DateFnsLocale } from "date-fns";
-import { enUS, fr, zhCN } from "date-fns/locale";
-import type { Locale } from "./index";
-
-const dateFnsLocales: Record<Locale, DateFnsLocale> = {
-  en: enUS,
-  fr,
-  "zh-CN": zhCN,
-};
+import { formatDistanceToNow } from "date-fns";
+import { getLocaleResources, type Locale } from "./registry";
 
 type DateInput = Date | string | number;
 
@@ -20,7 +13,7 @@ export const formatDateTime = (
 export const formatRelativeTime = (value: DateInput, locale: Locale): string =>
   formatDistanceToNow(value, {
     addSuffix: true,
-    locale: dateFnsLocales[locale],
+    locale: getLocaleResources(locale)?.dateLocale,
   });
 
 // "a, b, and c" / "a、b和c"

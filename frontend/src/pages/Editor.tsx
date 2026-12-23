@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState, useRef } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { getInitialLangCode } from "../components/LanguageSelector";
 import type { UserIdentity } from "../utils/identity";
+import { translateCurrent } from "../i18n";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { usePreference } from "../context/PreferencesContext";
@@ -50,7 +51,7 @@ const ExcalidrawEditor: React.FC = () => {
   const [drawingName, setDrawingName] = useState(() =>
     typeof location.state?.drawingName === "string"
       ? location.state.drawingName
-      : "Drawing Editor",
+      : translateCurrent("editor.defaultName"),
   );
   const [isRenaming, setIsRenaming] = useState(false);
   const [newName, setNewName] = useState("");

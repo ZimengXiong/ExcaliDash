@@ -26,7 +26,12 @@ export const fr: LocaleMessages = {
   "settings.language": "Langue",
   "settings.editorLanguage": "{language} (langue de l'éditeur)",
   "settings.appearance": "Apparence",
-  "settings.toggleDarkMode": "Activer/désactiver le mode sombre",
+  "settings.theme": "Thème",
+  "settings.theme.light": "Clair",
+  "settings.theme.dark": "Sombre",
+  "settings.theme.system": "Système",
+  "settings.followingSystemLight": "Suit votre système (clair)",
+  "settings.followingSystemDark": "Suit votre système (sombre)",
   "settings.autoHideHeader": "Masquer automatiquement l'en-tête de l'éditeur",
   "settings.hideByDefault": "Masqué par défaut",
   "settings.keepVisibleByDefault": "Visible par défaut",
@@ -37,6 +42,11 @@ export const fr: LocaleMessages = {
     "Regrouper les actions du compte dans le menu de l'avatar",
   "settings.toggleCompactSidebar":
     "Activer/désactiver la barre latérale compacte",
+  "settings.appendDropped": "Ajouter les dessins déposés",
+  "settings.appendDroppedDescription":
+    "Les ajouter au dessin ouvert au lieu de le remplacer.",
+  "settings.toggleAppendDropped":
+    "Activer/désactiver l'ajout des dessins déposés",
   "settings.optimizedImages": "Images optimisées",
   "settings.compressImagesOver":
     "Compresser les images de plus de {size}\u00A0Mo",
@@ -58,7 +68,8 @@ export const fr: LocaleMessages = {
   "settings.chooseFiles": "Choisir des fichiers",
   "settings.importCompletedWithErrors":
     "Import terminé avec des erreurs.\nRéussis\u00A0: {success}\nÉchecs\u00A0: {failed}\nErreurs\u00A0:\n{errors}",
-  "settings.importedFiles": "{count} fichier(s) importé(s).",
+  "settings.importedFiles":
+    "{count, plural, one {# fichier importé} other {# fichiers importés}}.",
   "settings.importFailed": "Échec de l'import",
   "settings.importSuccessful": "Import réussi",
   "settings.authOn": "Authentification activée",
@@ -112,13 +123,20 @@ export const fr: LocaleMessages = {
   "settings.authFinal.keepEnabled": "Garder activée (recommandé)",
   "settings.backup.confirmTitle": "Importer la sauvegarde\u202F?",
   "settings.backup.confirmMessage":
-    "{collections} collection(s) et {drawings} dessin(s) seront fusionnés depuis une sauvegarde au format v{formatVersion} exportée le {exportedAt}.",
+    "{collections, plural, one {# collection} other {# collections}} et {drawings, plural, one {# dessin} other {# dessins}} seront fusionnés depuis une sauvegarde au format v{formatVersion} exportée le {exportedAt}.",
+  "settings.backup.missingImages":
+    "Cette copie de récupération est incomplète\u00A0: {count, plural, one {# image n'a pas de données enregistrées et ne peut pas être restaurée} other {# images n'ont pas de données enregistrées et ne peuvent pas être restaurées}}.",
   "settings.backup.confirmMessageGeneric":
     "La sauvegarde sera fusionnée dans votre compte.",
   "settings.backup.import": "Importer",
   "settings.backup.importedTitle": "Sauvegarde importée",
   "settings.backup.importedMessage": "La sauvegarde a bien été importée.",
   "settings.backup.failedTitle": "Échec de l'import de la sauvegarde",
+  "settings.backup.exportFailedTitle": "Échec de l'export de la sauvegarde",
+  "settings.backup.exportRecovery": "Exporter une copie de récupération",
+  "settings.backup.recoveredTitle": "Copie de récupération exportée",
+  "settings.backup.recoveredMessage":
+    "Copie de récupération téléchargée avec {count, plural, one {# image manquante} other {# images manquantes}}. Les dessins, l'historique et les images disponibles ont été conservés. Les données des images manquantes ne peuvent pas être récupérées depuis ce fichier. Cette sauvegarde est incomplète.",
   "settings.errors.checkUpdates": "Impossible de vérifier les mises à jour",
   "settings.errors.updateAuth":
     "Impossible de modifier le paramètre d'authentification",
@@ -134,8 +152,6 @@ export const fr: LocaleMessages = {
   "settings.errors.importLegacyDb":
     "Impossible d'importer l'ancienne base de données.",
   "settings.errors.importBackup": "Impossible d'importer la sauvegarde.",
-
-  // Common
   "common.loading": "Chargement…",
   "common.updating": "Mise à jour…",
   "common.copy": "Copier",
@@ -157,15 +173,11 @@ export const fr: LocaleMessages = {
   "common.saving": "Enregistrement…",
   "common.yes": "Oui",
   "common.no": "Non",
-
-  // Layout & sidebar
   "layout.openMenu": "Ouvrir le menu",
   "layout.closeMenu": "Fermer le menu",
   "layout.resizeSidebar": "Faire glisser pour redimensionner la barre latérale",
   "sidebar.workspace": "Espace de travail",
   "sidebar.accountMenu": "Menu du compte",
-
-  // Collections
   "collection.name": "Nom de la collection",
   "collection.access": "Accès à la collection",
   "collection.share": "Partager la collection",
@@ -182,34 +194,42 @@ export const fr: LocaleMessages = {
   "collection.share.errors.add": "Impossible de partager avec cet utilisateur",
   "collection.share.errors.updateRole": "Impossible de modifier le rôle",
   "collection.share.errors.remove": "Impossible de retirer l'utilisateur",
-
   "collection.fallbackName": "Collection",
-
-  // Dashboard
   "dashboard.newDrawing": "Nouveau dessin",
   "dashboard.untitledDrawing": "Dessin sans titre",
   "dashboard.importDrawings": "Importer des dessins",
+  "dashboard.import": "Importer",
   "dashboard.searchPlaceholder": "Rechercher des dessins…",
+  "dashboard.searchLabel": "Rechercher des dessins",
   "dashboard.sort.label": "Trier les dessins",
   "dashboard.sort.name": "Nom",
   "dashboard.sort.createdAt": "Date de création",
   "dashboard.sort.updatedAt": "Date de modification",
   "dashboard.sort.ascending": "Tri croissant",
   "dashboard.sort.descending": "Tri décroissant",
+  "dashboard.selection": "Sélection",
+  "dashboard.selectedCount":
+    "{count, plural, one {# sélectionné} other {# sélectionnés}}",
   "dashboard.selectAll": "Tout sélectionner",
   "dashboard.deselectAll": "Tout désélectionner",
   "dashboard.moveToTrash": "Déplacer vers la corbeille",
   "dashboard.deletePermanently": "Supprimer définitivement",
+  "dashboard.deleteSelectedPermanently":
+    "Supprimer définitivement la sélection",
   "dashboard.duplicateSelected": "Dupliquer la sélection",
   "dashboard.moveSelected": "Déplacer la sélection",
-  "dashboard.moveItemsTo": "Déplacer {count} éléments vers…",
+  "dashboard.moveItemsTo":
+    "Déplacer {count, plural, one {# dessin} other {# dessins}} vers…",
+  "dashboard.showHidden": "Afficher les masqués",
   "dashboard.viewerCannotCreate":
     "Les lecteurs ne peuvent pas créer de dessins",
   "dashboard.viewerCannotImport":
     "Les lecteurs ne peuvent pas importer de dessins",
+  "dashboard.restoredElsewhere":
+    "Un dessin a été restauré ailleurs depuis la corbeille et n'a pas été supprimé",
   "dashboard.dropFilesTitle": "Déposer des fichiers pour les importer",
   "dashboard.dropFilesDescription":
-    "Déposer des fichiers .excalidash ici pour les importer dans",
+    "Déposer des fichiers .excalidraw, .json, .png ou .svg ici pour les importer dans",
   "dashboard.loadingDrawings": "Chargement des dessins",
   "dashboard.loadingMore": "Chargement de la suite…",
   "dashboard.trashEmpty": "Votre corbeille est vide",
@@ -222,15 +242,16 @@ export const fr: LocaleMessages = {
     "Supprimer définitivement ce dessin\u202F? Cette action est irréversible.",
   "dashboard.bulkDelete.title": "Supprimer les dessins sélectionnés",
   "dashboard.bulkDelete.message":
-    "Supprimer définitivement {count} dessins\u202F? Cette action est irréversible.",
-  "dashboard.bulkDelete.confirm": "Supprimer {count} dessins",
+    "Supprimer définitivement {count, plural, one {# dessin} other {# dessins}}\u202F? Cette action est irréversible.",
+  "dashboard.bulkDelete.confirm":
+    "Supprimer {count, plural, one {# dessin} other {# dessins}}",
   "dashboard.importFailed": "Échec de l'import",
   "dashboard.errors.libraryImportUnsupported":
     "L'import de bibliothèques (.excalidrawlib) n'est pas pris en charge dans cette version. Importer plutôt des dessins (.excalidraw/.json).",
-
-  // Drawing card
   "drawing.select": "Sélectionner {name}",
   "drawing.deselect": "Désélectionner {name}",
+  "drawing.open": "Ouvrir {name}",
+  "drawing.name": "Nom du dessin",
   "drawing.menu.rename": "Renommer",
   "drawing.menu.moveTo": "Déplacer vers…",
   "drawing.menu.duplicate": "Dupliquer",
@@ -238,10 +259,9 @@ export const fr: LocaleMessages = {
   "drawing.menu.export": "Exporter",
   "drawing.menu.exporting": "Export…",
   "drawing.menu.hide": "Masquer de ma liste",
+  "drawing.menu.unhide": "Afficher à nouveau",
   "drawing.errors.exportFailed":
     "Impossible d'exporter le dessin. Veuillez réessayer.",
-
-  // Storage management
   "storage.title": "Gestion du stockage",
   "storage.trimHistory": "Alléger l'historique",
   "storage.trimDescription":
@@ -265,15 +285,14 @@ export const fr: LocaleMessages = {
   "storage.typeToConfirmPrefix": "Saisir",
   "storage.typeToConfirmSuffix": "pour confirmer\u00A0:",
   "storage.trimComplete":
-    "Historique allégé\u00A0: {elements} éléments supprimés, {files} fichiers supprimés, {s3Objects} objets S3 supprimés.",
-  "storage.orphansDeleted": "{count} fichier(s) orphelin(s) supprimé(s).",
-  "storage.orphansErrors": "{count} erreur(s).",
+    "Historique allégé\u00A0: {elements, plural, one {# élément supprimé} other {# éléments supprimés}}, {files, plural, one {# fichier supprimé} other {# fichiers supprimés}}, {s3Objects, plural, one {# objet S3 supprimé} other {# objets S3 supprimés}}.",
+  "storage.orphansDeleted":
+    "{count, plural, one {# fichier orphelin supprimé} other {# fichiers orphelins supprimés}}.",
+  "storage.orphansErrors": "{count, plural, one {# erreur} other {# erreurs}}.",
   "storage.errors.loadDiff":
     "Impossible de charger la comparaison des fichiers",
   "storage.errors.trim": "Échec de l'allègement",
   "storage.errors.delete": "Échec de la suppression",
-
-  // Update banner
   "update.available": "Mise à jour disponible",
   "update.channel": "Canal de mise à jour",
   "update.channelStable": "stable",
@@ -283,8 +302,6 @@ export const fr: LocaleMessages = {
   "update.ignoreVersion": "Ignorer cette version",
   "update.ignore": "Ignorer",
   "update.recheck": "Vérifier maintenant",
-
-  // Impersonation banner
   "impersonation.impersonating": "Emprunt d'identité",
   "impersonation.switchLabel": "Changer\u00A0:",
   "impersonation.switchTarget": "Changer d'utilisateur emprunté",
@@ -294,8 +311,6 @@ export const fr: LocaleMessages = {
     "Impossible de charger les utilisateurs disponibles",
   "impersonation.errors.stop": "Impossible d'arrêter l'emprunt d'identité",
   "impersonation.errors.switch": "Impossible de changer d'utilisateur emprunté",
-
-  // Upload status
   "upload.title": "Envois ({status})",
   "upload.activeCount": "{count} en cours",
   "upload.done": "terminé",
@@ -304,8 +319,6 @@ export const fr: LocaleMessages = {
   "upload.failed": "Échec",
   "upload.showStatus": "Afficher l'état des envois",
   "upload.hideStatus": "Masquer l'état des envois",
-
-  // Authentication
   "auth.name": "Nom",
   "auth.yourName": "Votre nom",
   "auth.emailAddress": "Adresse e-mail",
@@ -383,8 +396,6 @@ export const fr: LocaleMessages = {
   "auth.errors.registrationFailed": "Échec de l'inscription",
   "auth.errors.signOutFailed":
     "Impossible de se déconnecter. Veuillez réessayer.",
-
-  // Authentication setup
   "authSetup.chooseTitle": "Choisir le mode d'authentification",
   "authSetup.confirmDisableTitle":
     "Laisser l'authentification désactivée\u202F?",
@@ -401,8 +412,6 @@ export const fr: LocaleMessages = {
     "Toute personne sur ce réseau pourra accéder à tous les dessins.",
   "authSetup.disable": "Désactiver l'authentification",
   "authSetup.failed": "Impossible d'appliquer le choix d'authentification",
-
-  // Password fields
   "password.newPassword": "Nouveau mot de passe",
   "password.confirmNewPassword": "Confirmer le nouveau mot de passe",
   "password.confirmPassword": "Confirmer le mot de passe",
@@ -412,7 +421,6 @@ export const fr: LocaleMessages = {
     "Les nouveaux mots de passe ne correspondent pas",
   "password.show": "Afficher le mot de passe",
   "password.hide": "Masquer le mot de passe",
-
   "password.currentPassword": "Mot de passe actuel",
   "password.enterCurrent": "Saisir le mot de passe actuel",
   "password.enterNew": "Saisir le nouveau mot de passe",
@@ -422,8 +430,6 @@ export const fr: LocaleMessages = {
   "password.signedOutAfterwards": "Vous serez déconnecté ensuite",
   "password.errors.allRequired": "Tous les champs de mot de passe sont requis",
   "password.errors.changeFailed": "Impossible de changer le mot de passe",
-
-  // Profile
   "profile.resetRequired": "Réinitialisation du mot de passe requise",
   "profile.resetRequiredHint":
     "Changer votre mot de passe ci-dessous avant d'utiliser ExcaliDash.",
@@ -444,8 +450,6 @@ export const fr: LocaleMessages = {
     "Le mot de passe actuel est requis pour changer d'e-mail",
   "profile.errors.updateName": "Impossible de mettre à jour le nom",
   "profile.errors.updateEmail": "Impossible de mettre à jour l'e-mail",
-
-  // API keys
   "apiKeys.title": "Clés API",
   "apiKeys.subtitle": "Jetons pour les applications et les scripts",
   "apiKeys.unavailable":
@@ -496,12 +500,12 @@ export const fr: LocaleMessages = {
     "Impossible de copier le jeton. Le sélectionner et le copier manuellement.",
   "apiKeys.errors.nameRequired": "Le nom de la clé API est requis",
   "apiKeys.errors.scopeRequired": "Sélectionner au moins une portée",
-
-  // Admin
   "admin.subtitle": "Gérer les utilisateurs et les accès",
   "admin.subtitleSingleUser": "Consulter ce déploiement mono-utilisateur",
   "admin.newUser": "Nouvel utilisateur",
   "admin.role": "Rôle",
+  "admin.role.user": "UTILISATEUR",
+  "admin.role.admin": "ADMIN",
   "admin.active": "Actif",
   "admin.inactive": "Inactif",
   "admin.reset": "Réinitialiser",
@@ -610,8 +614,6 @@ export const fr: LocaleMessages = {
   "admin.users.generateTempPassword": "Générer un mot de passe temporaire",
   "admin.users.generating": "Génération…",
   "admin.users.empty": "Aucun utilisateur trouvé.",
-
-  // Editor (ExcaliDash UI around the Excalidraw canvas)
   "editor.savingChanges": "Enregistrement des modifications…",
   "editor.unsavedChanges": "Modifications non enregistrées",
   "editor.unsavedChangesHint":
@@ -623,6 +625,11 @@ export const fr: LocaleMessages = {
   "editor.disableAutoHide": "Désactiver le masquage automatique",
   "editor.exportDrawing": "Exporter le dessin",
   "editor.you": "{name} (vous)",
+  "editor.follow": "Suivre {name}",
+  "editor.stopFollowing": "Ne plus suivre {name}",
+  "editor.defaultName": "Éditeur de dessin",
+  "editor.opening": "Ouverture du dessin",
+  "editor.loadFailed": "Impossible de charger l'éditeur",
   "editor.unableToOpen": "Impossible d'ouvrir le dessin",
   "editor.backToDashboard": "Retour au tableau de bord",
   "editor.lightMode": "Mode clair",
@@ -640,7 +647,10 @@ export const fr: LocaleMessages = {
   "editor.history.confirmRestore": "Confirmer\u202F?",
   "editor.history.restoring": "Restauration…",
   "editor.history.restore": "Restaurer",
-  "editor.history.retention": "Les versions sont conservées 2\u00A0jours",
+  "editor.history.retention":
+    "Les versions sont conservées {days, plural, one {# jour} other {# jours}}",
+  "editor.history.retentionAutomatic":
+    "Les anciennes versions sont supprimées automatiquement",
   "editor.history.preview": "Aperçu d'une version précédente",
   "editor.share.title": "Partager le dessin",
   "editor.share.copyLink": "Copier le lien",
@@ -685,6 +695,15 @@ export const fr: LocaleMessages = {
   "editor.toast.saveLibraryFailed": "Impossible d'enregistrer la bibliothèque",
   "editor.toast.serverStorageChanged":
     "Le stockage du dessin a changé sur le serveur. Rechargement de l'éditeur.",
+  "editor.toast.viewOnly": "Votre accès est désormais en lecture seule.",
+  "editor.toast.drawingGone":
+    "Ce dessin n'existe plus. Les modifications ne peuvent pas être enregistrées.",
+  "editor.toast.accessLost": "Vous n'avez plus accès à ce dessin.",
+  "editor.drop.fileFallback": "fichier déposé",
+  "editor.drop.unsupported": "Fichier non pris en charge ignoré\u00A0: {name}",
+  "editor.drop.tooLarge": "{name} ignoré\u00A0: limite de taille dépassée",
+  "editor.drop.fileFailed": "Impossible d'importer {name}",
+  "editor.drop.failed": "Échec de l'import des fichiers déposés",
   "editor.library.confirmExternal":
     "Importer une bibliothèque depuis un site externe\u202F?\n\n{origin}\n\nNe continuer que si vous faites confiance à cette source.",
   "editor.library.canceled": "Import de la bibliothèque annulé",
@@ -694,10 +713,9 @@ export const fr: LocaleMessages = {
   "editor.load.failed": "Impossible de charger le dessin",
   "editor.load.forbidden": "Vous n'avez pas accès à ce dessin",
   "editor.load.notFound": "Dessin introuvable",
-
-  // Password policy
   "password.policy.mustBe": "Le mot de passe doit contenir {requirements}",
-  "password.policy.atLeastChars": "au moins {count} caractères",
+  "password.policy.atLeastChars":
+    "au moins {count, plural, one {# caractère} other {# caractères}}",
   "password.policy.oneUppercase": "une majuscule",
   "password.policy.oneLowercase": "une minuscule",
   "password.policy.oneNumber": "un chiffre",
@@ -709,20 +727,23 @@ export const fr: LocaleMessages = {
   "password.policy.oneNumberShort": "1 chiffre",
   "password.policy.oneSymbolShort": "1 symbole",
   "password.policy.tooLong":
-    "Le mot de passe doit contenir au plus {max} caractères",
-  "password.requirement.minLength": "Au moins {count} caractères",
+    "Le mot de passe doit contenir au plus {max, plural, one {# caractère} other {# caractères}}",
+  "password.requirement.minLength":
+    "Au moins {count, plural, one {# caractère} other {# caractères}}",
   "password.requirement.uppercase": "Une majuscule (A-Z)",
   "password.requirement.lowercase": "Une minuscule (a-z)",
   "password.requirement.number": "Un chiffre (0-9)",
   "password.requirement.symbol": "Un symbole",
-
-  // Import & upload
   "import.defaultName": "Dessin importé",
   "import.defaultNameNumbered": "Dessin importé {number}",
   "import.errors.noSupportedFiles": "Aucun fichier pris en charge trouvé.",
   "import.errors.invalidFileStructure":
     "Structure de fichier invalide\u00A0: {name}",
   "import.errors.uploadFailed": "Échec de l'envoi",
+  "import.errors.noEmbeddedScene":
+    "{name} ne contient pas de scène Excalidraw intégrée",
+  "import.errors.unreadableImageScene":
+    "La scène Excalidraw contenue dans {name} est illisible",
   "import.errors.legacyNoDrawings":
     "Le JSON d'export ne contient aucun dessin.",
   "import.errors.invalidLegacyDrawing":

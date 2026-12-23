@@ -269,9 +269,7 @@ export const useDashboardDrawingActions = ({
       );
     }
     if (restoredElsewhere) {
-      handleViewerActionError(
-        "A drawing was restored from Trash elsewhere and was not deleted",
-      );
+      handleViewerActionError(t("dashboard.restoredElsewhere"));
     }
   };
 

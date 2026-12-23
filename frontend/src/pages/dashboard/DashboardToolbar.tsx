@@ -97,7 +97,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
             ref={searchInputRef}
             type="text"
             placeholder={t("dashboard.searchPlaceholder")}
-            aria-label="Search drawings"
+            aria-label={t("dashboard.searchLabel")}
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
             className="h-[42px] w-full rounded-xl border-2 border-slate-800 bg-white pl-10 pr-12 text-sm text-slate-900 shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] outline-none transition-shadow placeholder:text-slate-400 focus:shadow-[3px_3px_0px_0px_rgba(79,70,229,0.9)] focus-visible:outline-none dark:border-neutral-600 dark:bg-neutral-900 dark:text-white dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.18)] dark:placeholder:text-neutral-500 dark:focus:shadow-[3px_3px_0px_0px_rgba(129,140,248,0.6)]"
@@ -148,8 +148,8 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
             }
             aria-label={
               sortConfig.direction === "asc"
-                ? "Sort ascending"
-                : "Sort descending"
+                ? t("dashboard.sort.ascending")
+                : t("dashboard.sort.descending")
             }
           >
             {sortConfig.direction === "asc" ? (
@@ -162,7 +162,11 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
       </div>
       <div className="flex w-full flex-wrap items-center gap-2 sm:flex-nowrap 2xl:w-auto 2xl:justify-end">
         <div className="flex items-center gap-2 sm:mr-1">
-          <div className="ui-button-group" role="group" aria-label="Selection">
+          <div
+            className="ui-button-group"
+            role="group"
+            aria-label={t("dashboard.selection")}
+          >
             <button
               onClick={onSelectAll}
               disabled={sortedDrawingsCount === 0}
@@ -176,7 +180,11 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
                   ? t("dashboard.deselectAll")
                   : t("dashboard.selectAll")
               }
-              aria-label={allSelected ? "Deselect all" : "Select all"}
+              aria-label={
+                allSelected
+                  ? t("dashboard.deselectAll")
+                  : t("dashboard.selectAll")
+              }
             >
               {allSelected ? <CheckSquare size={18} /> : <Square size={18} />}
             </button>
@@ -190,7 +198,9 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
                   : t("dashboard.moveToTrash")
               }
               aria-label={
-                isTrashView ? "Delete selected permanently" : "Move to trash"
+                isTrashView
+                  ? t("dashboard.deleteSelectedPermanently")
+                  : t("dashboard.moveToTrash")
               }
             >
               <Trash2 size={18} />
@@ -200,7 +210,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
               disabled={!hasSelection || isTrashView || !canModifySelection}
               className="ui-button-group-item"
               title={t("dashboard.duplicateSelected")}
-              aria-label="Duplicate selected"
+              aria-label={t("dashboard.duplicateSelected")}
             >
               <Copy size={18} />
             </button>
@@ -216,7 +226,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
                     "bg-indigo-50 text-indigo-600 dark:bg-neutral-700 dark:text-indigo-300",
                 )}
                 title={t("dashboard.moveSelected")}
-                aria-label="Move selected"
+                aria-label={t("dashboard.moveSelected")}
                 aria-expanded={showBulkMoveMenu}
               >
                 <FolderInput size={18} />
@@ -229,8 +239,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
                   />
                   <div className="ui-menu absolute left-0 top-full z-50 mt-2 max-h-64 w-56 overflow-y-auto custom-scrollbar animate-in fade-in zoom-in-95 duration-100 sm:left-auto sm:right-0">
                     <div className="px-2.5 py-1.5 text-xs font-semibold text-slate-400 dark:text-neutral-500">
-                      Move {selectedCount}{" "}
-                      {selectedCount === 1 ? "drawing" : "drawings"} to…
+                      {t("dashboard.moveItemsTo", { count: selectedCount })}
                     </div>
                     <button
                       onClick={() => onBulkMove(null)}
@@ -257,7 +266,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
           </div>
           {hasSelection && (
             <span className="whitespace-nowrap rounded-lg bg-indigo-50 px-2 py-1 text-xs font-bold tabular-nums text-indigo-700 animate-in fade-in zoom-in-95 duration-150 dark:bg-indigo-500/15 dark:text-indigo-300">
-              {selectedCount} selected
+              {t("dashboard.selectedCount", { count: selectedCount })}
             </span>
           )}
         </div>

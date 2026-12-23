@@ -90,8 +90,9 @@ const CollaboratorAvatar = ({
   followed?: boolean;
   onClick?: () => void;
 }) => {
+  const { t } = useLocale();
   const title = onClick
-    ? `${followed ? "Stop following" : "Follow"} ${label}`
+    ? t(followed ? "editor.stopFollowing" : "editor.follow", { name: label })
     : label;
   const avatar = (
     <ProfileAvatar
@@ -218,7 +219,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
           </button>
           {isRenaming ? (
             <InlineEditInput
-              aria-label="Drawing name"
+              aria-label={t("drawing.name")}
               value={newName}
               onChange={(e) => onNewNameChange(e.target.value)}
               onCommit={onRenameSubmit}

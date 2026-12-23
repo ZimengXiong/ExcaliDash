@@ -13,6 +13,7 @@ import { ApiKeysCard } from "./profile/ApiKeysCard";
 import { Toaster } from "sonner";
 import { displayFontFamily } from "../utils/displayFont";
 import { useLocale } from "../context/useLocale";
+import { translateCurrent } from "../i18n";
 import { isExcalidashFile } from "../utils/importUtils";
 import { resetImageCompressionMemo } from "../utils/imageCompression";
 import {
@@ -157,7 +158,7 @@ export const Settings: React.FC = () => {
         // Ignore unavailable storage in private/embedded contexts.
       }
     } catch (err: unknown) {
-      let message = t("settings.errors.checkUpdates");
+      let message = translateCurrent("settings.errors.checkUpdates");
       if (api.isAxiosError(err)) {
         message =
           err.response?.data?.message || err.response?.data?.error || message;
@@ -225,7 +226,9 @@ export const Settings: React.FC = () => {
           isOpen: true,
           canRecover: false,
           recovered: true,
-          message: `Recovery copy downloaded with ${missingImages} missing image(s). Available drawings, history and stored images were preserved. Missing image bytes cannot be recovered from this file. This is an incomplete backup.`,
+          message: t("settings.backup.recoveredMessage", {
+            count: missingImages,
+          }),
         });
       }
     } catch (err: unknown) {

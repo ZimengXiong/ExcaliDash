@@ -1,5 +1,3 @@
-// English is the source of truth: every translation key must exist here.
-// Other locales may omit keys; missing ones fall back to the English text.
 export const en = {
   "sidebar.library": "Library",
   "sidebar.allDrawings": "All Drawings",
@@ -23,7 +21,12 @@ export const en = {
   "settings.language": "Language",
   "settings.editorLanguage": "{language} (editor language)",
   "settings.appearance": "Appearance",
-  "settings.toggleDarkMode": "Toggle dark mode",
+  "settings.theme": "Theme",
+  "settings.theme.light": "Light",
+  "settings.theme.dark": "Dark",
+  "settings.theme.system": "System",
+  "settings.followingSystemLight": "Following your system (light)",
+  "settings.followingSystemDark": "Following your system (dark)",
   "settings.autoHideHeader": "Auto-hide editor header",
   "settings.hideByDefault": "Hide by default",
   "settings.keepVisibleByDefault": "Keep visible by default",
@@ -32,6 +35,10 @@ export const en = {
   "settings.compactSidebarDescription":
     "Keep account actions in the avatar menu",
   "settings.toggleCompactSidebar": "Toggle compact sidebar",
+  "settings.appendDropped": "Append dropped drawings",
+  "settings.appendDroppedDescription":
+    "Add to the open drawing instead of replacing it.",
+  "settings.toggleAppendDropped": "Toggle appending dropped drawings",
   "settings.optimizedImages": "Optimized images",
   "settings.compressImagesOver": "Compress images over {size} MB",
   "settings.megabytes": "MB",
@@ -51,7 +58,8 @@ export const en = {
   "settings.chooseFiles": "Choose files",
   "settings.importCompletedWithErrors":
     "Import completed with errors.\nSucceeded: {success}\nFailed: {failed}\nErrors:\n{errors}",
-  "settings.importedFiles": "Imported {count} file(s).",
+  "settings.importedFiles":
+    "Imported {count, plural, one {# file} other {# files}}.",
   "settings.importFailed": "Import failed",
   "settings.importSuccessful": "Import successful",
   "settings.authOn": "Authentication on",
@@ -103,13 +111,20 @@ export const en = {
   "settings.authFinal.keepEnabled": "Keep Enabled (Recommended)",
   "settings.backup.confirmTitle": "Import backup?",
   "settings.backup.confirmMessage":
-    "This will merge {collections} collection(s) and {drawings} drawing(s) from a Format v{formatVersion} backup exported at {exportedAt}.",
+    "This will merge {collections, plural, one {# collection} other {# collections}} and {drawings, plural, one {# drawing} other {# drawings}} from a Format v{formatVersion} backup exported at {exportedAt}.",
+  "settings.backup.missingImages":
+    "This recovery copy is incomplete: {count, plural, one {# image has} other {# images have}} no stored bytes and cannot be restored.",
   "settings.backup.confirmMessageGeneric":
     "This will merge the backup into your account.",
   "settings.backup.import": "Import",
   "settings.backup.importedTitle": "Backup Imported",
   "settings.backup.importedMessage": "Backup imported successfully.",
   "settings.backup.failedTitle": "Backup Import Failed",
+  "settings.backup.exportFailedTitle": "Backup Export Failed",
+  "settings.backup.exportRecovery": "Export Recovery Copy",
+  "settings.backup.recoveredTitle": "Recovery Copy Exported",
+  "settings.backup.recoveredMessage":
+    "Recovery copy downloaded with {count, plural, one {# missing image} other {# missing images}}. Available drawings, history and stored images were preserved. Missing image bytes cannot be recovered from this file. This is an incomplete backup.",
   "settings.errors.checkUpdates": "Failed to check for updates",
   "settings.errors.updateAuth": "Failed to update authentication setting",
   "settings.errors.exportBackup": "Failed to export backup. Please try again.",
@@ -120,8 +135,6 @@ export const en = {
     "Import legacy database files separately from other files.",
   "settings.errors.importLegacyDb": "Failed to import legacy database.",
   "settings.errors.importBackup": "Failed to import backup.",
-
-  // Common
   "common.loading": "Loading...",
   "common.updating": "Updating...",
   "common.copy": "Copy",
@@ -143,15 +156,11 @@ export const en = {
   "common.saving": "Saving…",
   "common.yes": "Yes",
   "common.no": "No",
-
-  // Layout & sidebar
   "layout.openMenu": "Open menu",
   "layout.closeMenu": "Close menu",
   "layout.resizeSidebar": "Drag to resize sidebar",
   "sidebar.workspace": "Workspace",
   "sidebar.accountMenu": "Account menu",
-
-  // Collections
   "collection.name": "Collection name",
   "collection.access": "Collection access",
   "collection.share": "Share Collection",
@@ -166,32 +175,38 @@ export const en = {
   "collection.share.errors.add": "Failed to share with user",
   "collection.share.errors.updateRole": "Failed to update role",
   "collection.share.errors.remove": "Failed to remove user",
-
   "collection.fallbackName": "Collection",
-
-  // Dashboard
   "dashboard.newDrawing": "New Drawing",
   "dashboard.untitledDrawing": "Untitled Drawing",
   "dashboard.importDrawings": "Import drawings",
+  "dashboard.import": "Import",
   "dashboard.searchPlaceholder": "Search drawings...",
+  "dashboard.searchLabel": "Search drawings",
   "dashboard.sort.label": "Sort drawings",
   "dashboard.sort.name": "Name",
   "dashboard.sort.createdAt": "Date Created",
   "dashboard.sort.updatedAt": "Date Modified",
   "dashboard.sort.ascending": "Sort Ascending",
   "dashboard.sort.descending": "Sort Descending",
+  "dashboard.selection": "Selection",
+  "dashboard.selectedCount": "{count} selected",
   "dashboard.selectAll": "Select All",
   "dashboard.deselectAll": "Deselect All",
   "dashboard.moveToTrash": "Move to Trash",
   "dashboard.deletePermanently": "Delete Permanently",
+  "dashboard.deleteSelectedPermanently": "Delete selected permanently",
   "dashboard.duplicateSelected": "Duplicate Selected",
   "dashboard.moveSelected": "Move Selected",
-  "dashboard.moveItemsTo": "Move {count} items to...",
+  "dashboard.moveItemsTo":
+    "Move {count, plural, one {# drawing} other {# drawings}} to…",
+  "dashboard.showHidden": "Show hidden",
   "dashboard.viewerCannotCreate": "Viewers can't create new drawings",
   "dashboard.viewerCannotImport": "Viewers can't import drawings",
+  "dashboard.restoredElsewhere":
+    "A drawing was restored from Trash elsewhere and was not deleted",
   "dashboard.dropFilesTitle": "Drop files to import",
   "dashboard.dropFilesDescription":
-    "Drop .excalidash files here to import them into",
+    "Drop .excalidraw, .json, .png or .svg files here to import them into",
   "dashboard.loadingDrawings": "Loading drawings",
   "dashboard.loadingMore": "Loading more...",
   "dashboard.trashEmpty": "Your trash is empty",
@@ -204,15 +219,15 @@ export const en = {
     "Are you sure you want to permanently delete this drawing? This action cannot be undone.",
   "dashboard.bulkDelete.title": "Delete Selected Drawings",
   "dashboard.bulkDelete.message":
-    "Are you sure you want to permanently delete {count} drawings? This action cannot be undone.",
+    "Are you sure you want to permanently delete {count, plural, one {# drawing} other {# drawings}}? This action cannot be undone.",
   "dashboard.bulkDelete.confirm": "Delete {count} Drawings",
   "dashboard.importFailed": "Import Failed",
   "dashboard.errors.libraryImportUnsupported":
     "Library (.excalidrawlib) imports are not supported in this build. Please import drawings (.excalidraw/.json) instead.",
-
-  // Drawing card
   "drawing.select": "Select {name}",
   "drawing.deselect": "Deselect {name}",
+  "drawing.open": "Open {name}",
+  "drawing.name": "Drawing name",
   "drawing.menu.rename": "Rename",
   "drawing.menu.moveTo": "Move to...",
   "drawing.menu.duplicate": "Duplicate",
@@ -220,9 +235,8 @@ export const en = {
   "drawing.menu.export": "Export",
   "drawing.menu.exporting": "Exporting...",
   "drawing.menu.hide": "Hide from my list",
+  "drawing.menu.unhide": "Unhide",
   "drawing.errors.exportFailed": "Failed to export drawing. Please try again.",
-
-  // Storage management
   "storage.title": "Storage Management",
   "storage.trimHistory": "Trim History",
   "storage.trimDescription": "Clean up deleted elements and unused files.",
@@ -244,14 +258,13 @@ export const en = {
   "storage.typeToConfirmPrefix": "Type",
   "storage.typeToConfirmSuffix": "to confirm:",
   "storage.trimComplete":
-    "Trim complete: {elements} elements removed, {files} files removed, {s3Objects} S3 objects deleted.",
-  "storage.orphansDeleted": "Deleted {count} orphan file(s).",
-  "storage.orphansErrors": "{count} error(s).",
+    "Trim complete: {elements, plural, one {# element} other {# elements}} removed, {files, plural, one {# file} other {# files}} removed, {s3Objects, plural, one {# S3 object} other {# S3 objects}} deleted.",
+  "storage.orphansDeleted":
+    "Deleted {count, plural, one {# orphan file} other {# orphan files}}.",
+  "storage.orphansErrors": "{count, plural, one {# error} other {# errors}}.",
   "storage.errors.loadDiff": "Failed to load file diff",
   "storage.errors.trim": "Trim failed",
   "storage.errors.delete": "Delete failed",
-
-  // Update banner
   "update.available": "Update available",
   "update.channel": "Update channel",
   "update.channelStable": "stable",
@@ -261,8 +274,6 @@ export const en = {
   "update.ignoreVersion": "Ignore this version",
   "update.ignore": "Ignore",
   "update.recheck": "Re-check now",
-
-  // Impersonation banner
   "impersonation.impersonating": "Impersonating",
   "impersonation.switchLabel": "Switch:",
   "impersonation.switchTarget": "Switch impersonation target",
@@ -271,8 +282,6 @@ export const en = {
   "impersonation.errors.loadTargets": "Failed to load impersonation targets",
   "impersonation.errors.stop": "Failed to stop impersonation",
   "impersonation.errors.switch": "Failed to switch impersonation user",
-
-  // Upload status
   "upload.title": "Uploads ({status})",
   "upload.activeCount": "{count} active",
   "upload.done": "Done",
@@ -281,8 +290,6 @@ export const en = {
   "upload.failed": "Failed",
   "upload.showStatus": "Show upload status",
   "upload.hideStatus": "Hide upload status",
-
-  // Authentication
   "auth.name": "Name",
   "auth.yourName": "Your name",
   "auth.emailAddress": "Email address",
@@ -356,8 +363,6 @@ export const en = {
   "auth.errors.loginFailed": "Login failed",
   "auth.errors.registrationFailed": "Registration failed",
   "auth.errors.signOutFailed": "Could not sign out. Please try again.",
-
-  // Authentication setup
   "authSetup.chooseTitle": "Choose Authentication Mode",
   "authSetup.confirmDisableTitle": "Keep Authentication Disabled?",
   "authSetup.existingData": "Existing data detected.",
@@ -371,8 +376,6 @@ export const en = {
     "Anyone on this network can access every drawing.",
   "authSetup.disable": "Disable Authentication",
   "authSetup.failed": "Failed to apply authentication choice",
-
-  // Password fields
   "password.newPassword": "New password",
   "password.confirmNewPassword": "Confirm new password",
   "password.confirmPassword": "Confirm password",
@@ -381,7 +384,6 @@ export const en = {
   "password.newPasswordsMismatch": "New passwords do not match",
   "password.show": "Show password",
   "password.hide": "Hide password",
-
   "password.currentPassword": "Current password",
   "password.enterCurrent": "Enter current password",
   "password.enterNew": "Enter new password",
@@ -391,8 +393,6 @@ export const en = {
   "password.signedOutAfterwards": "You will be signed out afterwards",
   "password.errors.allRequired": "All password fields are required",
   "password.errors.changeFailed": "Failed to change password",
-
-  // Profile
   "profile.resetRequired": "Password reset required",
   "profile.resetRequiredHint":
     "Change your password below before using ExcaliDash.",
@@ -413,8 +413,6 @@ export const en = {
     "Current password is required to change email",
   "profile.errors.updateName": "Failed to update name",
   "profile.errors.updateEmail": "Failed to update email",
-
-  // API keys
   "apiKeys.title": "API Keys",
   "apiKeys.subtitle": "Tokens for apps and scripts",
   "apiKeys.unavailable":
@@ -464,12 +462,12 @@ export const en = {
   "apiKeys.errors.copy": "Failed to copy token. Select and copy it manually.",
   "apiKeys.errors.nameRequired": "API key name is required",
   "apiKeys.errors.scopeRequired": "Select at least one API key scope",
-
-  // Admin
   "admin.subtitle": "Manage users and access controls",
   "admin.subtitleSingleUser": "Review this single-user deployment",
   "admin.newUser": "New user",
   "admin.role": "Role",
+  "admin.role.user": "USER",
+  "admin.role.admin": "ADMIN",
   "admin.active": "Active",
   "admin.inactive": "Inactive",
   "admin.reset": "Reset",
@@ -567,8 +565,6 @@ export const en = {
   "admin.users.generateTempPassword": "Generate a temporary password",
   "admin.users.generating": "Generating…",
   "admin.users.empty": "No users found.",
-
-  // Editor (ExcaliDash UI around the Excalidraw canvas)
   "editor.savingChanges": "Saving changes...",
   "editor.unsavedChanges": "Unsaved changes",
   "editor.unsavedChangesHint":
@@ -580,6 +576,11 @@ export const en = {
   "editor.disableAutoHide": "Disable auto-hide",
   "editor.exportDrawing": "Export drawing",
   "editor.you": "{name} (You)",
+  "editor.follow": "Follow {name}",
+  "editor.stopFollowing": "Stop following {name}",
+  "editor.defaultName": "Drawing Editor",
+  "editor.opening": "Opening drawing",
+  "editor.loadFailed": "Unable to load the editor",
   "editor.unableToOpen": "Unable to open drawing",
   "editor.backToDashboard": "Back to dashboard",
   "editor.lightMode": "Light mode",
@@ -596,7 +597,10 @@ export const en = {
   "editor.history.confirmRestore": "Confirm?",
   "editor.history.restoring": "Restoring…",
   "editor.history.restore": "Restore",
-  "editor.history.retention": "Versions are kept for 2 days",
+  "editor.history.retention":
+    "Versions are kept for {days, plural, one {# day} other {# days}}",
+  "editor.history.retentionAutomatic":
+    "Older versions are removed automatically",
   "editor.history.preview": "Historical drawing preview",
   "editor.share.title": "Share drawing",
   "editor.share.copyLink": "Copy Link",
@@ -641,6 +645,15 @@ export const en = {
   "editor.toast.saveLibraryFailed": "Failed to save library",
   "editor.toast.serverStorageChanged":
     "Drawing storage changed on the server. Reloading the editor.",
+  "editor.toast.viewOnly": "Your access changed to view only.",
+  "editor.toast.drawingGone":
+    "This drawing no longer exists. Changes can't be saved.",
+  "editor.toast.accessLost": "You no longer have access to this drawing.",
+  "editor.drop.fileFallback": "dropped file",
+  "editor.drop.unsupported": "Skipped unsupported file: {name}",
+  "editor.drop.tooLarge": "Skipped {name}: drop size limit exceeded",
+  "editor.drop.fileFailed": "Could not import {name}",
+  "editor.drop.failed": "Failed to import dropped files",
   "editor.library.confirmExternal":
     "Import library from external site?\n\n{origin}\n\nOnly continue if you trust this source.",
   "editor.library.canceled": "Library import canceled",
@@ -650,10 +663,9 @@ export const en = {
   "editor.load.failed": "Failed to load drawing",
   "editor.load.forbidden": "You do not have access to this drawing",
   "editor.load.notFound": "Drawing not found",
-
-  // Password policy
   "password.policy.mustBe": "Password must be {requirements}",
-  "password.policy.atLeastChars": "at least {count} characters",
+  "password.policy.atLeastChars":
+    "at least {count, plural, one {# character} other {# characters}}",
   "password.policy.oneUppercase": "one uppercase letter",
   "password.policy.oneLowercase": "one lowercase letter",
   "password.policy.oneNumber": "one number",
@@ -664,19 +676,23 @@ export const en = {
   "password.policy.oneLowercaseShort": "1 lowercase letter",
   "password.policy.oneNumberShort": "1 number",
   "password.policy.oneSymbolShort": "1 symbol",
-  "password.policy.tooLong": "Password must be at most {max} characters long",
-  "password.requirement.minLength": "At least {count} characters",
+  "password.policy.tooLong":
+    "Password must be at most {max, plural, one {# character} other {# characters}} long",
+  "password.requirement.minLength":
+    "At least {count, plural, one {# character} other {# characters}}",
   "password.requirement.uppercase": "One uppercase letter (A-Z)",
   "password.requirement.lowercase": "One lowercase letter (a-z)",
   "password.requirement.number": "One number (0-9)",
   "password.requirement.symbol": "One symbol",
-
-  // Import & upload
   "import.defaultName": "Imported Drawing",
   "import.defaultNameNumbered": "Imported Drawing {number}",
   "import.errors.noSupportedFiles": "No supported files found.",
   "import.errors.invalidFileStructure": "Invalid file structure: {name}",
   "import.errors.uploadFailed": "Upload failed",
+  "import.errors.noEmbeddedScene":
+    "{name} does not contain an embedded Excalidraw scene",
+  "import.errors.unreadableImageScene":
+    "The Excalidraw scene in {name} could not be read",
   "import.errors.legacyNoDrawings": "Legacy export JSON contains no drawings.",
   "import.errors.invalidLegacyDrawing":
     "drawing {number}: Invalid structure (missing elements/appState)",
@@ -691,4 +707,4 @@ export const en = {
 } as const;
 
 export type TranslationKey = keyof typeof en;
-export type LocaleMessages = Partial<Record<TranslationKey, string>>;
+export type LocaleMessages = Record<TranslationKey, string>;

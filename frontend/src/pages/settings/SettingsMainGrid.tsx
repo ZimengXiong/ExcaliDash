@@ -21,12 +21,7 @@ import {
   settingsPrimaryButtonClass,
 } from "./SettingsRow";
 import { useLocale } from "../../context/useLocale";
-import {
-  localeForLanguageCode,
-  LOCALE_LANGUAGE_CODES,
-  LOCALE_LABELS,
-  SUPPORTED_LOCALES,
-} from "../../i18n";
+import { localeForLanguageCode, LOCALES, SUPPORTED_LOCALES } from "../../i18n";
 import {
   MIN_IMAGE_COMPRESSION_THRESHOLD_MB,
   MAX_IMAGE_COMPRESSION_THRESHOLD_MB,
@@ -91,15 +86,15 @@ export const SettingsMainGrid = ({
         <PlayfulSelect
           ariaLabel={t("settings.language")}
           value={
-            selectedLocale ? LOCALE_LANGUAGE_CODES[selectedLocale] : language
+            selectedLocale ? LOCALES[selectedLocale].languageCode : language
           }
           onChange={setLanguage}
           align="right"
           portal
           options={[
             ...SUPPORTED_LOCALES.map((locale) => ({
-              value: LOCALE_LANGUAGE_CODES[locale],
-              label: LOCALE_LABELS[locale],
+              value: LOCALES[locale].languageCode,
+              label: LOCALES[locale].label,
             })),
             ...(!selectedLocale
               ? [
@@ -121,12 +116,16 @@ export const SettingsMainGrid = ({
         title={t("settings.appearance")}
         description={
           themePreference === "system"
-            ? `Following your system (${theme})`
+            ? t(
+                theme === "dark"
+                  ? "settings.followingSystemDark"
+                  : "settings.followingSystemLight",
+              )
             : undefined
         }
       >
         <PlayfulSelect
-          ariaLabel="Theme"
+          ariaLabel={t("settings.theme")}
           value={themePreference}
           onChange={(value) =>
             onThemePreferenceChange(
@@ -134,9 +133,21 @@ export const SettingsMainGrid = ({
             )
           }
           options={[
-            { value: "light", label: "Light", icon: <Sun size={14} /> },
-            { value: "dark", label: "Dark", icon: <Moon size={14} /> },
-            { value: "system", label: "System", icon: <Monitor size={14} /> },
+            {
+              value: "light",
+              label: t("settings.theme.light"),
+              icon: <Sun size={14} />,
+            },
+            {
+              value: "dark",
+              label: t("settings.theme.dark"),
+              icon: <Moon size={14} />,
+            },
+            {
+              value: "system",
+              label: t("settings.theme.system"),
+              icon: <Monitor size={14} />,
+            },
           ]}
         />
       </SettingsRow>
@@ -174,13 +185,13 @@ export const SettingsMainGrid = ({
       <SettingsRow
         icon={<CopyPlus size={20} />}
         tileClassName="border-black bg-rose-400 text-black dark:border-neutral-700 dark:bg-rose-400 dark:text-black"
-        title="Append dropped drawings"
-        description="Add to the open drawing instead of replacing it."
+        title={t("settings.appendDropped")}
+        description={t("settings.appendDroppedDescription")}
       >
         <PlayfulSwitch
           checked={appendDroppedDrawings}
           onChange={onAppendDroppedDrawingsChange}
-          ariaLabel="Toggle appending dropped drawings"
+          ariaLabel={t("settings.toggleAppendDropped")}
         />
       </SettingsRow>
 

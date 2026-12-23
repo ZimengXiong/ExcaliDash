@@ -355,15 +355,15 @@ export const useEditorPersistence = ({
           if (isCurrent() && canEditRef.current) {
             canEditRef.current = false;
             onReadOnly?.();
-            toast.info("Your access changed to view only.");
+            toast.info(translateCurrent("editor.toast.viewOnly"));
           }
           throw new DrawingAccessLostError(true);
         }
         if (access === "gone" || (access === null && status === 404)) {
           toast.error(
             status === 404
-              ? "This drawing no longer exists. Changes can't be saved."
-              : "You no longer have access to this drawing.",
+              ? translateCurrent("editor.toast.drawingGone")
+              : translateCurrent("editor.toast.accessLost"),
           );
           throw new DrawingAccessLostError(false);
         }

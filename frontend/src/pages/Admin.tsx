@@ -23,6 +23,7 @@ import {
   USER_KEY,
 } from "../utils/impersonation";
 import { useLocale } from "../context/useLocale";
+import { translateCurrent } from "../i18n";
 export const Admin: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useLocale();
@@ -74,7 +75,9 @@ export const Admin: React.FC = () => {
       const response = await api.api.get<{ users: AdminUser[] }>("/auth/users");
       setUsers(response.data.users || []);
     } catch (err: unknown) {
-      setError(getApiErrorMessage(err, t("admin.errors.loadUsers")));
+      setError(
+        getApiErrorMessage(err, translateCurrent("admin.errors.loadUsers")),
+      );
     } finally {
       setLoadingUsers(false);
     }

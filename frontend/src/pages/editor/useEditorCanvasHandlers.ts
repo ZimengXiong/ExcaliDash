@@ -8,6 +8,7 @@ import {
   viewportCoordsToSceneCoords,
 } from "@excalidraw/excalidraw";
 import { toast } from "sonner";
+import { translateCurrent } from "../../i18n";
 import {
   createDroppedId,
   type DroppedImageData,
@@ -360,18 +361,19 @@ export const useEditorCanvasHandlers = ({
         const sceneBudget = { remaining: MAX_DROP_BYTES };
         for (const file of allDroppedFiles) {
           if (!stillOnDrawing()) return;
-          const name = file.name || "dropped file";
+          const name =
+            file.name || translateCurrent("editor.drop.fileFallback");
           const isSceneCandidate =
             appendScenes && mayContainExcalidrawScene(file);
           if (!isSceneCandidate && !isSupportedDroppedImageFile(file)) {
-            toast.error(`Skipped unsupported file: ${name}`);
+            toast.error(translateCurrent("editor.drop.unsupported", { name }));
             continue;
           }
           if (
             file.size > MAX_DROP_FILE_BYTES ||
             inputBytes + file.size > MAX_DROP_BYTES
           ) {
-            toast.error(`Skipped ${name}: drop size limit exceeded`);
+            toast.error(translateCurrent("editor.drop.tooLarge", { name }));
             continue;
           }
           inputBytes += file.size;
@@ -402,13 +404,13 @@ export const useEditorCanvasHandlers = ({
             if (item) items.push(item);
           } catch (error) {
             console.error("[Editor] Failed to import dropped file", error);
-            toast.error(`Could not import ${name}`);
+            toast.error(translateCurrent("editor.drop.fileFailed", { name }));
           }
         }
         if (stillOnDrawing()) insertDroppedItems(items, dropPoint);
       } catch (err) {
         console.error("[Editor] Failed to import dropped files", err);
-        toast.error("Failed to import dropped files");
+        toast.error(translateCurrent("editor.drop.failed"));
       }
     },
     [

@@ -47,6 +47,7 @@ let dom: JSDOM;
 let container: HTMLElement;
 let root: ReturnType<typeof createRoot>;
 let settings: any;
+let i18n: Record<string, any>;
 let useLoginRateLimitSettings: any;
 
 beforeEach(() => {
@@ -63,12 +64,21 @@ beforeEach(() => {
     data: { config: payload },
   }));
   api.post.mockResolvedValue({ data: { ok: true } });
+  const { en } = loadFrontendModule("i18n/locales/en.ts", {});
+  i18n = loadFrontendModule("i18n/index.ts", {
+    "./locales/en": { en },
+    "./registry": {
+      LOCALES: { en: {} },
+      getLocaleResources: () => ({ messages: en }),
+    },
+  });
   ({ useLoginRateLimitSettings } = loadFrontendModule(
     "pages/admin/useLoginRateLimitSettings.ts",
     {
       "react-router-dom": router,
       sonner: { toast },
       "../../api": { api, isAxiosError: () => false },
+      "../../i18n": i18n,
     },
   ));
 });
@@ -109,6 +119,10 @@ const renderAdmin = async (
       useAuth: () => ({ authEnabled, user: { id: "admin", role } }),
     },
     "../api": { api },
+    "../i18n": i18n,
+    "../context/useLocale": {
+      useLocale: () => ({ t: i18n.translateCurrent }),
+    },
     sonner: { Toaster: Empty },
     "../utils/passwordPolicy": { getPasswordPolicy: () => ({}) },
     "../utils/getApiErrorMessage": { getApiErrorMessage: () => "error" },

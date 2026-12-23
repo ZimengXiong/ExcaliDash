@@ -293,10 +293,8 @@ export const HistoryPanel: React.FC<Props> = ({
         <div className="border-t-2 border-slate-100 px-4 py-3 dark:border-neutral-800">
           <p className="text-center text-xs font-semibold text-slate-400 dark:text-neutral-500">
             {retentionDays === null
-              ? "Older versions are removed automatically"
-              : `Versions are kept for ${retentionDays} ${
-                  retentionDays === 1 ? "day" : "days"
-                }`}
+              ? t("editor.history.retentionAutomatic")
+              : t("editor.history.retention", { days: retentionDays })}
           </p>
         </div>
       </div>

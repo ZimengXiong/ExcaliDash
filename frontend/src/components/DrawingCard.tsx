@@ -210,7 +210,9 @@ export const DrawingCard = memo(function DrawingCard({
           onClick={(e) => !isTrash && onClick(drawing, e)}
           role={isTrash ? undefined : "button"}
           tabIndex={isTrash ? undefined : 0}
-          aria-label={isTrash ? undefined : `Open ${drawing.name}`}
+          aria-label={
+            isTrash ? undefined : t("drawing.open", { name: drawing.name })
+          }
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
@@ -253,7 +255,7 @@ export const DrawingCard = memo(function DrawingCard({
                 onMouseDown={(e) => e.stopPropagation()}
               >
                 <InlineEditInput
-                  aria-label="Drawing name"
+                  aria-label={t("drawing.name")}
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   onCommit={handleRenameCommit}

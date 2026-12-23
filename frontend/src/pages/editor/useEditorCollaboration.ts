@@ -319,7 +319,7 @@ export const useEditorCollaboration = ({
             if (cancelled) return;
             if (drawing.accessLevel === "view") {
               onReadOnly?.();
-              toast.info("Your access changed to view only.");
+              toast.info(translateCurrent("editor.toast.viewOnly"));
             }
           })
           .catch((error) => {
@@ -343,7 +343,7 @@ export const useEditorCollaboration = ({
         if (cancelled || payload?.drawingId !== drawingId) return;
         if (payload.accessLevel === "view") {
           onReadOnly?.();
-          toast.info("Your access changed to view only.");
+          toast.info(translateCurrent("editor.toast.viewOnly"));
         } else if (payload.accessLevel === "none") {
           // Lock the canvas at once; the access-denied route follows. The
           // server's accompanying `error` event carries the user-facing toast.

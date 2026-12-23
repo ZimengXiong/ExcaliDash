@@ -206,10 +206,14 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
             value={role}
             onChange={(value) => setRole(value as "ADMIN" | "USER")}
             options={[
-              { value: "USER", label: "USER", icon: <User size={14} /> },
+              {
+                value: "USER",
+                label: t("admin.role.user"),
+                icon: <User size={14} />,
+              },
               {
                 value: "ADMIN",
-                label: "ADMIN",
+                label: t("admin.role.admin"),
                 icon: <ShieldCheck size={14} />,
               },
             ]}

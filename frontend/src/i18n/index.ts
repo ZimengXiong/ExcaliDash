@@ -1,45 +1,21 @@
-import { en, type LocaleMessages, type TranslationKey } from "./locales/en";
-import { fr } from "./locales/fr";
-import { zhCN } from "./locales/zh-CN";
+import { en, type TranslationKey } from "./locales/en";
+import { getLocaleResources, LOCALES, type Locale } from "./registry";
 
-export type { TranslationKey };
+export type { Locale, TranslationKey };
+export { isLocaleLoaded, loadLocale, LOCALES } from "./registry";
 
-const messages = {
-  en,
-  fr,
-  "zh-CN": zhCN,
-} satisfies Record<string, LocaleMessages>;
-
-export type Locale = keyof typeof messages;
 export type TranslationParams = Record<string, string | number>;
 
 export const DEFAULT_LOCALE: Locale = "en";
-export const SUPPORTED_LOCALES = Object.keys(messages) as Locale[];
+export const SUPPORTED_LOCALES = Object.keys(LOCALES) as Locale[];
 
-// Each language is labelled in its own script so users can always find it.
-export const LOCALE_LABELS: Record<Locale, string> = {
-  en: "English",
-  fr: "Français",
-  "zh-CN": "简体中文",
-};
-
-// Code stored in the "language" preference, which the Excalidraw editor also
-// reads. Excalidraw only knows some languages by a region code ("fr-FR").
-export const LOCALE_LANGUAGE_CODES: Record<Locale, string> = {
-  en: "en",
-  fr: "fr-FR",
-  "zh-CN": "zh-CN",
-};
-
-// The locale whose stored code is `value`, if any ("fr-FR" or "fr" -> "fr").
 export const localeForLanguageCode = (value: string): Locale | undefined =>
   SUPPORTED_LOCALES.find(
-    (locale) => locale === value || LOCALE_LANGUAGE_CODES[locale] === value,
+    (locale) => locale === value || LOCALES[locale].languageCode === value,
   );
 
 const languagePrefix = (value: string) => value.toLowerCase().split("-")[0];
 
-// Exact match first ("zh-CN"), then same base language ("zh-TW" -> "zh-CN").
 export const resolveLocale = (value: string | null | undefined): Locale => {
   if (!value) return DEFAULT_LOCALE;
   const exact = SUPPORTED_LOCALES.find(
@@ -53,25 +29,54 @@ export const resolveLocale = (value: string | null | undefined): Locale => {
   );
 };
 
-// Replaces `{name}` placeholders; unknown placeholders are left untouched.
-const interpolate = (template: string, params?: TranslationParams) =>
-  params
-    ? template.replace(/\{(\w+)\}/g, (match, name: string) =>
-        name in params ? String(params[name]) : match,
-      )
-    : template;
+const PLURAL_PATTERN = /\{(\w+), plural,((?:\s*\w+ \{[^{}]*\})+)\s*\}/g;
+const PLURAL_FORM_PATTERN = /(\w+) \{([^{}]*)\}/g;
+const pluralRules = new Map<Locale, Intl.PluralRules>();
+
+const pluralRulesFor = (locale: Locale) => {
+  let rules = pluralRules.get(locale);
+  if (!rules) {
+    rules = new Intl.PluralRules(locale);
+    pluralRules.set(locale, rules);
+  }
+  return rules;
+};
+
+const interpolate = (
+  locale: Locale,
+  template: string,
+  params?: TranslationParams,
+) => {
+  if (!params) return template;
+  return template
+    .replace(PLURAL_PATTERN, (match, name: string, source: string) => {
+      if (!(name in params)) return match;
+      const forms = new Map(
+        Array.from(source.matchAll(PLURAL_FORM_PATTERN), (form) => [
+          form[1],
+          form[2],
+        ]),
+      );
+      const category = pluralRulesFor(locale).select(Number(params[name]));
+      const text = forms.get(category) ?? forms.get("other") ?? "";
+      return text.replaceAll("#", String(params[name]));
+    })
+    .replace(/\{(\w+)\}/g, (match, name: string) =>
+      name in params ? String(params[name]) : match,
+    );
+};
 
 export const translate = (
   locale: Locale,
   key: TranslationKey,
   params?: TranslationParams,
 ): string => {
-  const localized: LocaleMessages = messages[locale];
-  return interpolate(localized[key] ?? en[key], params);
+  const messages = getLocaleResources(locale)?.messages;
+  return messages
+    ? interpolate(locale, messages[key], params)
+    : interpolate(DEFAULT_LOCALE, en[key], params);
 };
 
-// For code outside the React tree (contexts mounted above LocaleProvider,
-// plain utilities). LocaleProvider keeps the active locale in sync.
 let currentLocale: Locale = DEFAULT_LOCALE;
 
 export const setCurrentLocale = (locale: Locale) => {

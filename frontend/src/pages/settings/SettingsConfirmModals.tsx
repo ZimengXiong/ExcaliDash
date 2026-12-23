@@ -261,7 +261,7 @@ export const SettingsConfirmModals = ({
                 ),
               }) +
               (backupImportConfirmation.info.missingImages
-                ? ` This recovery copy is incomplete: ${backupImportConfirmation.info.missingImages} image(s) have no stored bytes and cannot be restored.`
+                ? ` ${t("settings.backup.missingImages", { count: backupImportConfirmation.info.missingImages })}`
                 : "")
             : t("settings.backup.confirmMessageGeneric")
         }
@@ -326,14 +326,16 @@ export const SettingsConfirmModals = ({
         isOpen={backupExportDialog.isOpen}
         title={
           backupExportDialog.recovered
-            ? "Recovery Copy Exported"
-            : "Backup Export Failed"
+            ? t("settings.backup.recoveredTitle")
+            : t("settings.backup.exportFailedTitle")
         }
         message={backupExportDialog.message}
         confirmText={
-          backupExportDialog.canRecover ? "Export Recovery Copy" : "OK"
+          backupExportDialog.canRecover
+            ? t("settings.backup.exportRecovery")
+            : t("common.ok")
         }
-        cancelText="Cancel"
+        cancelText={t("common.cancel")}
         showCancel={backupExportDialog.canRecover}
         isDangerous={false}
         onConfirm={

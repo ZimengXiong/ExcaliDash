@@ -14,6 +14,8 @@ import { PreferencesProvider } from "./context/PreferencesContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { Loader2 } from "lucide-react";
 import { LocaleProvider } from "./context/LocaleProvider";
+import { translateCurrent } from "./i18n";
+import { useLocale } from "./context/useLocale";
 import { preloadEditor, resetEditorModule } from "./editorRoute";
 
 const Dashboard = lazy(() =>
@@ -87,14 +89,14 @@ class EditorLoadBoundary extends Component<
         role="alert"
       >
         <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-          Unable to load the editor
+          {translateCurrent("editor.loadFailed")}
         </h2>
         <button
           type="button"
           onClick={this.retry}
           className="ui-button-secondary px-4"
         >
-          Retry
+          {translateCurrent("common.retry")}
         </button>
       </div>
     );
@@ -111,6 +113,7 @@ const EditorRoute = () => {
 };
 
 const EditorRouteContent = () => {
+  const { t } = useLocale();
   const { state } = useLocation();
   const drawingName =
     typeof state?.drawingName === "string" ? state.drawingName : null;
@@ -120,7 +123,7 @@ const EditorRouteContent = () => {
         <div
           className="min-h-screen bg-slate-50 dark:bg-neutral-950 flex flex-col items-center justify-center gap-3"
           role="status"
-          aria-label="Opening drawing"
+          aria-label={t("editor.opening")}
         >
           <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
           {drawingName && <span className="text-sm">{drawingName}</span>}

@@ -98,12 +98,12 @@ export const UsersTable: React.FC<UsersTableProps> = ({
                       options={[
                         {
                           value: "USER",
-                          label: "USER",
+                          label: t("admin.role.user"),
                           icon: <User size={13} />,
                         },
                         {
                           value: "ADMIN",
-                          label: "ADMIN",
+                          label: t("admin.role.admin"),
                           icon: <ShieldCheck size={13} />,
                         },
                       ]}
