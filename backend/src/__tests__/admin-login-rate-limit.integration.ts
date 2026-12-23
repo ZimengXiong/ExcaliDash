@@ -124,6 +124,7 @@ const renderAdmin = async (
       useLocale: () => ({ t: i18n.translateCurrent }),
     },
     sonner: { Toaster: Empty },
+    "../components/AppToaster": { AppToaster: Empty },
     "../utils/passwordPolicy": { getPasswordPolicy: () => ({}) },
     "../utils/getApiErrorMessage": { getApiErrorMessage: () => "error" },
     "./admin/AccessControlCard": { AccessControlCard: Empty },
