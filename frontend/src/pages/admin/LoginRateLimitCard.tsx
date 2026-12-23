@@ -62,7 +62,6 @@ export const LoginRateLimitCard: React.FC<LoginRateLimitCardProps> = ({
         icon={<Timer size={20} />}
         tileClassName="bg-amber-400"
         title={t("admin.rateLimit.title")}
-        subtitle={t("admin.rateLimit.subtitle")}
       >
         <span className="ui-field-label">
           {loading
@@ -74,11 +73,7 @@ export const LoginRateLimitCard: React.FC<LoginRateLimitCardProps> = ({
       <SettingsCard>
         <SettingsRow
           title={t("admin.rateLimit.rowTitle")}
-          description={
-            enabled
-              ? t("admin.rateLimit.active")
-              : t("admin.rateLimit.inactive")
-          }
+          description={enabled ? undefined : t("admin.rateLimit.inactive")}
         >
           <PlayfulSwitch
             checked={enabled}
@@ -87,10 +82,7 @@ export const LoginRateLimitCard: React.FC<LoginRateLimitCardProps> = ({
           />
         </SettingsRow>
 
-        <SettingsRow
-          title={t("admin.rateLimit.attempts")}
-          description={t("admin.rateLimit.attemptsDescription")}
-        >
+        <SettingsRow title={t("admin.rateLimit.attempts")}>
           <input
             type="number"
             min={1}
@@ -117,10 +109,7 @@ export const LoginRateLimitCard: React.FC<LoginRateLimitCardProps> = ({
           </span>
         </SettingsRow>
 
-        <SettingsRow
-          title={t("admin.rateLimit.resetLockout")}
-          description={t("admin.rateLimit.resetLockoutDescription")}
-        >
+        <SettingsRow title={t("admin.rateLimit.resetLockout")}>
           <input
             list="admin-user-identifiers"
             aria-label={t("admin.rateLimit.accountToUnlock")}

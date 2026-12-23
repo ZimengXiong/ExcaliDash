@@ -173,13 +173,11 @@ export const ApiKeysCard: React.FC<Props> = ({ disabled, onSuccess }) => {
         icon={<KeyRound size={20} />}
         tileClassName="bg-emerald-400"
         title={t("apiKeys.title")}
-        subtitle={t("apiKeys.subtitle")}
       />
 
       {disabled ? (
         <div className="ui-alert-warning">
           <p className="font-bold">{t("apiKeys.unavailable")}</p>
-          <p className="mt-0.5 text-xs">{t("apiKeys.unavailableHint")}</p>
         </div>
       ) : (
         <>
@@ -237,9 +235,6 @@ export const ApiKeysCard: React.FC<Props> = ({ disabled, onSuccess }) => {
                   >
                     {t("apiKeys.nameLabel")}
                   </label>
-                  <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-neutral-400">
-                    {t("apiKeys.nameExample")}
-                  </p>
                 </div>
                 <input
                   id="apiKeyName"

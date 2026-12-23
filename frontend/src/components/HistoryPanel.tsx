@@ -217,9 +217,6 @@ export const HistoryPanel: React.FC<Props> = ({
               <span className="text-sm font-semibold">
                 {t("editor.history.empty")}
               </span>
-              <span className="text-center text-xs font-medium">
-                {t("editor.history.emptyHint")}
-              </span>
             </div>
           ) : (
             <div className="divide-y divide-slate-100 dark:divide-neutral-800">

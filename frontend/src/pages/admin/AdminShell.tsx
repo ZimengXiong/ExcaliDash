@@ -17,14 +17,9 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
 }) => {
   const { t } = useLocale();
   return (
-    <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-6 sm:mb-8 min-w-0">
+    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 sm:mb-8 min-w-0">
       <div className="min-w-0">
-        <h1 className="ui-page-title !mb-2">{t("sidebar.admin")}</h1>
-        <p className="pl-1 text-sm font-medium text-slate-600 dark:text-neutral-400">
-          {showUserActions
-            ? t("admin.subtitle")
-            : t("admin.subtitleSingleUser")}
-        </p>
+        <h1 className="ui-page-title !mb-0">{t("sidebar.admin")}</h1>
       </div>
       {showUserActions ? (
         <div className="flex shrink-0 flex-wrap items-center gap-2 md:justify-end">

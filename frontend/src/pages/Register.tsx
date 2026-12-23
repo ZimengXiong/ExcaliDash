@@ -153,18 +153,14 @@ export const Register: React.FC = () => {
               ? t("auth.register.bootstrapTitle")
               : t("auth.register.title")}
           </h2>
-          <p className="auth-subtitle">
-            {bootstrapRequired ? (
-              <span>{t("auth.register.bootstrapSubtitle")}</span>
-            ) : (
-              <>
-                {t("auth.login.or")}{" "}
-                <Link to="/login" className="ui-link">
-                  {t("auth.register.signInLink")}
-                </Link>
-              </>
-            )}
-          </p>
+          {!bootstrapRequired && (
+            <p className="auth-subtitle">
+              {t("auth.login.or")}{" "}
+              <Link to="/login" className="ui-link">
+                {t("auth.register.signInLink")}
+              </Link>
+            </p>
+          )}
         </div>
         <form className="auth-panel" onSubmit={handleSubmit}>
           {bootstrapRequired && (

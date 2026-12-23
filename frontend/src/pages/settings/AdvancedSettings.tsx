@@ -161,11 +161,9 @@ export const AdvancedSettings = ({
           description={
             isManagedAuthMode
               ? t("settings.authManaged", { mode: authMode ?? "" })
-              : authEnabled
-                ? user?.role === "ADMIN"
-                  ? t("settings.multiUserEnabled")
-                  : t("settings.onlyAdminsCanDisable")
-                : t("settings.singleUserMode")
+              : authEnabled && user?.role !== "ADMIN"
+                ? t("settings.onlyAdminsCanDisable")
+                : undefined
           }
         >
           <button

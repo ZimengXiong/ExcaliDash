@@ -165,11 +165,11 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
               ? t("admin.createUser.oidcInvite")
               : t("admin.createUser.localAccount")}
           </button>
-          <p className="mt-1.5 text-xs font-medium text-slate-500 dark:text-neutral-400">
-            {oidcOnly
-              ? t("admin.createUser.oidcInviteHint")
-              : t("admin.createUser.localAccountHint")}
-          </p>
+          {oidcOnly ? (
+            <p className="mt-1.5 text-xs font-medium text-slate-500 dark:text-neutral-400">
+              {t("admin.createUser.oidcInviteHint")}
+            </p>
+          ) : null}
         </div>
         {!oidcOnly && (
           <div>

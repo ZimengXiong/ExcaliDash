@@ -30,26 +30,19 @@ export const fr: LocaleMessages = {
   "settings.theme.light": "Clair",
   "settings.theme.dark": "Sombre",
   "settings.theme.system": "Système",
-  "settings.followingSystemLight": "Suit votre système (clair)",
-  "settings.followingSystemDark": "Suit votre système (sombre)",
   "settings.autoHideHeader": "Masquer automatiquement l'en-tête de l'éditeur",
-  "settings.hideByDefault": "Masqué par défaut",
-  "settings.keepVisibleByDefault": "Visible par défaut",
   "settings.toggleAutoHideHeader":
     "Activer/désactiver le masquage automatique de l'en-tête de l'éditeur",
   "settings.compactSidebar": "Barre latérale compacte",
-  "settings.compactSidebarDescription":
-    "Regrouper les actions du compte dans le menu de l'avatar",
+  "settings.compactSidebarDescription": "Actions du compte dans l'avatar",
   "settings.toggleCompactSidebar":
     "Activer/désactiver la barre latérale compacte",
   "settings.appendDropped": "Ajouter les dessins déposés",
-  "settings.appendDroppedDescription":
-    "Les ajouter au dessin ouvert au lieu de le remplacer.",
+  "settings.appendDroppedDescription": "Ajouter sans remplacer",
   "settings.toggleAppendDropped":
     "Activer/désactiver l'ajout des dessins déposés",
   "settings.defaultStyle.title": "Style par défaut des nouvelles formes",
-  "settings.defaultStyle.description":
-    "Les dessins avec leur propre style par défaut gardent le leur.",
+  "settings.defaultStyle.description": "Priorité aux réglages du tableau",
   "settings.defaultStyle.reset": "Rétablir le style de l'application",
   "settings.defaultStyle.stroke": "Trait",
   "settings.defaultStyle.customStroke": "Trait personnalisé",
@@ -80,21 +73,17 @@ export const fr: LocaleMessages = {
   "settings.defaultStyle.code": "Code",
   "settings.defaultStyle.fontSize": "Taille de la police",
   "settings.optimizedImages": "Images optimisées",
-  "settings.compressImagesOver":
-    "Compresser les images de plus de {size}\u00A0Mo",
+  "settings.compressImagesOver": "Compresser au-delà de {size}\u00A0Mo",
   "settings.megabytes": "Mo",
-  "settings.originalQuality": "Qualité d'origine",
   "settings.compressionThreshold": "Seuil de compression des images en Mo",
   "settings.toggleImageOptimization":
     "Activer/désactiver l'optimisation des images",
   "settings.exportBackup": "Exporter une sauvegarde",
   "settings.advanced": "Avancé",
   "settings.importBackup": "Importer une sauvegarde",
-  "settings.importBackupDescription":
-    "Fusionner une sauvegarde .excalidash dans votre compte",
+  "settings.importBackupDescription": "Fusionner un fichier .excalidash",
   "settings.legacyImport": "Import d'anciens formats",
-  "settings.legacyImportDescription":
-    "Importer des fichiers .excalidraw, JSON, ZIP ou une ancienne base SQLite",
+  "settings.legacyImportDescription": ".excalidraw, JSON, ZIP ou SQLite",
   "settings.verifying": "Vérification…",
   "settings.chooseFile": "Choisir un fichier",
   "settings.chooseFiles": "Choisir des fichiers",
@@ -107,10 +96,8 @@ export const fr: LocaleMessages = {
   "settings.authOn": "Authentification activée",
   "settings.authOff": "Authentification désactivée",
   "settings.authManaged": "Géré par AUTH_MODE={mode}",
-  "settings.multiUserEnabled": "Connexion multi-utilisateur activée",
   "settings.onlyAdminsCanDisable":
     "Seuls les administrateurs peuvent la désactiver",
-  "settings.singleUserMode": "Mode mono-utilisateur",
   "settings.enable": "Activer",
   "settings.disable": "Désactiver",
   "settings.enabling": "Activation…",
@@ -129,8 +116,7 @@ export const fr: LocaleMessages = {
   "settings.update.prerelease": "Préversion",
   "settings.update.check": "Vérifier",
   "settings.legacyDb.title": "Fusionner l'ancienne base de données\u202F?",
-  "settings.legacyDb.description":
-    "Fusionne les anciennes données dans votre compte sans écraser la base du serveur.",
+  "settings.legacyDb.description": "Fusionne dans votre compte sans écraser.",
   "settings.legacyDb.drawings": "Dessins\u00A0: {count}",
   "settings.legacyDb.collections": "Collections\u00A0: {count}",
   "settings.legacyDb.legacyMigration": "Migration de l'ancienne base\u00A0:",
@@ -141,16 +127,12 @@ export const fr: LocaleMessages = {
   "settings.authToggle.enableTitle": "Activer l'authentification\u202F?",
   "settings.authToggle.disableTitle": "Désactiver l'authentification\u202F?",
   "settings.authToggle.enableMessage":
-    "Tout le monde devra se connecter. Vous créerez un compte admin juste après.",
-  "settings.authToggle.disableMessage":
-    "Désactive la connexion pour tout le monde sur ce serveur.",
-  "settings.authToggle.recommendation":
-    "À ne désactiver que sur un réseau privé.",
+    "Connexion requise. Créez ensuite un admin.",
+  "settings.authToggle.disableMessage": "Désactive la connexion pour tous.",
+  "settings.authToggle.recommendation": "Réseau privé uniquement.",
   "settings.authFinal.title": "Désactiver l'authentification\u202F?",
   "settings.authFinal.message":
-    "Toute personne ayant accès à cette URL peut tout voir et modifier — et même la réactiver pour vous bloquer.",
-  "settings.authFinal.trustedOnly":
-    "À faire uniquement sur un réseau de confiance.",
+    "Toute personne avec cette URL peut voir, modifier ou vous verrouiller.",
   "settings.authFinal.keepEnabled": "Garder activée",
   "settings.backup.confirmTitle": "Importer la sauvegarde\u202F?",
   "settings.backup.confirmMessage":
@@ -161,30 +143,27 @@ export const fr: LocaleMessages = {
     "Fusionner cette sauvegarde dans votre compte\u202F?",
   "settings.backup.import": "Importer",
   "settings.backup.importedTitle": "Sauvegarde importée",
-  "settings.backup.importedMessage": "La sauvegarde a bien été importée.",
+  "settings.backup.importedMessage": "Fusionnée dans votre compte.",
   "settings.backup.failedTitle": "Échec de l'import de la sauvegarde",
   "settings.backup.exportFailedTitle": "Échec de l'export de la sauvegarde",
   "settings.backup.exportRecovery": "Exporter une copie de récupération",
   "settings.backup.recoveredTitle": "Copie de récupération exportée",
   "settings.backup.recoveredMessage":
-    "Sauvegarde incomplète téléchargée avec {count, plural, one {# image manquante} other {# images manquantes}}. Vos dessins, l'historique et les autres images ont été conservés.",
+    "Sauvegarde incomplète enregistrée avec {count, plural, one {# image manquante} other {# images manquantes}}.",
   "settings.backup.exportedTitle": "Sauvegarde exportée",
   "settings.backup.importLimit":
-    "Cette sauvegarde est trop volumineuse pour ce serveur. Augmentez {variable} et réessayez.",
+    "Trop volumineuse. Augmentez {variable} et réessayez.",
   "settings.errors.checkUpdates": "Impossible de vérifier les mises à jour",
   "settings.errors.updateAuth":
     "Impossible de modifier le paramètre d'authentification",
   "settings.errors.exportBackup":
     "Impossible d'exporter la sauvegarde. Veuillez réessayer.",
   "settings.errors.excalidashRequired": "Choisir un fichier .excalidash.",
-  "settings.errors.verifyBackup": "Impossible de vérifier cette sauvegarde.",
-  "settings.errors.verifyLegacyDb":
-    "Impossible de vérifier cette base de données.",
-  "settings.errors.legacyDbSeparately":
-    "Importer les bases de données à part, sans autres fichiers.",
-  "settings.errors.importLegacyDb":
-    "Impossible d'importer cette base de données.",
-  "settings.errors.importBackup": "Impossible d'importer cette sauvegarde.",
+  "settings.errors.verifyBackup": "Fichier de sauvegarde invalide.",
+  "settings.errors.verifyLegacyDb": "Base de données invalide.",
+  "settings.errors.legacyDbSeparately": "Importez les bases séparément.",
+  "settings.errors.importLegacyDb": "Échec de l'import de la base.",
+  "settings.errors.importBackup": "Échec de l'import de la sauvegarde.",
   "common.loading": "Chargement…",
   "common.updating": "Mise à jour…",
   "common.copy": "Copier",
@@ -258,29 +237,26 @@ export const fr: LocaleMessages = {
     "Les lecteurs ne peuvent pas créer de dessins",
   "dashboard.viewerCannotImport":
     "Les lecteurs ne peuvent pas importer de dessins",
-  "dashboard.restoredElsewhere":
-    "Un dessin a été restauré dans un autre onglet et n'a pas été supprimé.",
+  "dashboard.restoredElsewhere": "Restauré ailleurs\u00A0; non supprimé.",
   "dashboard.dropFilesTitle": "Déposer des fichiers pour les importer",
-  "dashboard.dropFilesDescription":
-    "Déposer des fichiers .excalidraw, .json, .png ou .svg ici pour les importer dans",
+  "dashboard.dropFilesDescription": ".excalidraw, .json, .png ou .svg dans",
   "dashboard.loadingDrawings": "Chargement des dessins",
   "dashboard.loadingMore": "Chargement de la suite…",
-  "dashboard.trashEmpty": "Votre corbeille est vide",
+  "dashboard.trashEmpty": "Corbeille vide",
   "dashboard.noDrawings": "Aucun dessin trouvé",
   "dashboard.noResults": "Aucun résultat pour «\u00A0{search}\u00A0»",
-  "dashboard.getStarted": "Créer un nouveau dessin pour commencer\u202F!",
   "dashboard.clearSearch": "Effacer la recherche",
   "dashboard.deleteDrawing.title": "Supprimer le dessin",
   "dashboard.deleteDrawing.message":
-    "Supprimer définitivement ce dessin\u202F? Action irréversible.",
+    "Supprimer définitivement\u202F? Action irréversible.",
   "dashboard.bulkDelete.title": "Supprimer les dessins sélectionnés",
   "dashboard.bulkDelete.message":
-    "Supprimer définitivement {count, plural, one {# dessin} other {# dessins}}\u202F? Action irréversible.",
+    "Supprimer {count, plural, one {# dessin} other {# dessins}} définitivement\u202F? Action irréversible.",
   "dashboard.bulkDelete.confirm":
     "Supprimer {count, plural, one {# dessin} other {# dessins}}",
   "dashboard.importFailed": "Échec de l'import",
   "dashboard.errors.libraryImportUnsupported":
-    "L'import de fichiers .excalidrawlib n'est pas encore pris en charge. Importez plutôt des dessins .excalidraw ou .json.",
+    ".excalidrawlib pas encore pris en charge.",
   "drawing.select": "Sélectionner {name}",
   "drawing.deselect": "Désélectionner {name}",
   "drawing.open": "Ouvrir {name}",
@@ -296,17 +272,17 @@ export const fr: LocaleMessages = {
   "drawing.menu.exporting": "Export…",
   "drawing.menu.hide": "Masquer de ma liste",
   "drawing.menu.unhide": "Afficher à nouveau",
-  "drawing.errors.exportFailed": "Impossible d'exporter le dessin. Réessayez.",
+  "drawing.errors.exportFailed": "Échec de l'export.",
   "storage.title": "Gestion du stockage",
   "storage.trimHistory": "Alléger l'historique",
   "storage.trimDescription":
-    "Supprimer les éléments effacés et les fichiers inutilisés.",
+    "Supprime les éléments effacés et fichiers inutilisés.",
   "storage.fileComparison": "Comparaison des fichiers",
   "storage.canvasRefs": "Références du canevas\u00A0:",
   "storage.columns.fileId": "ID du fichier",
   "storage.columns.canvas": "Canevas",
   "storage.columns.size": "Taille",
-  "storage.noFiles": "Aucun fichier trouvé.",
+  "storage.noFiles": "Aucun fichier.",
   "storage.status.active": "Actif",
   "storage.status.historyOnly": "Historique uniquement",
   "storage.status.missing": "Manquant",
@@ -333,7 +309,7 @@ export const fr: LocaleMessages = {
   "update.channelStable": "stable",
   "update.channelPrerelease": "préversion",
   "update.release": "Version",
-  "update.closeHint": "Fermer (réapparaîtra plus tard)",
+  "update.closeHint": "Fermer (réapparaîtra)",
   "update.ignoreVersion": "Ignorer cette version",
   "update.ignore": "Ignorer",
   "update.recheck": "Vérifier maintenant",
@@ -380,7 +356,6 @@ export const fr: LocaleMessages = {
     "Se connecter avec un autre utilisateur",
   "auth.register.title": "Créer un compte",
   "auth.register.bootstrapTitle": "Configurer le compte administrateur",
-  "auth.register.bootstrapSubtitle": "Créer le premier compte administrateur.",
   "auth.register.signInLink": "se connecter à un compte existant",
   "auth.register.setupCode": "Code de configuration à usage unique",
   "auth.register.bootstrapSetupCode": "Code de configuration initiale",
@@ -394,8 +369,7 @@ export const fr: LocaleMessages = {
   "auth.register.setupCodeRequired": "Le code de configuration est requis",
   "auth.register.failed": "Échec de l'inscription",
   "auth.resetRequest.helpTitle": "Aide pour le mot de passe",
-  "auth.resetRequest.subtitle":
-    "Saisir votre adresse e-mail pour recevoir un lien de réinitialisation.",
+  "auth.resetRequest.subtitle": "Nous vous enverrons un lien.",
   "auth.resetRequest.checking":
     "Vérification de la disponibilité de la réinitialisation…",
   "auth.resetRequest.unavailable":
@@ -403,29 +377,24 @@ export const fr: LocaleMessages = {
   "auth.resetRequest.submit": "Envoyer le lien",
   "auth.resetRequest.sending": "Envoi…",
   "auth.resetRequest.sent":
-    "Si un compte utilise cet e-mail, on vous a envoyé un lien. Il sert une seule fois et expire dans 60 minutes.",
+    "Si ce compte existe, un lien a été envoyé (valable 60\u00A0min).",
   "auth.resetRequest.askAdmin":
     "Demandez un mot de passe temporaire à votre admin.",
-  "auth.resetRequest.adminLockedOut":
-    "Si vous êtes administrateur et que votre accès est bloqué, exécuter\u00A0:",
-  "auth.resetRequest.failed":
-    "Impossible d'envoyer le lien pour l'instant. Réessayez plus tard.",
-  "auth.resetConfirm.invalidLink":
-    "Ce lien n'est pas valide. Demandez-en un nouveau.",
+  "auth.resetRequest.adminLockedOut": "Admin bloqué\u00A0:",
+  "auth.resetRequest.failed": "Échec de l'envoi du lien.",
+  "auth.resetConfirm.invalidLink": "Lien invalide. Demandez-en un nouveau.",
   "auth.resetConfirm.invalidToken": "Jeton de réinitialisation invalide",
-  "auth.resetConfirm.notEnabled":
-    "La réinitialisation de mot de passe n'est pas activée sur ce serveur.",
+  "auth.resetConfirm.notEnabled": "Réinitialisation désactivée.",
   "auth.resetConfirm.successTitle": "Mot de passe réinitialisé",
-  "auth.resetConfirm.successMessage":
-    "Votre mot de passe a été réinitialisé. Redirection vers la connexion…",
+  "auth.resetConfirm.successMessage": "Redirection vers la connexion…",
   "auth.resetConfirm.submit": "Réinitialiser le mot de passe",
   "auth.resetConfirm.resetting": "Réinitialisation…",
   "auth.retryConnection": "Réessayer la connexion",
   "auth.redirectingToSignIn": "Redirection vers la connexion…",
   "auth.errors.backendUnreachable":
-    "Impossible de joindre l'API backend. Vérifiez BACKEND_URL, FRONTEND_URL et votre reverse proxy.",
+    "API inaccessible. Vérifiez BACKEND_URL, FRONTEND_URL et le proxy.",
   "auth.errors.initFailed":
-    "Impossible de charger la session. Vérifiez que le backend répond et actualisez.",
+    "Session inaccessible. Vérifiez le backend et actualisez.",
   "auth.errors.disabled": "L'authentification est désactivée",
   "auth.errors.loginFailed": "Échec de la connexion",
   "auth.errors.registrationFailed": "Échec de l'inscription",
@@ -433,12 +402,9 @@ export const fr: LocaleMessages = {
   "authSetup.chooseTitle": "Choisir le mode d'authentification",
   "authSetup.confirmDisableTitle": "Laisser la connexion désactivée\u202F?",
   "authSetup.existingData": "Données existantes détectées.",
-  "authSetup.secureWorkspace": "Sécuriser cet espace de travail.",
-  "authSetup.trustedNetworkOnly":
-    "À n'utiliser que sur un réseau de confiance.",
+  "authSetup.trustedNetworkOnly": "Réseau de confiance uniquement.",
   "authSetup.secureTitle": "Sécuriser ExcaliDash",
-  "authSetup.secureDescription":
-    "Créer un compte administrateur et restreindre l'accès.",
+  "authSetup.secureDescription": "Créez un compte admin.",
   "authSetup.enable": "Activer l'authentification",
   "authSetup.keepDisabled": "Laisser désactivée",
   "authSetup.disableWarning":
@@ -460,12 +426,11 @@ export const fr: LocaleMessages = {
   "password.change": "Changer le mot de passe",
   "password.changing": "Modification…",
   "password.changed": "Mot de passe modifié",
-  "password.signedOutAfterwards": "Vous serez déconnecté ensuite",
-  "password.errors.allRequired": "Tous les champs de mot de passe sont requis",
+  "password.signedOutAfterwards": "Vous déconnecte",
+  "password.errors.allRequired": "Remplissez tous les champs",
   "password.errors.changeFailed": "Impossible de changer le mot de passe",
   "profile.resetRequired": "Réinitialisation du mot de passe requise",
-  "profile.resetRequiredHint":
-    "Changer votre mot de passe ci-dessous avant d'utiliser ExcaliDash.",
+  "profile.resetRequiredHint": "Définissez un nouveau mot de passe ci-dessous.",
   "profile.displayName": "Nom affiché",
   "profile.email": "E-mail",
   "profile.change": "Modifier",
@@ -477,23 +442,18 @@ export const fr: LocaleMessages = {
     "Réinitialisez d'abord votre mot de passe.",
   "profile.errors.resetBeforeEmail":
     "Réinitialisez d'abord votre mot de passe.",
-  "profile.errors.nameEmpty": "Le nom ne peut pas être vide",
-  "profile.errors.emailEmpty": "L'e-mail ne peut pas être vide",
-  "profile.errors.currentPasswordRequired":
-    "Le mot de passe actuel est requis pour changer d'e-mail",
+  "profile.errors.nameEmpty": "Nom requis",
+  "profile.errors.emailEmpty": "E-mail requis",
+  "profile.errors.currentPasswordRequired": "Mot de passe actuel requis",
   "profile.errors.updateName": "Impossible de mettre à jour le nom",
   "profile.errors.updateEmail": "Impossible de mettre à jour l'e-mail",
   "apiKeys.title": "Clés API",
-  "apiKeys.subtitle": "Jetons pour les applications et les scripts",
-  "apiKeys.unavailable":
-    "Réinitialisez votre mot de passe avant de gérer les clés API.",
-  "apiKeys.unavailableHint": "Changez-le dans Profil, puis revenez ici.",
-  "apiKeys.copyNow": "Copiez-le maintenant — il ne sera plus affiché.",
+  "apiKeys.unavailable": "Réinitialisez d'abord votre mot de passe.",
+  "apiKeys.copyNow": "Affiché une seule fois. Copiez-le.",
   "apiKeys.newKey": "Nouvelle clé API\u00A0: {name}",
   "apiKeys.generatedToken": "Jeton API généré pour {name}",
   "apiKeys.copyGeneratedToken": "Copier le jeton API généré",
   "apiKeys.nameLabel": "Nom de la clé API",
-  "apiKeys.nameExample": "Exemple\u00A0: script de sauvegarde",
   "apiKeys.namePlaceholder": "Nom de la clé",
   "apiKeys.create": "Créer une clé API",
   "apiKeys.creating": "Création…",
@@ -503,7 +463,7 @@ export const fr: LocaleMessages = {
   "apiKeys.scope.collectionsRead": "Lire les collections",
   "apiKeys.scope.collectionsWrite": "Modifier les collections",
   "apiKeys.loading": "Chargement des clés API…",
-  "apiKeys.empty": "Aucune clé API n'a encore été créée.",
+  "apiKeys.empty": "Aucune clé API.",
   "apiKeys.status.active": "Active",
   "apiKeys.status.revoked": "Révoquée",
   "apiKeys.details": "Détails de la clé API {name}",
@@ -517,21 +477,18 @@ export const fr: LocaleMessages = {
   "apiKeys.revokeKey": "Révoquer la clé API {name}",
   "apiKeys.revokeTitle": "Révoquer la clé API",
   "apiKeys.revokeMessage":
-    "Révoquer «\u00A0{name}\u00A0»\u202F? Tout ce qui l'utilise s'arrêtera.",
+    "Révoquer «\u00A0{name}\u00A0»\u202F? Les apps perdront l'accès.",
   "apiKeys.showLess": "Afficher moins",
   "apiKeys.showMore": "Afficher {count} de plus",
-  "apiKeys.created":
-    "Clé créée. Copiez-la maintenant — elle ne sera plus affichée.",
-  "apiKeys.tokenCopied": "Jeton de la clé API copié dans le presse-papiers",
+  "apiKeys.created": "Clé créée. Affichée une seule fois.",
+  "apiKeys.tokenCopied": "Jeton copié",
   "apiKeys.revoked": "Clé API révoquée",
   "apiKeys.errors.load": "Impossible de charger les clés API",
   "apiKeys.errors.create": "Impossible de créer la clé API",
   "apiKeys.errors.revoke": "Impossible de révoquer la clé API",
-  "apiKeys.errors.copy": "Impossible de copier. Sélectionnez-le manuellement.",
-  "apiKeys.errors.nameRequired": "Le nom de la clé API est requis",
-  "apiKeys.errors.scopeRequired": "Sélectionner au moins une portée",
-  "admin.subtitle": "Gérer les utilisateurs et les accès",
-  "admin.subtitleSingleUser": "Consulter ce déploiement mono-utilisateur",
+  "apiKeys.errors.copy": "Échec de la copie.",
+  "apiKeys.errors.nameRequired": "Nom requis",
+  "apiKeys.errors.scopeRequired": "Choisissez au moins une portée",
   "admin.newUser": "Nouvel utilisateur",
   "admin.role": "Rôle",
   "admin.role.user": "UTILISATEUR",
@@ -553,21 +510,16 @@ export const fr: LocaleMessages = {
     "Arrêtez d'abord l'emprunt d'identité en cours.",
   "admin.errors.missingSession": "État de la session utilisateur introuvable.",
   "admin.access.title": "Contrôle d'accès",
-  "admin.access.subtitle": "Qui peut créer un compte",
   "admin.access.loading": "Chargement…",
   "admin.access.oidcOnly": "Géré par le mode OIDC uniquement",
-  "admin.access.signupOpen": "Tout le monde peut créer un compte local",
-  "admin.access.signupBlocked": "La création de comptes locaux est bloquée",
   "admin.access.localSignup": "Inscription locale",
   "admin.access.toggleLocalSignup": "Activer/désactiver l'inscription locale",
   "admin.access.autoProvisioning":
     "Création automatique des comptes {provider}",
   "admin.access.toggleAutoProvisioning":
     "Activer/désactiver la création automatique des comptes {provider}",
-  "admin.access.autoProvisioningOn":
-    "Les utilisateurs OIDC obtiennent un compte à leur première connexion",
-  "admin.access.autoProvisioningOff":
-    "Seuls les utilisateurs déjà créés peuvent se connecter via OIDC",
+  "admin.access.autoProvisioningOn": "Créer à la première connexion",
+  "admin.access.autoProvisioningOff": "Sur invitation",
   "admin.access.registrationEnabled": "Inscription activée",
   "admin.access.registrationDisabled": "Inscription désactivée",
   "admin.access.autoProvisioningEnabled":
@@ -585,9 +537,7 @@ export const fr: LocaleMessages = {
   "admin.createUser.oidcInvite": "Invitation OIDC uniquement",
   "admin.createUser.localAccount": "Compte avec mot de passe local",
   "admin.createUser.oidcInviteHint":
-    "Connexion via OIDC si l'e-mail correspond. Aucun mot de passe local.",
-  "admin.createUser.localAccountHint":
-    "Cet utilisateur peut se connecter avec un mot de passe local.",
+    "Sans mot de passe local\u00A0; lié par e-mail.",
   "admin.createUser.tempPassword": "Mot de passe temporaire",
   "admin.createUser.passwordReset": "Réinitialisation du mot de passe",
   "admin.createUser.notUsedForOidc": "Non utilisé en mode OIDC uniquement",
@@ -596,24 +546,18 @@ export const fr: LocaleMessages = {
   "admin.createUser.accountStatus": "Statut du compte",
   "admin.createUser.create": "Créer",
   "admin.rateLimit.title": "Limitation des tentatives de connexion",
-  "admin.rateLimit.subtitle": "Freiner les tentatives de connexion répétées",
   "admin.rateLimit.saved": "Enregistré",
   "admin.rateLimit.unsaved": "Non enregistré",
   "admin.rateLimit.rowTitle": "Limitation",
-  "admin.rateLimit.active": "Protection contre la force brute active",
-  "admin.rateLimit.inactive":
-    "À ne désactiver que dans un environnement de confiance",
+  "admin.rateLimit.inactive": "Réseau de confiance uniquement",
   "admin.rateLimit.toggle":
     "Activer/désactiver la limitation des tentatives de connexion",
   "admin.rateLimit.attempts": "Tentatives",
-  "admin.rateLimit.attemptsDescription":
-    "Nombre maximal d'échecs de connexion par période",
   "admin.rateLimit.maxAttempts": "Nombre maximal de tentatives",
   "admin.rateLimit.per": "par",
   "admin.rateLimit.windowMinutes": "Période en minutes",
   "admin.rateLimit.minutesShort": "min",
   "admin.rateLimit.resetLockout": "Débloquer un compte",
-  "admin.rateLimit.resetLockoutDescription": "Lever le blocage d'un compte",
   "admin.rateLimit.accountToUnlock": "Compte à débloquer",
   "admin.rateLimit.changesSaved":
     "Modifications de la limitation des connexions enregistrées",
@@ -627,27 +571,24 @@ export const fr: LocaleMessages = {
   "admin.rateLimit.errors.identifierRequired":
     "Saisir un e-mail ou un nom d'utilisateur à débloquer",
   "admin.impersonate.title": "Emprunter l'identité\u202F?",
-  "admin.impersonate.message":
-    "Vous agirez en tant que {email} jusqu'à l'arrêt. Continuer\u202F?",
+  "admin.impersonate.message": "Agir en tant que {email} jusqu'à l'arrêt.",
   "admin.impersonate.confirm": "Emprunter l'identité",
   "admin.tempPassword.title": "Mot de passe temporaire",
   "admin.tempPassword.forPrefix": "Mot de passe temporaire pour",
-  "admin.tempPassword.forSuffix":
-    ". Il devra en choisir un nouveau à la prochaine connexion.",
+  "admin.tempPassword.forSuffix": ". À changer à la prochaine connexion.",
   "admin.users.title": "Utilisateurs",
   "admin.users.user": "Utilisateur",
   "admin.users.reset": "Réinit.\u202F?",
   "admin.users.actions": "Actions",
   "admin.users.roleFor": "Rôle de {name}",
-  "admin.users.useProfileForOwn":
-    "Pour votre propre compte, utiliser Profil → Changer le mot de passe",
+  "admin.users.useProfileForOwn": "Modifiez le vôtre dans Profil",
   "admin.users.generateTempPassword": "Générer un mot de passe temporaire",
   "admin.users.generating": "Génération…",
-  "admin.users.empty": "Aucun utilisateur trouvé.",
+  "admin.users.empty": "Aucun utilisateur.",
   "editor.savingChanges": "Enregistrement des modifications…",
   "editor.unsavedChanges": "Modifications non enregistrées",
   "editor.unsavedChangesHint":
-    "Dernières modifications non enregistrées. Vérifiez votre connexion et réessayez.",
+    "Échec de l'enregistrement. Vérifiez la connexion.",
   "editor.readOnly": "Lecture seule",
   "editor.versionHistory": "Historique des versions",
   "editor.share": "Partager",
@@ -671,17 +612,14 @@ export const fr: LocaleMessages = {
   "editor.boardDefault.set":
     "Définir le style actuel par défaut pour ce dessin",
   "editor.boardDefault.clear": "Effacer le style par défaut du dessin",
-  "editor.boardDefault.saved":
-    "Les nouvelles formes de ce dessin utiliseront ce style.",
-  "editor.boardDefault.cleared": "Style par défaut du dessin effacé.",
+  "editor.boardDefault.saved": "Style par défaut enregistré.",
+  "editor.boardDefault.cleared": "Style par défaut effacé.",
   "editor.loadingDrawing": "Chargement du dessin…",
   "editor.preparingCanvas": "Préparation du canevas…",
   "editor.history.title": "Historique des versions",
   "editor.history.close": "Fermer l'historique des versions",
   "editor.history.loading": "Chargement de l'historique…",
   "editor.history.empty": "Aucun historique pour l'instant",
-  "editor.history.emptyHint":
-    "Les versions sont enregistrées automatiquement pendant l'édition.",
   "editor.history.version": "Version {version}",
   "editor.history.justNow": "à l'instant",
   "editor.history.confirmRestore": "Confirmer\u202F?",
@@ -689,8 +627,7 @@ export const fr: LocaleMessages = {
   "editor.history.restore": "Restaurer",
   "editor.history.retention":
     "Les versions sont conservées {days, plural, one {# jour} other {# jours}}",
-  "editor.history.retentionAutomatic":
-    "Les anciennes versions sont supprimées automatiquement",
+  "editor.history.retentionAutomatic": "Les anciennes versions expirent",
   "editor.history.preview": "Aperçu d'une version précédente",
   "editor.share.title": "Partager le dessin",
   "editor.share.copyLink": "Copier le lien",
@@ -726,42 +663,38 @@ export const fr: LocaleMessages = {
   "editor.toast.saveBeforeLeaveFailed":
     "Pas encore enregistré — réessayez avant de quitter.",
   "editor.toast.blankSceneSkipped":
-    "Canevas vide au chargement\u00A0: sauvegarde en pause pour protéger le dessin.",
-  "editor.toast.conflict":
-    "Modifié dans un autre onglet. Actualisez pour voir la dernière version.",
+    "Canevas vide\u00A0; sauvegarde auto en pause.",
+  "editor.toast.conflict": "Modifié ailleurs. Actualisez.",
   "editor.toast.renameFailed": "Impossible de renommer le dessin",
   "editor.toast.exported": "Dessin exporté",
-  "editor.toast.exportFailed": "Impossible d'inclure les images. Réessayez.",
+  "editor.toast.exportFailed": "Échec de l'export.",
   "editor.toast.saveLibraryFailed": "Impossible d'enregistrer la bibliothèque",
-  "editor.toast.serverStorageChanged":
-    "Ce dessin a changé sur le serveur. Rechargement…",
-  "editor.toast.viewOnly": "Vous êtes maintenant en lecture seule.",
+  "editor.toast.serverStorageChanged": "Modifié sur le serveur. Rechargement…",
+  "editor.toast.viewOnly": "Lecture seule.",
   "editor.toast.drawingGone":
     "Ce dessin a été supprimé. Modifications non enregistrées.",
-  "editor.toast.accessLost": "Vous n'avez plus accès à ce dessin.",
+  "editor.toast.accessLost": "Accès perdu.",
   "editor.drop.fileFallback": "fichier déposé",
   "editor.drop.unsupported": "Fichier non pris en charge ignoré\u00A0: {name}",
   "editor.drop.tooLarge": "{name} ignoré\u00A0: limite de taille dépassée",
   "editor.drop.fileFailed": "Impossible d'importer {name}",
   "editor.drop.failed": "Échec de l'import des fichiers déposés",
   "editor.library.confirmExternal":
-    "Importer la bibliothèque depuis {origin}\u202F?\n\nContinuez uniquement si vous faites confiance à ce site.",
+    "Importer la bibliothèque de {origin}\u202F?",
   "editor.library.canceled": "Import de la bibliothèque annulé",
   "editor.library.importing": "Import de la bibliothèque…",
   "editor.library.imported": "Bibliothèque importée",
   "editor.library.failed": "Impossible d'importer la bibliothèque",
   "editor.load.failed": "Impossible de charger le dessin",
-  "editor.load.offline":
-    "Serveur injoignable. Affichage de la dernière copie enregistrée.",
-  "editor.load.forbidden": "Vous n'avez pas accès à ce dessin",
+  "editor.load.offline": "Hors ligne — dernière copie affichée.",
+  "editor.load.forbidden": "Aucun accès",
   "editor.load.notFound": "Dessin introuvable",
   "slides.title": "Diapositives",
   "slides.present": "Présenter",
   "slides.presentFromHere": "Présenter ici",
   "slides.add": "Ajouter",
   "slides.empty": "Aucun cadre",
-  "slides.emptyHint":
-    "Appuyez sur F pour en créer — chaque cadre est une diapo.",
+  "slides.emptyHint": "Appuyez sur F pour ajouter un cadre.",
   "slides.untitled": "Diapositive {n}",
   "slides.count": "{visible} sur {total} affichées",
   "slides.hidden": "Masquée",
@@ -775,8 +708,7 @@ export const fr: LocaleMessages = {
   "slides.notes": "Notes",
   "slides.addNotes": "Ajouter des notes",
   "slides.notesPlaceholder": "Vos notes…",
-  "slides.ratioWarning":
-    "Pas en 16:9 — des bandes noires apparaîtront en présentation.",
+  "slides.ratioWarning": "Hors 16:9\u00A0; bandes noires possibles.",
   "slides.previewFailed": "Aperçu indisponible",
   "slides.resize":
     "Glisser pour redimensionner · Double-clic pour réinitialiser",
@@ -789,10 +721,9 @@ export const fr: LocaleMessages = {
     "{count, plural, one {# diapo exportée en PDF.} other {# diapos exportées en PDF.}}",
   "slides.export.pptxDone":
     "{count, plural, one {# diapo exportée en PowerPoint.} other {# diapos exportées en PowerPoint.}}",
-  "slides.export.failed":
-    "Export impossible. Consultez la console pour en savoir plus.",
-  "slides.show.none": "Rien à présenter. Ajoutez ou affichez un cadre.",
-  "slides.show.end": "Fin du diaporama. Échap pour quitter.",
+  "slides.export.failed": "Échec de l'export.",
+  "slides.show.none": "Aucun cadre visible.",
+  "slides.show.end": "Fin du diaporama.",
   "slides.show.ended": "Terminé",
   "slides.show.renderFailed": "Impossible d'afficher cette diapo.",
   "slides.show.previous": "Précédente (←, Page préc.)",
@@ -804,23 +735,20 @@ export const fr: LocaleMessages = {
   "slides.show.fullscreen": "Plein écran (F)",
   "slides.show.exit": "Quitter (Échap)",
   "slides.show.openView": "Mode présentateur (P)",
-  "slides.show.openViewSecond":
-    "Mode présentateur (P) — diapos sur l'autre écran, notes ici",
+  "slides.show.openViewSecond": "Vue présentateur (P) — second écran",
   "slides.show.popupBlocked":
-    "Pop-up bloqué. Autorisez les pop-ups pour ce site et rappuyez sur P.",
+    "Fenêtre bloquée. Autorisez-la, puis appuyez sur P.",
   "slides.show.pressFullscreen":
-    "Mode présentateur ouvert. Cliquez ici et appuyez sur F pour le plein écran.",
-  "slides.show.screensReady":
-    "Second écran prêt. Rappuyez sur P pour ouvrir le mode présentateur ici.",
+    "Cliquez ici et appuyez sur F pour le plein écran.",
+  "slides.show.screensReady": "Appuyez sur P pour ouvrir la vue présentateur.",
   "slides.show.secondScreenHint":
     "Second écran détecté — appuyez sur P pour le mode présentateur",
   "slides.view.title": "Mode présentateur",
   "slides.view.waiting": "En attente des diapos…",
   "slides.view.ended": "Présentation terminée.",
-  "slides.view.noSession":
-    "Lancez d'abord la présentation, puis appuyez sur P.",
+  "slides.view.noSession": "Lancez la présentation, puis appuyez sur P.",
   "slides.view.notFullscreen":
-    "Pas en plein écran — cliquez sur la fenêtre des diapos et appuyez sur F.",
+    "Cliquez la fenêtre des slides et appuyez sur F.",
   "slides.view.end": "Arrêter",
   "slides.view.elapsed": "Chrono",
   "slides.view.timerPause": "Pause",
@@ -859,20 +787,18 @@ export const fr: LocaleMessages = {
   "import.errors.invalidFileStructure":
     "Structure de fichier invalide\u00A0: {name}",
   "import.errors.uploadFailed": "Échec de l'envoi",
-  "import.errors.noEmbeddedScene": "Aucune scène Excalidraw dans {name}.",
-  "import.errors.unreadableImageScene":
-    "Impossible de lire la scène Excalidraw de {name}.",
-  "import.errors.legacyNoDrawings": "Aucun dessin dans ce fichier JSON.",
+  "import.errors.noEmbeddedScene": "Aucune scène dans {name}.",
+  "import.errors.unreadableImageScene": "Scène illisible dans {name}.",
+  "import.errors.legacyNoDrawings": "Aucun dessin dans le JSON.",
   "import.errors.invalidLegacyDrawing":
     "dessin {number}\u00A0: structure invalide (elements/appState manquants)",
   "import.errors.looksLikeBackup":
-    "Ça ressemble à une sauvegarde .excalidash — utilisez «\u00A0Importer une sauvegarde\u00A0».",
-  "import.errors.zipNoDrawings":
-    "Aucun fichier .excalidraw ou .json dans ce ZIP.",
+    "Fichier de sauvegarde — utilisez «\u00A0Importer une sauvegarde\u00A0».",
+  "import.errors.zipNoDrawings": "Aucun dessin dans le zip.",
   "import.errors.invalidJson": "JSON invalide\u00A0: {name}",
   "import.errors.invalidDrawingStructure":
     "Structure de dessin invalide\u00A0: {name}",
   "import.errors.zipEntryFailed": "Impossible d'importer ce fichier du ZIP",
   "upload.errors.unsupportedFileType": "Type de fichier non pris en charge",
-  "upload.errors.unexpected": "L'envoi a échoué. Réessayez.",
+  "upload.errors.unexpected": "Échec de l'envoi.",
 };

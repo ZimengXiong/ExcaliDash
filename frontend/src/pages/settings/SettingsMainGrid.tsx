@@ -119,15 +119,6 @@ export const SettingsMainGrid = ({
         icon={theme === "light" ? <Sun size={20} /> : <Moon size={20} />}
         tileClassName="bg-amber-400"
         title={t("settings.appearance")}
-        description={
-          themePreference === "system"
-            ? t(
-                theme === "dark"
-                  ? "settings.followingSystemDark"
-                  : "settings.followingSystemLight",
-              )
-            : undefined
-        }
       >
         <PlayfulSelect
           ariaLabel={t("settings.theme")}
@@ -163,11 +154,6 @@ export const SettingsMainGrid = ({
         icon={editorAutoHide ? <EyeOff size={20} /> : <Eye size={20} />}
         tileClassName="bg-cyan-400"
         title={t("settings.autoHideHeader")}
-        description={
-          editorAutoHide
-            ? t("settings.hideByDefault")
-            : t("settings.keepVisibleByDefault")
-        }
       >
         <PlayfulSwitch
           checked={editorAutoHide}
@@ -216,7 +202,7 @@ export const SettingsMainGrid = ({
             ? t("settings.compressImagesOver", {
                 size: imageCompressionThresholdMb,
               })
-            : t("settings.originalQuality")
+            : undefined
         }
       >
         <div className="flex items-center gap-3">

@@ -23,12 +23,10 @@ type AccessControlCardProps = {
 const getRegistrationDescriptionKey = (
   registrationEnabled: boolean | null,
   localRegistrationAllowed: boolean,
-): TranslationKey => {
+): TranslationKey | null => {
   if (registrationEnabled === null) return "admin.access.loading";
   if (!localRegistrationAllowed) return "admin.access.oidcOnly";
-  return registrationEnabled
-    ? "admin.access.signupOpen"
-    : "admin.access.signupBlocked";
+  return null;
 };
 
 export const AccessControlCard: React.FC<AccessControlCardProps> = ({
@@ -42,24 +40,26 @@ export const AccessControlCard: React.FC<AccessControlCardProps> = ({
   onToggleOidcJitProvisioning,
 }) => {
   const { t } = useLocale();
+  const registrationDescriptionKey = getRegistrationDescriptionKey(
+    registrationEnabled,
+    localRegistrationAllowed,
+  );
   return (
     <section className="mb-8">
       <SettingsSectionHeader
         icon={<UserPlus size={20} />}
         tileClassName="bg-emerald-400"
         title={t("admin.access.title")}
-        subtitle={t("admin.access.subtitle")}
       />
 
       <SettingsCard>
         <SettingsRow
           title={t("admin.access.localSignup")}
-          description={t(
-            getRegistrationDescriptionKey(
-              registrationEnabled,
-              localRegistrationAllowed,
-            ),
-          )}
+          description={
+            registrationDescriptionKey
+              ? t(registrationDescriptionKey)
+              : undefined
+          }
         >
           <PlayfulSwitch
             checked={Boolean(registrationEnabled)}

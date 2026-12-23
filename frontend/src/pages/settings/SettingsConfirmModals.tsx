@@ -234,14 +234,7 @@ export const SettingsConfirmModals = ({
       <ConfirmModal
         isOpen={authDisableFinalConfirmOpen}
         title={t("settings.authFinal.title")}
-        message={
-          <div className="space-y-2">
-            <div>{t("settings.authFinal.message")}</div>
-            <div className="font-semibold text-rose-700 dark:text-rose-300">
-              {t("settings.authFinal.trustedOnly")}
-            </div>
-          </div>
-        }
+        message={t("settings.authFinal.message")}
         confirmText={t("authSetup.disable")}
         cancelText={t("settings.authFinal.keepEnabled")}
         isDangerous

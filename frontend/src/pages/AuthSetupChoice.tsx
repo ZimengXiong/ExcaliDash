@@ -117,13 +117,13 @@ export const AuthSetupChoice: React.FC = () => {
               ? t("authSetup.chooseTitle")
               : t("authSetup.confirmDisableTitle")}
           </h1>
-          <p className="auth-subtitle">
-            {step === "choice"
-              ? isMigrationMode
+          {(step !== "choice" || isMigrationMode) && (
+            <p className="auth-subtitle">
+              {step === "choice"
                 ? t("authSetup.existingData")
-                : t("authSetup.secureWorkspace")
-              : t("authSetup.trustedNetworkOnly")}
-          </p>
+                : t("authSetup.trustedNetworkOnly")}
+            </p>
+          )}
         </div>
 
         <div className="auth-panel">

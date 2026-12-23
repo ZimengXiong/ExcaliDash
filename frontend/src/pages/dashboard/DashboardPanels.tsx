@@ -179,11 +179,9 @@ export const DrawingsGrid = memo(function DrawingsGrid({
               ? t("dashboard.trashEmpty")
               : t("dashboard.noDrawings")}
           </p>
-          {!isTrashView && (
+          {!isTrashView && emptySearch && (
             <p className="mt-1 max-w-xs text-sm font-medium text-slate-600 dark:text-neutral-400">
-              {emptySearch
-                ? t("dashboard.noResults", { search: emptySearch })
-                : t("dashboard.getStarted")}
+              {t("dashboard.noResults", { search: emptySearch })}
             </p>
           )}
           {emptySearch && (
