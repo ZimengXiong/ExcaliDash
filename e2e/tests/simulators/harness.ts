@@ -10,10 +10,15 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
+import fs from "node:fs";
 import {
+  createDatabaseUrl,
+  dropDatabase,
   editor,
   launchStack,
   owner,
+  runningStacks,
+  temporaryDirectory,
   type SimUser,
   type Stack,
   type StackOptions,
@@ -282,6 +287,8 @@ type TestFixtures = {
   openSession: OpenSession;
   openApi: (user: SimUser, baseURL?: string) => Promise<ApiClient>;
   api: ApiClient;
+  newDatabase: () => string;
+  startStack: (options: StackOptions) => Promise<Stack>;
 };
 
 type WorkerFixtures = { stackOptions: StackOptions; stack: Stack };
@@ -344,10 +351,15 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
         console.log(
           `[simulators] seed ${random.seed}\n  ${rerunCommand(testInfo, random.seed)}`,
         );
-        await testInfo.attach("server.log", {
-          body: stack.backendLog(),
-          contentType: "text/plain",
-        });
+        for (const { baseURL, backendLog } of new Set([
+          stack,
+          ...runningStacks,
+        ])) {
+          await testInfo.attach(`server ${baseURL}`, {
+            body: backendLog(),
+            contentType: "text/plain",
+          });
+        }
       }
       if (problems.length > 0) {
         throw new Error(
@@ -386,6 +398,31 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       return client;
     });
     await Promise.all(contexts.map((context) => context.dispose()));
+  },
+  newDatabase: async ({ browserName }, use) => {
+    const databases: { directory: string; url: string }[] = [];
+    await use(() => {
+      const directory = temporaryDirectory(`database-${browserName}`);
+      const url = createDatabaseUrl(directory);
+      databases.push({ directory, url });
+      return url;
+    });
+    for (const { directory, url } of databases) {
+      await dropDatabase(url);
+      fs.rmSync(directory, { recursive: true, force: true });
+    }
+  },
+  startStack: async ({ newDatabase }, use) => {
+    const stacks: Stack[] = [];
+    await use(async (options) => {
+      const stack = await launchStack({
+        databaseUrl: newDatabase(),
+        ...options,
+      });
+      stacks.push(stack);
+      return stack;
+    });
+    await Promise.all(stacks.map((stack) => stack.stop()));
   },
   api: async ({ openApi }, use) => {
     await use(await openApi(owner));

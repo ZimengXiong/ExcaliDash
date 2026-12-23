@@ -6,9 +6,7 @@ import {
   OIDC_CLIENT_ID,
   OIDC_CLIENT_SECRET,
   startOidcProvider,
-  type OidcProvider,
 } from "./oidc-provider";
-import { launchStack, type Stack } from "./stack";
 
 const PASSWORD = "Fresh-Sim-Password-123!";
 
@@ -60,17 +58,19 @@ test("a user who must reset their password gets 403 on drawings until they do", 
   expect(kept.elements.map(({ id }) => id)).toEqual(["kept"]);
 });
 
-test.describe("OIDC", () => {
-  let provider: OidcProvider;
-  let oidcStack: Stack;
-
-  test.beforeAll(async () => {
-    provider = await startOidcProvider({
-      subject: "sim-subject",
-      email: "oidc-user@example.test",
-      name: "Odette Oidc",
-    });
-    oidcStack = await launchStack({
+test("OIDC sign-out ends the session and stays signed out on reload and in a new tab", async ({
+  guard,
+  openSession,
+  startStack,
+}) => {
+  guard.allow(401, /\/api\//);
+  const provider = await startOidcProvider({
+    subject: "sim-subject",
+    email: "oidc-user@example.test",
+    name: "Odette Oidc",
+  });
+  try {
+    const { baseURL } = await startStack({
       authMode: "oidc_enforced",
       seedUsers: false,
       envFrom: ({ baseURL }) => ({
@@ -81,27 +81,12 @@ test.describe("OIDC", () => {
         OIDC_REDIRECT_URI: `${baseURL}/api/auth/oidc/callback`,
       }),
     });
-  });
-
-  test.afterAll(async () => {
-    await oidcStack?.stop();
-    await provider?.stop();
-  });
-
-  test("signing out ends the session and stays signed out on reload and in a new tab", async ({
-    guard,
-    openSession,
-  }) => {
-    guard.allow(401, /\/api\//);
-    const { context } = await openSession(null, {
-      baseURL: oidcStack.baseURL,
-    });
-    const grantsBefore = provider.grants();
+    const { context } = await openSession(null, { baseURL });
     const page = await context.newPage();
     await page.goto("/");
     await page.getByRole("button", { name: "Sign in to IdP" }).click();
     await expect(page.getByPlaceholder("Search drawings...")).toBeVisible();
-    expect(provider.grants()).toBe(grantsBefore + 1);
+    expect(provider.grants()).toBe(1);
 
     const expectSignedOut = async (current: Page, moment: string) => {
       await expect
@@ -115,11 +100,9 @@ test.describe("OIDC", () => {
         )
         .toBeVisible();
       await current.waitForLoadState("networkidle");
-      const me = await context.request.get(`${oidcStack.baseURL}/api/auth/me`);
+      const me = await context.request.get(`${baseURL}/api/auth/me`);
       expect.soft(me.status(), `/auth/me ${moment}`).toBe(401);
-      expect
-        .soft(provider.grants(), `IdP sign-ins ${moment}`)
-        .toBe(grantsBefore + 1);
+      expect.soft(provider.grants(), `IdP sign-ins ${moment}`).toBe(1);
     };
 
     await openAccountMenu(page);
@@ -130,7 +113,9 @@ test.describe("OIDC", () => {
     const newTab = await context.newPage();
     await newTab.goto("/");
     await expectSignedOut(newTab, "in a new tab");
-  });
+  } finally {
+    await provider.stop();
+  }
 });
 
 test("the Share dialog finds users by username in any letter case", async ({

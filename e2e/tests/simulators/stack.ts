@@ -73,6 +73,8 @@ export type Stack = {
   stop(): Promise<void>;
 };
 
+export const runningStacks = new Set<Stack>();
+
 const baseEnv = (): Record<string, string> => {
   const env: Record<string, string> = {};
   for (const key of ["PATH", "HOME", "TMPDIR", "LANG"]) {
@@ -377,7 +379,9 @@ export const launchStack = async (
     return child;
   };
 
+  let stack: Stack | undefined;
   const cleanUp = async () => {
+    if (stack) runningStacks.delete(stack);
     process.off("exit", killAll);
     await Promise.all([...children].map(stopProcess));
     if (ownsDatabase) await dropDatabase(databaseUrl);
@@ -406,7 +410,7 @@ export const launchStack = async (
       { VITE_DEV_BACKEND_URL: backendURL },
     );
     await waitForHttp(`${baseURL}/api/health`, frontend, log);
-    return {
+    stack = {
       baseURL,
       backendURL,
       databaseUrl,
@@ -419,6 +423,8 @@ export const launchStack = async (
       },
       stop: cleanUp,
     };
+    runningStacks.add(stack);
+    return stack;
   } catch (error) {
     await cleanUp();
     throw error;
