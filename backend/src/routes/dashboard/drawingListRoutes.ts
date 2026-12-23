@@ -1,5 +1,8 @@
 import express from "express";
-import { containsInsensitive } from "../../config/databaseUrl";
+import {
+  containsInsensitive,
+  isPostgresDatabase,
+} from "../../config/databaseUrl";
 import { Prisma, type Drawing } from "../../generated/client";
 import { matchesIfNoneMatch } from "../../server/ifNoneMatch";
 import {
@@ -34,9 +37,6 @@ export const registerDrawingListRoutes = (
     parseJsonField,
     getRequestPrincipal,
     respondWithAuthErrorIfPresent,
-    buildDrawingsCacheKey,
-    getCachedDrawingsBody,
-    cacheDrawingsResponse,
     MAX_PAGE_SIZE,
   } = context;
 
@@ -80,15 +80,12 @@ export const registerDrawingListRoutes = (
         where.name = containsInsensitive(searchTerm);
       }
 
-      let collectionFilterKey = "default";
       if (collectionId === "null") {
         where.collectionId = null;
-        collectionFilterKey = "null";
       } else if (collectionId) {
         const normalizedCollectionId = String(collectionId);
         if (normalizedCollectionId === "trash") {
           where.collectionId = { in: [trashCollectionId, "trash"] };
-          collectionFilterKey = "trash";
         } else {
           const collection = await prisma.collection.findFirst({
             where: {
@@ -112,7 +109,6 @@ export const registerDrawingListRoutes = (
           delete where.userId;
 
           where.collectionId = normalizedCollectionId;
-          collectionFilterKey = `id:${normalizedCollectionId}`;
         }
       } else {
         where.OR = [
@@ -140,23 +136,6 @@ export const registerDrawingListRoutes = (
 
       const parsedLimit = clampLimit(limit as string | undefined);
       const parsedOffset = clampOffset(offset as string | undefined);
-
-      const cacheKey =
-        buildDrawingsCacheKey({
-          userId: req.user.id,
-          searchTerm: searchTerm ?? "",
-          collectionFilter: collectionFilterKey,
-          includeData: shouldIncludeData,
-          sortField: parsedSortField,
-          sortDirection: parsedSortDirection,
-        }) + `:${parsedLimit}:${parsedOffset}`;
-
-      const cachedBody = getCachedDrawingsBody(cacheKey);
-      if (cachedBody) {
-        res.setHeader("X-Cache", "HIT");
-        res.setHeader("Content-Type", "application/json");
-        return res.send(cachedBody);
-      }
 
       // Previews are intentionally excluded from list responses; they are served
       // per-drawing from GET /drawings/:id/preview (ETag-cacheable).
@@ -215,17 +194,12 @@ export const registerDrawingListRoutes = (
         }));
       }
 
-      const finalResponse = {
+      return res.json({
         drawings: responsePayload,
         totalCount,
         limit: parsedLimit,
         offset: parsedOffset,
-      };
-
-      const body = cacheDrawingsResponse(cacheKey, finalResponse, req.user.id);
-      res.setHeader("X-Cache", "MISS");
-      res.setHeader("Content-Type", "application/json");
-      return res.send(body);
+      });
     }),
   );
 
@@ -290,7 +264,7 @@ export const registerDrawingListRoutes = (
     }),
   );
 
-  // Shared with me list (does not mix into /drawings cache semantics)
+  // Shared with me list (kept separate from /drawings)
   // Must be registered before `/drawings/:id` so it doesn't get treated as a drawing id.
   app.get(
     "/drawings/shared",
@@ -343,7 +317,7 @@ export const registerDrawingListRoutes = (
               )
             )
           )
-          ${searchTerm ? Prisma.sql`AND d."name" LIKE ${`%${searchTerm}%`}` : Prisma.empty}
+          ${searchTerm ? Prisma.sql`AND d."name" ${Prisma.raw(isPostgresDatabase() ? "ILIKE" : "LIKE")} ${`%${searchTerm}%`}` : Prisma.empty}
       `;
       const select = shouldIncludeData
         ? Prisma.sql`d.*`

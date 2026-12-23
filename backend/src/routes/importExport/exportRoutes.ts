@@ -25,6 +25,8 @@ export const registerExcalidashExportRoute = (
     asyncHandler,
     getBackendVersion,
     parseJsonField,
+    MAX_IMPORT_TOTAL_EXTRACTED_BYTES,
+    MAX_UPLOAD_SIZE_BYTES,
   } = deps;
 
   app.get(
@@ -243,6 +245,48 @@ export const registerExcalidashExportRoute = (
         assertSafeArchivePath(meta.filePath);
       }
 
+      const serializeDrawing = (drawing: (typeof drawings)[number]) => {
+        const files = exportedFilesByDrawingId.get(drawing.id)!;
+        const excalidashMeta = {
+          drawingId: drawing.id,
+          collectionId: drawing.collectionId ?? null,
+          exportedAt,
+          history: historyByDrawingId.get(drawing.id),
+        };
+        const drawingData = {
+          type: "excalidraw" as const,
+          version: 2 as const,
+          source: exportSource,
+          elements: parseJsonField(drawing.elements, [] as unknown[]),
+          appState: parseJsonField(
+            drawing.appState,
+            {} as Record<string, unknown>,
+          ),
+          files,
+          excalidash: excalidashMeta,
+        };
+        return JSON.stringify(drawingData, null, 2);
+      };
+      const serializedManifest = JSON.stringify(manifest, null, 2);
+      let extractedBytes = Buffer.byteLength(serializedManifest);
+      let exceededLimit: string | null = null;
+      for (const drawing of drawings) {
+        const drawingBytes = Buffer.byteLength(serializeDrawing(drawing));
+        extractedBytes += drawingBytes;
+        if (drawingBytes > MAX_UPLOAD_SIZE_BYTES) {
+          exceededLimit = "UPLOAD_MAX_MB";
+        }
+      }
+      if (extractedBytes > MAX_IMPORT_TOTAL_EXTRACTED_BYTES) {
+        exceededLimit = exceededLimit
+          ? "UPLOAD_MAX_MB and IMPORT_MAX_TOTAL_MB"
+          : "IMPORT_MAX_TOTAL_MB";
+      }
+      if (exceededLimit) {
+        res.setHeader("X-Excalidash-Exceeds-Limit", exceededLimit);
+      }
+      res.setHeader("X-Excalidash-Upload-Limit", String(MAX_UPLOAD_SIZE_BYTES));
+
       res.setHeader("X-Excalidash-Missing-Images", String(missingImages.size));
       res.setHeader("Content-Type", "application/zip");
       res.setHeader(
@@ -274,7 +318,7 @@ export const registerExcalidashExportRoute = (
       });
       archive.pipe(res);
 
-      archive.append(JSON.stringify(manifest, null, 2), {
+      archive.append(serializedManifest, {
         name: "excalidash.manifest.json",
       });
 
@@ -284,26 +328,7 @@ export const registerExcalidashExportRoute = (
       for (const drawing of drawings) {
         const meta = drawingsManifestById.get(drawing.id);
         if (!meta) continue;
-        const files = exportedFilesByDrawingId.get(drawing.id)!;
-        const excalidashMeta = {
-          drawingId: drawing.id,
-          collectionId: drawing.collectionId ?? null,
-          exportedAt,
-          history: historyByDrawingId.get(drawing.id),
-        };
-        const drawingData = {
-          type: "excalidraw" as const,
-          version: 2 as const,
-          source: exportSource,
-          elements: parseJsonField(drawing.elements, [] as unknown[]),
-          appState: parseJsonField(
-            drawing.appState,
-            {} as Record<string, unknown>,
-          ),
-          files,
-          excalidash: excalidashMeta,
-        };
-        archive.append(JSON.stringify(drawingData, null, 2), {
+        archive.append(serializeDrawing(drawing), {
           name: meta.filePath,
         });
       }
@@ -324,7 +349,7 @@ Collections: ${collectionsToExport.length}
 Drawings: ${drawings.length}
 History snapshots: ${drawings.reduce((count, drawing) => count + drawing.snapshots.length, 0)}
 Missing images: ${missingImages.size}
-${missingImages.size ? "WARNING: Some image bytes were already missing from storage. Their original references are preserved, but this backup cannot recover those images. See missingImages in the manifest.\n" : ""}
+${missingImages.size ? "WARNING: Some image bytes were already missing from storage. Their original references are preserved, but this backup cannot recover those images. See missingImages in the manifest.\n" : ""}${exceededLimit ? `WARNING: This backup is larger than this server's import limit. Raise ${exceededLimit} before importing it.\n` : ""}
 History is included in each drawing's excalidash.history field. Restore with a version of ExcaliDash that supports backup history; older importers ignore it.
 `;
       archive.append(readme, { name: "README.txt" });

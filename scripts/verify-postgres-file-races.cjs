@@ -210,7 +210,6 @@ async function failedSaveRace() {
     }),
     getRequestPrincipal: async () => ({ kind: "user", userId: owner.id }),
     respondWithAuthErrorIfPresent: () => false,
-    invalidateDrawingsCache: () => {},
     config: { nodeEnv: "test" },
     internDrawingFiles: async (files, userId, drawingId) => {
       const processed = await internDrawingFiles(

@@ -3,6 +3,7 @@ import type { NavigateFunction } from "react-router-dom";
 import type { MutableRefObject } from "react";
 import { toast } from "sonner";
 import * as api from "../../api";
+import type { CommittedScene } from "../../utils/sync";
 import { dropInvalidOrderKeys } from "../../utils/orderKeys";
 import { loadDrawing } from "../../utils/drawingPrefetch";
 import { rehydrateFilesProgressive } from "../../utils/rehydrateFiles";
@@ -28,6 +29,7 @@ type SceneLoaderParams = {
   };
   navigate: NavigateFunction;
   refs: {
+    committedScene?: CommittedScene;
     elementVersionMap: MutableRefObject<Map<string, any>>;
     saveQueue: MutableRefObject<Promise<void>>;
     latestElements: MutableRefObject<readonly any[]>;
@@ -108,6 +110,7 @@ export const useEditorSceneLoader = ({
     refs.lastPersistedFiles.current = {};
     refs.currentDrawingVersion.current = null;
     refs.lastPersistedElements.current = [];
+    refs.committedScene?.reset(null, []);
     refs.suspiciousBlankLoad.current = false;
     refs.hasSceneChangesSinceLoad.current = false;
     refs.savedSceneRevision.current = refs.localSceneRevision.current;
@@ -197,6 +200,7 @@ export const useEditorSceneLoader = ({
         refs.lastPersistedFiles.current = files;
         refs.currentDrawingVersion.current = data.version;
         refs.lastPersistedElements.current = elements;
+        refs.committedScene?.reset(data.version, elements);
         elements.forEach((element: any) => recordElementVersion(element));
         const persistedAppState = getPersistedAppState(data.appState || {});
         const hydratedAppState = {

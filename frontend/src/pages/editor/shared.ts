@@ -1,4 +1,8 @@
-import { applyElementOrder, reconcileElements } from "../../utils/sync";
+import {
+  applyElementOrder,
+  reconcileElements,
+  type CommittedScene,
+} from "../../utils/sync";
 
 export const getElementOrder = (elements: readonly any[]): string[] =>
   elements
@@ -63,6 +67,8 @@ type BuildRemoteSceneUpdateInput = {
   elementOrder?: readonly string[] | null;
   lastSyncedFiles?: Record<string, any>;
   incomingFiles?: Record<string, any>;
+  committedScene?: CommittedScene;
+  hasRemovals?: boolean;
   /**
    * Undo-stack behavior for element updates. Remote peer edits default to
    * NEVER so another user's edits are not added to this editor's undo stack.
@@ -91,6 +97,8 @@ export const buildRemoteSceneUpdate = ({
   elementOrder = null,
   lastSyncedFiles = {},
   incomingFiles = {},
+  committedScene,
+  hasRemovals = false,
   captureUpdate = CAPTURE_UPDATE_NEVER,
 }: BuildRemoteSceneUpdateInput): {
   sceneUpdate: RemoteSceneUpdate | null;
@@ -116,7 +124,8 @@ export const buildRemoteSceneUpdate = ({
     : lastSyncedFiles;
   const hasElementOrder =
     Array.isArray(elementOrder) && elementOrder.length > 0;
-  const shouldUpdateElements = pendingElements.length > 0 || hasElementOrder;
+  const shouldUpdateElements =
+    pendingElements.length > 0 || hasElementOrder || hasRemovals;
 
   if (shouldUpdateElements) {
     let mergedElements = reconcileElements(
@@ -124,6 +133,12 @@ export const buildRemoteSceneUpdate = ({
       pendingElements,
       localAppState,
     );
+    if (committedScene) {
+      mergedElements = committedScene.withoutRemoved(
+        mergedElements,
+        localAppState,
+      );
+    }
     if (hasElementOrder) {
       mergedElements = applyElementOrder(mergedElements, elementOrder);
     }

@@ -26,10 +26,11 @@ Key runtime variables are listed below. For the complete schema, types, and vali
 | `SNAPSHOT_RETENTION_DAYS`       | `2`                | Days to keep drawing snapshots before pruning; shown in the Version history UI                                                                                                                                                                             |
 | `SNAPSHOT_MIN_INTERVAL_SECONDS` | `0`                | Seconds between history snapshots for ordinary scene PUTs. At `0` each scene PUT takes a snapshot. With positive values, ordinary saves coalesce within the interval. Drops of more than 10% of live elements and history restores always take a snapshot. |
 | `UPLOAD_MAX_MB`                 | `100`              | Max upload size for `.excalidash` imports and database restores                                                                                                                                                                                            |
+| `IMPORT_MAX_TOTAL_MB`           | `512`              | Max total unpacked size of an imported `.excalidash` backup                                                                                                                                                                                                |
 | `FILE_UPLOAD_MAX_MB`            | `100`              | Max size for a single uploaded drawing image                                                                                                                                                                                                               |
 | `BODY_LIMIT_MB`                 | `50`               | Max size for scene JSON payloads and Socket.IO buffers                                                                                                                                                                                                     |
 
-The frontend container sets a 50 MB HTTP body limit in `frontend/nginx.conf.template`.
+The frontend container accepts request bodies up to `128m`, or more when `UPLOAD_MAX_MB` or `FILE_UPLOAD_MAX_MB` is set higher on it. Set `CLIENT_MAX_BODY_SIZE` (for example `300m`) to override it.
 
 ## Authentication and security
 
@@ -53,18 +54,19 @@ With local authentication enabled, users sign in with email and password:
 
 Enable OIDC by setting `AUTH_MODE` to `hybrid` or `oidc_enforced` alongside your provider settings:
 
-| Variable                | Default                | Purpose                                                        |
-| ----------------------- | ---------------------- | -------------------------------------------------------------- |
-| `OIDC_ISSUER_URL`       | unset                  | Provider issuer URL                                            |
-| `OIDC_CLIENT_ID`        | unset                  | Client ID registered with the provider                         |
-| `OIDC_CLIENT_SECRET`    | unset                  | Confidential client secret (or use `OIDC_CLIENT_SECRET_FILE`)  |
-| `OIDC_REDIRECT_URI`     | unset                  | Exact callback URL: `https://YOUR_HOST/api/auth/oidc/callback` |
-| `OIDC_PROVIDER_NAME`    | `OIDC`                 | Button label shown on the sign-in screen                       |
-| `OIDC_SCOPES`           | `openid profile email` | Space-separated OIDC scopes                                    |
-| `OIDC_JIT_PROVISIONING` | `true`                 | Create user accounts automatically on first OIDC login         |
-| `OIDC_FIRST_USER_ADMIN` | `true`                 | Grant administrator role to the first provisioned OIDC user    |
-| `OIDC_GROUPS_CLAIM`     | `groups`               | ID-token claim carrying group memberships                      |
-| `OIDC_ADMIN_GROUPS`     | unset                  | Comma-separated groups that map to administrator access        |
+| Variable                        | Default                | Purpose                                                                                                           |
+| ------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `OIDC_ISSUER_URL`               | unset                  | Provider issuer URL                                                                                               |
+| `OIDC_CLIENT_ID`                | unset                  | Client ID registered with the provider                                                                            |
+| `OIDC_CLIENT_SECRET`            | unset                  | Confidential client secret (or use `OIDC_CLIENT_SECRET_FILE`)                                                     |
+| `OIDC_REDIRECT_URI`             | unset                  | Exact callback URL: `https://YOUR_HOST/api/auth/oidc/callback`                                                    |
+| `OIDC_POST_LOGOUT_REDIRECT_URI` | unset                  | Where the provider returns after sign-out, usually `https://YOUR_HOST/login`; register it with the provider first |
+| `OIDC_PROVIDER_NAME`            | `OIDC`                 | Button label shown on the sign-in screen                                                                          |
+| `OIDC_SCOPES`                   | `openid profile email` | Space-separated OIDC scopes                                                                                       |
+| `OIDC_JIT_PROVISIONING`         | `true`                 | Create user accounts automatically on first OIDC login                                                            |
+| `OIDC_FIRST_USER_ADMIN`         | `true`                 | Grant administrator role to the first provisioned OIDC user                                                       |
+| `OIDC_GROUPS_CLAIM`             | `groups`               | ID-token claim carrying group memberships                                                                         |
+| `OIDC_ADMIN_GROUPS`             | unset                  | Comma-separated groups that map to administrator access                                                           |
 
 See [Configure OpenID Connect](/guide/authentication#configure-openid-connect) for a complete Compose override.
 

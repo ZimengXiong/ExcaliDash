@@ -1,12 +1,17 @@
 import type { MutableRefObject } from "react";
 import * as api from "../../api";
-import { reconcileElements } from "../../utils/sync";
+import {
+  captureElementRevisions,
+  reconcileElements,
+  type CommittedScene,
+} from "../../utils/sync";
 import {
   filesNeedRehydration,
   rehydrateFilesFromUrls,
 } from "../../utils/rehydrateFiles";
 
 type ReconcileRefs = {
+  committedScene?: CommittedScene;
   currentDrawingVersion: MutableRefObject<number | null>;
   excalidrawAPI: MutableRefObject<any>;
   isSyncing: MutableRefObject<boolean>;
@@ -46,12 +51,23 @@ export const reloadAndReconcile = async (
   const liveElements =
     editor?.getSceneElementsIncludingDeleted?.() ?? refs.latestElements.current;
   const remoteElements = Array.isArray(remote.elements) ? remote.elements : [];
-  const mergedElements = reconcileElements(
+  const liveAppState = editor?.getAppState?.();
+  let mergedElements = reconcileElements(
     reconcileElements(localElements, liveElements),
     remoteElements,
-    editor?.getAppState?.(),
+    liveAppState,
     true,
   );
+  if (refs.committedScene) {
+    refs.committedScene.commit(
+      remote.version,
+      captureElementRevisions(remoteElements),
+    );
+    mergedElements = refs.committedScene.withoutRemoved(
+      mergedElements,
+      liveAppState,
+    );
+  }
   const mergedFiles = {
     ...remoteFiles,
     ...localFiles,
@@ -63,7 +79,12 @@ export const reloadAndReconcile = async (
       ? (remote.appState as Record<string, any>)
       : {};
   const syncedAppState: Record<string, any> = {};
-  for (const key of ["viewBackgroundColor", "gridSize", "gridModeEnabled"]) {
+  for (const key of [
+    "viewBackgroundColor",
+    "gridSize",
+    "gridStep",
+    "gridModeEnabled",
+  ]) {
     if (key in remoteAppState) {
       syncedAppState[key] = remoteAppState[key];
     }

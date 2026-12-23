@@ -19,7 +19,7 @@ export type UploadedFileRef = { url: string };
  * `fileId` is Excalidraw's content hash, so re-uploading is a no-op.
  *
  * Returns the ref URL to store in place of the inline dataURL, or `null` when
- * the backend does not support per-file uploads (404/501) — in which case the
+ * the backend has no per-file upload route (404/501) — in which case the
  * capability is disabled for the session and the caller keeps the inline bytes.
  * Other errors (network, 413, 5xx) are thrown so the caller can retry.
  */
@@ -46,10 +46,10 @@ export const uploadDrawingFile = async (
         : `/api/files/${drawingId}/${fileId}`;
     return { url };
   } catch (err) {
-    if (
-      isAxiosError(err) &&
-      (err.response?.status === 404 || err.response?.status === 501)
-    ) {
+    const status = isAxiosError(err) ? err.response?.status : undefined;
+    const isAppError =
+      isAxiosError(err) && typeof err.response?.data?.error === "string";
+    if (status === 501 || (status === 404 && !isAppError)) {
       fileUploadSupported = false;
       return null;
     }

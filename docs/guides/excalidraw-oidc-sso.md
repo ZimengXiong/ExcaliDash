@@ -119,6 +119,10 @@ Any standard OpenID Connect provider uses the same variables:
 | Okta               | `https://<your-domain>.okta.com/oauth2/default`      | Web App using Authorization Code flow                    |
 | Google Workspace   | `https://accounts.google.com`                        | OAuth 2.0 Web Application client ID                      |
 
+## Signing out
+
+Signing out of ExcaliDash also signs you out of your provider when it publishes an `end_session_endpoint`. To return to ExcaliDash afterwards, register `https://<host>/login` as a post-logout redirect URI with the provider and set `OIDC_POST_LOGOUT_REDIRECT_URI` to the same URL.
+
 ## Split-horizon DNS and internal Docker networks
 
 When your IdP runs on the same Docker host and the backend container cannot reach its public HTTPS hostname (hairpin NAT), keep `OIDC_ISSUER_URL` set to the public issuer string and point `OIDC_DISCOVERY_URL` at the internal container URL (for example `http://keycloak:8080/realms/excalidash/`).

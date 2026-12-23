@@ -28,7 +28,6 @@ declare global {
       };
       principal?: { kind: "user"; userId: string };
       authError?: { code: "INVALID_ACCESS_TOKEN" | "ACCESS_TOKEN_MISSING" };
-      apiKeyDrawingId?: string | null;
     }
   }
 }
@@ -105,6 +104,8 @@ const isAllowedWhileMustResetPassword = (req: Request): boolean => {
   if (req.method === "POST" && path === "/auth/change-password") return true;
   if (req.method === "POST" && path === "/auth/must-reset-password")
     return true;
+  if (req.method === "GET" && path === "/auth/status") return true;
+  if (req.method === "POST" && path === "/auth/logout") return true;
   return false;
 };
 const getApiKeyRouteResource = (
@@ -152,29 +153,41 @@ const getRequiredApiKeyScope = (req: Request): string | null => {
   return `${resource}:${access}`;
 };
 
-const authorizeApiKeyRequest = (
-  req: Request,
-  res: Response,
-  scopes: string[],
-  apiKeyDrawingId: string | null | undefined,
-): boolean => {
-  // Legacy drawing-scoped keys must never gain account-wide access.
-  if (apiKeyDrawingId) {
-    res.status(403).json({
-      error: "Forbidden",
-      message: "Drawing-scoped tokens are not supported in this release",
-    });
-    return false;
-  }
-  const requiredScope = getRequiredApiKeyScope(req);
-  if (requiredScope && scopes.includes(requiredScope)) {
-    return true;
-  }
-  res.status(403).json({
+type AuthFailure = {
+  status: number;
+  code?: "MUST_RESET_PASSWORD";
+  error: string;
+  message: string;
+  authError?: NonNullable<Request["authError"]>;
+};
+type ResolvedCredential =
+  { user: NonNullable<Request["user"]> } | { failure: AuthFailure };
+
+const unauthorized = (
+  message: string,
+  authError?: AuthFailure["authError"],
+): ResolvedCredential => ({
+  failure: { status: 401, error: "Unauthorized", message, authError },
+});
+const forbiddenApiKey = (message: string): ResolvedCredential => ({
+  failure: {
+    status: 403,
     error: "Forbidden",
-    message: "API key is not authorized for this route",
-  });
-  return false;
+    message,
+    authError: { code: "INVALID_ACCESS_TOKEN" },
+  },
+});
+const serverFailure = (
+  message: string,
+  authError?: AuthFailure["authError"],
+): ResolvedCredential => ({
+  failure: { status: 500, error: "Internal server error", message, authError },
+});
+const sendAuthFailure = (
+  res: Response,
+  { status, error, code, message }: AuthFailure,
+): void => {
+  res.status(status).json({ error, ...(code ? { code } : {}), message });
 };
 export type AuthMiddlewareDeps = {
   prisma: PrismaClient;
@@ -258,223 +271,152 @@ export const createAuthMiddleware = ({
       },
     });
   };
+  const toRequestUser = (
+    user: {
+      id: string;
+      username: string | null;
+      email: string;
+      name: string;
+      role: string;
+      mustResetPassword: boolean;
+    },
+    authCredentialType: "jwt" | "apiKey" | "bootstrap",
+  ): NonNullable<Request["user"]> => ({
+    id: user.id,
+    username: user.username,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    mustResetPassword: user.mustResetPassword,
+    authCredentialType,
+  });
+  const resolveApiKey = async (
+    req: Request,
+    token: string,
+  ): Promise<ResolvedCredential> => {
+    try {
+      const result = await authenticateApiKey(token);
+      if (!result) {
+        return unauthorized("Invalid or revoked API key", {
+          code: "INVALID_ACCESS_TOKEN",
+        });
+      }
+      // Legacy drawing-scoped keys must never gain account-wide access.
+      if (result.drawingId) {
+        return forbiddenApiKey(
+          "Drawing-scoped tokens are not supported in this release",
+        );
+      }
+      const requiredScope = getRequiredApiKeyScope(req);
+      if (!requiredScope || !result.scopes.includes(requiredScope)) {
+        return forbiddenApiKey("API key is not authorized for this route");
+      }
+      return { user: toRequestUser(result.user, "apiKey") };
+    } catch (error) {
+      console.error("Error verifying API key:", error);
+      return serverFailure("Failed to verify API key", {
+        code: "INVALID_ACCESS_TOKEN",
+      });
+    }
+  };
+  const resolveJwt = async (token: string): Promise<ResolvedCredential> => {
+    const payload = verifyToken(token);
+    if (!payload) {
+      return unauthorized("Invalid or expired token", {
+        code: "INVALID_ACCESS_TOKEN",
+      });
+    }
+    try {
+      const user = await findActiveUser(payload.userId);
+      if (!user || !user.isActive) {
+        return unauthorized("User account not found or inactive");
+      }
+      const resolvedUser = await reconcileRoleFromOidcGroups(payload, user);
+      return {
+        user: {
+          ...toRequestUser(resolvedUser, "jwt"),
+          impersonatorId: payload.impersonatorId,
+        },
+      };
+    } catch (error) {
+      console.error("Error verifying user:", error);
+      return serverFailure("Failed to verify user");
+    }
+  };
+  const resolveCredential = async (
+    req: Request,
+  ): Promise<ResolvedCredential> => {
+    try {
+      if (!(await authModeService.getAuthEnabled())) {
+        const user = await authModeService.getBootstrapActingUser();
+        return { user: toRequestUser(user, "bootstrap") };
+      }
+    } catch (error) {
+      console.error("Error reading auth mode:", error);
+      return serverFailure("Failed to read authentication mode");
+    }
+    const extracted = extractToken(req);
+    if (!extracted) {
+      return unauthorized(
+        "Authentication token required",
+        hasRefreshTokenCookie(req)
+          ? { code: "ACCESS_TOKEN_MISSING" }
+          : undefined,
+      );
+    }
+    const resolved =
+      extracted.source === "bearer" && isApiKeyToken(extracted.token)
+        ? await resolveApiKey(req, extracted.token)
+        : await resolveJwt(extracted.token);
+    if (
+      "user" in resolved &&
+      resolved.user.mustResetPassword &&
+      !isAllowedWhileMustResetPassword(req)
+    ) {
+      return {
+        failure: {
+          status: 403,
+          error: "Forbidden",
+          code: "MUST_RESET_PASSWORD",
+          message: "You must reset your password before using the app",
+        },
+      };
+    }
+    return resolved;
+  };
+  const attachUser = (
+    req: Request,
+    user: NonNullable<Request["user"]>,
+  ): void => {
+    req.user = user;
+    req.principal = { kind: "user", userId: user.id };
+  };
   const requireAuth = async (
     req: Request,
     res: Response,
     next: NextFunction,
   ): Promise<void> => {
-    try {
-      const authEnabled = await authModeService.getAuthEnabled();
-      if (!authEnabled) {
-        const user = await authModeService.getBootstrapActingUser();
-        req.user = {
-          id: user.id,
-          username: user.username,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          mustResetPassword: user.mustResetPassword,
-          authCredentialType: "bootstrap",
-        };
-        req.principal = { kind: "user", userId: user.id };
-        return next();
-      }
-    } catch (error) {
-      console.error("Error reading auth mode:", error);
-      res.status(500).json({
-        error: "Internal server error",
-        message: "Failed to read authentication mode",
-      });
+    const resolved = await resolveCredential(req);
+    if ("failure" in resolved) {
+      sendAuthFailure(res, resolved.failure);
       return;
     }
-    const extracted = extractToken(req);
-    if (!extracted) {
-      res.status(401).json({
-        error: "Unauthorized",
-        message: "Authentication token required",
-      });
-      return;
-    }
-    if (extracted.source === "bearer" && isApiKeyToken(extracted.token)) {
-      try {
-        const result = await authenticateApiKey(extracted.token);
-        if (!result) {
-          res.status(401).json({
-            error: "Unauthorized",
-            message: "Invalid or revoked API key",
-          });
-          return;
-        }
-        const { user, scopes, drawingId: apiKeyDrawingId } = result;
-        if (!authorizeApiKeyRequest(req, res, scopes, apiKeyDrawingId)) {
-          return;
-        }
-        req.apiKeyDrawingId = apiKeyDrawingId;
-        if (user.mustResetPassword && !isAllowedWhileMustResetPassword(req)) {
-          res.status(403).json({
-            error: "Forbidden",
-            code: "MUST_RESET_PASSWORD",
-            message: "You must reset your password before using the app",
-          });
-          return;
-        }
-        req.user = {
-          id: user.id,
-          username: user.username,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          mustResetPassword: user.mustResetPassword,
-          authCredentialType: "apiKey",
-        };
-        req.principal = { kind: "user", userId: user.id };
-        next();
-      } catch (error) {
-        console.error("Error verifying API key:", error);
-        res.status(500).json({
-          error: "Internal server error",
-          message: "Failed to verify API key",
-        });
-      }
-      return;
-    }
-    const payload = verifyToken(extracted.token);
-    if (!payload) {
-      res
-        .status(401)
-        .json({ error: "Unauthorized", message: "Invalid or expired token" });
-      return;
-    }
-    try {
-      const user = await findActiveUser(payload.userId);
-      if (!user || !user.isActive) {
-        res.status(401).json({
-          error: "Unauthorized",
-          message: "User account not found or inactive",
-        });
-        return;
-      }
-      const resolvedUser = await reconcileRoleFromOidcGroups(payload, user);
-      if (
-        resolvedUser.mustResetPassword &&
-        !isAllowedWhileMustResetPassword(req)
-      ) {
-        res.status(403).json({
-          error: "Forbidden",
-          code: "MUST_RESET_PASSWORD",
-          message: "You must reset your password before using the app",
-        });
-        return;
-      }
-      req.user = {
-        id: resolvedUser.id,
-        username: resolvedUser.username,
-        email: resolvedUser.email,
-        name: resolvedUser.name,
-        role: resolvedUser.role,
-        mustResetPassword: resolvedUser.mustResetPassword,
-        impersonatorId: payload.impersonatorId,
-        authCredentialType: "jwt",
-      };
-      req.principal = { kind: "user", userId: resolvedUser.id };
-      next();
-    } catch (error) {
-      console.error("Error verifying user:", error);
-      res.status(500).json({
-        error: "Internal server error",
-        message: "Failed to verify user",
-      });
-    }
+    attachUser(req, resolved.user);
+    next();
   };
   const optionalAuth = async (
     req: Request,
     res: Response,
     next: NextFunction,
   ): Promise<void> => {
-    try {
-      const authEnabled = await authModeService.getAuthEnabled();
-      if (!authEnabled) {
-        const user = await authModeService.getBootstrapActingUser();
-        req.user = {
-          id: user.id,
-          username: user.username,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          mustResetPassword: user.mustResetPassword,
-          authCredentialType: "bootstrap",
-        };
-        req.principal = { kind: "user", userId: user.id };
-        return next();
-      }
-    } catch (error) {
-      console.error("Error reading auth mode:", error);
-      return next();
-    }
-    const extracted = extractToken(req);
-    if (!extracted) {
-      if (hasRefreshTokenCookie(req)) {
-        req.authError = { code: "ACCESS_TOKEN_MISSING" };
-        return next();
-      }
-      return next();
-    }
-    if (extracted.source === "bearer" && isApiKeyToken(extracted.token)) {
-      try {
-        const result = await authenticateApiKey(extracted.token);
-        if (result) {
-          // Reject legacy drawing-scoped tokens rather than attach them.
-          if (result.drawingId) {
-            req.authError = { code: "INVALID_ACCESS_TOKEN" };
-            return next();
-          }
-          const requiredScope = getRequiredApiKeyScope(req);
-          if (!requiredScope || !result.scopes.includes(requiredScope)) {
-            req.authError = { code: "INVALID_ACCESS_TOKEN" };
-            return next();
-          }
-          const { user } = result;
-          req.user = {
-            id: user.id,
-            username: user.username,
-            email: user.email,
-            name: user.name,
-            role: user.role,
-            mustResetPassword: user.mustResetPassword,
-            authCredentialType: "apiKey",
-          };
-          req.principal = { kind: "user", userId: user.id };
-        } else {
-          req.authError = { code: "INVALID_ACCESS_TOKEN" };
-        }
-      } catch (error) {
-        console.error("Error in optional API key auth:", error);
-        req.authError = { code: "INVALID_ACCESS_TOKEN" };
-      }
-      return next();
-    }
-    const payload = verifyToken(extracted.token);
-    if (!payload) {
-      req.authError = { code: "INVALID_ACCESS_TOKEN" };
-      return next();
-    }
-    try {
-      const user = await findActiveUser(payload.userId);
-      if (user && user.isActive) {
-        req.user = {
-          id: user.id,
-          username: user.username,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          mustResetPassword: user.mustResetPassword,
-          impersonatorId: payload.impersonatorId,
-          authCredentialType: "jwt",
-        };
-        req.principal = { kind: "user", userId: user.id };
-      }
-    } catch (error) {
-      console.error("Error in optional auth:", error);
+    const resolved = await resolveCredential(req);
+    if ("user" in resolved) {
+      attachUser(req, resolved.user);
+    } else if (resolved.failure.code === "MUST_RESET_PASSWORD") {
+      sendAuthFailure(res, resolved.failure);
+      return;
+    } else if (resolved.failure.authError) {
+      req.authError = resolved.failure.authError;
     }
     next();
   };

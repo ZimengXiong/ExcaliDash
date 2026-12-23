@@ -28,6 +28,7 @@ import { useEditorDefaultElementStyle } from "./editor/useEditorDefaultElementSt
 import type { DefaultElementStyle } from "../utils/defaultElementStyle";
 import { useKeyboardLayoutFix } from "./editor/useKeyboardLayoutFix";
 import { useKeepTextEditingOnWindowBlur } from "./editor/useKeepTextEditingOnWindowBlur";
+import { createCommittedScene } from "../utils/sync";
 import { DEFAULT_GRID_STEP } from "../components/GridStepSelector";
 
 export const Editor: React.FC = () => {
@@ -112,6 +113,7 @@ const ExcalidrawEditor: React.FC = () => {
   >(null);
   const currentDrawingVersionRef = useRef<number | null>(null);
   const lastPersistedElementsRef = useRef<readonly any[]>([]);
+  const [committedScene] = useState(createCommittedScene);
   const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
   const suspiciousBlankLoadRef = useRef(false);
   const hasSceneChangesSinceLoadRef = useRef(false);
@@ -125,6 +127,7 @@ const ExcalidrawEditor: React.FC = () => {
   const excalidrawAPI = useRef<any>(null);
   const { resolveSafeSnapshot, normalizeImageElementStatus } =
     useEditorSnapshotGuards({
+      committedScene,
       lastPersistedElementsRef,
       initialSceneElementsRef,
       latestElementsRef,
@@ -165,6 +168,7 @@ const ExcalidrawEditor: React.FC = () => {
     onReadOnly: handleReadOnly,
     latestAppStateRef,
     onBoardDefaultStyle: setBoardDefaultStyle,
+    committedScene,
   });
   const { scanNow: scanFileUploads } = useEditorFileUploads({
     canEdit,
@@ -204,6 +208,7 @@ const ExcalidrawEditor: React.FC = () => {
   );
   const persistenceRefs = React.useMemo(
     () => ({
+      committedScene,
       currentDrawingVersion: currentDrawingVersionRef,
       debouncedSave: debouncedSaveRef,
       excalidrawAPI,
@@ -222,7 +227,7 @@ const ExcalidrawEditor: React.FC = () => {
       uploadedRefs: uploadedFileRefsRef,
       socket: socketRef,
     }),
-    [isSyncing, socketRef],
+    [committedScene, isSyncing, socketRef],
   );
   const {
     autosaveFailing,
@@ -273,6 +278,7 @@ const ExcalidrawEditor: React.FC = () => {
   });
   const sceneLoaderRefs = React.useMemo(
     () => ({
+      committedScene,
       elementVersionMap,
       saveQueue: saveQueueRef,
       latestElements: latestElementsRef,
@@ -293,7 +299,7 @@ const ExcalidrawEditor: React.FC = () => {
       isBootstrappingScene,
       hasHydratedInitialScene,
     }),
-    [elementVersionMap, isSyncing],
+    [committedScene, elementVersionMap, isSyncing],
   );
   const handleLibraryChange = useEditorSceneLoader({
     id,
@@ -333,7 +339,7 @@ const ExcalidrawEditor: React.FC = () => {
     }),
     [isSyncing],
   );
-  const { handleCanvasChange, handleCanvasDropCapture } =
+  const { handleCanvasChange, handleCanvasDropCapture, generateIdForFile } =
     useEditorCanvasHandlers({
       appendDroppedDrawings,
       canEdit,
@@ -430,6 +436,7 @@ const ExcalidrawEditor: React.FC = () => {
         onBackIntent={handleBackIntent}
         onCanvasChange={handleSceneChange}
         onCanvasDropCapture={handleCanvasDropCapture}
+        generateIdForFile={generateIdForFile}
         onExportClick={handleExportClick}
         onLibraryChange={handleLibraryChange}
         onNavigateHome={() => navigate("/")}

@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { startOidcSignIn } from "../api";
+import { isOidcAutoLoginSuppressed } from "../utils/oidcLogout";
 import { AuthStatusErrorPanel } from "./AuthStatusErrorPanel";
 
 interface ProtectedRouteProps {
@@ -67,6 +68,14 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     }
     if (oidcEnforced) {
       const returnTo = `${location.pathname}${location.search}${location.hash}`;
+      if (isOidcAutoLoginSuppressed()) {
+        return (
+          <Navigate
+            to={`/login?returnTo=${encodeURIComponent(returnTo)}`}
+            replace
+          />
+        );
+      }
       return <OidcRedirect returnTo={returnTo} />;
     }
 

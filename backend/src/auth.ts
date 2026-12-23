@@ -25,6 +25,7 @@ import { getCsrfValidationClientIds } from "./security/csrfClient";
 import {
   clearAuthCookies,
   readCookie,
+  ACCESS_TOKEN_COOKIE_NAME,
   REFRESH_TOKEN_COOKIE_NAME,
   setAccessTokenCookie,
   setAuthCookies,
@@ -442,8 +443,36 @@ export const createAuthRouter = (
   };
   const getRefreshTokenExpiresAt = (): Date =>
     resolveExpiresAt(config.jwtRefreshExpiresIn, 7 * 24 * 60 * 60 * 1000);
+  const readSessionToken = (req: Request) => {
+    for (const name of [REFRESH_TOKEN_COOKIE_NAME, ACCESS_TOKEN_COOKIE_NAME]) {
+      const token = readCookie(req, name);
+      if (!token) continue;
+      try {
+        const decoded = jwt.verify(token, config.jwtSecret);
+        if (isJwtPayload(decoded)) return decoded;
+      } catch {}
+    }
+    return null;
+  };
+  const endSession = async (
+    req: Request,
+    res: Response,
+  ): Promise<{ oidc: boolean }> => {
+    const session = readSessionToken(req);
+    const userId = req.user?.id ?? session?.userId;
+    clearAuthCookies(req, res);
+    if (config.enableRefreshTokenRotation && userId) {
+      await prisma.refreshToken.updateMany({
+        where: { userId, revoked: false },
+        data: { revoked: true },
+      });
+    }
+    return { oidc: session?.authProvider === "oidc" };
+  };
   registerOidcRoutes({
     router,
+    requireCsrf,
+    endSession,
     prisma,
     ensureAuthEnabled,
     ensureSystemConfig,
@@ -476,7 +505,7 @@ export const createAuthRouter = (
     clearAuthEnabledCache: authModeService.clearAuthEnabledCache,
     setAuthCookies,
     setAccessTokenCookie,
-    clearAuthCookies,
+    endSession,
     readRefreshTokenFromRequest: (req) =>
       readCookie(req, REFRESH_TOKEN_COOKIE_NAME),
   });

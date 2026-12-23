@@ -93,7 +93,7 @@ server {
     listen 443 ssl http2;
     server_name draw.example.com;
 
-    client_max_body_size 50M;
+    client_max_body_size 128M;
 
     location / {
         proxy_pass http://127.0.0.1:6767;

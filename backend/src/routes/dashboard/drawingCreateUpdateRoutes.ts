@@ -1,5 +1,5 @@
 import express from "express";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "crypto";
 import { Prisma } from "../../generated/client";
 import {
   canEditDrawing,
@@ -14,7 +14,7 @@ import {
   toPublicTrashCollectionId,
 } from "./trash";
 import type { DrawingRouteContext } from "./drawingRouteContext";
-import type { SocketState } from "../../server/socketAccess";
+import { broadcastCommittedScene } from "./sceneBroadcast";
 import {
   applySceneUpdateTx,
   carryBoardDefaultElementStyle,
@@ -54,14 +54,12 @@ export const registerDrawingCreateUpdateRoutes = (
     drawingUpdateSchema,
     respondWithValidationErrors,
     ensureTrashCollection,
-    invalidateDrawingsCache,
     config,
     internDrawingFiles,
     parseJsonField,
     getRequestPrincipal,
     respondWithAuthErrorIfPresent,
     revalidateDrawingAccess,
-    io,
   } = context;
 
   // Compensate only failed creation under this request's unpublished UUID.
@@ -168,7 +166,7 @@ export const registerDrawingCreateUpdateRoutes = (
         await ensureTrashCollection(prisma, req.user.id);
       }
 
-      const newDrawingId = uuidv4();
+      const newDrawingId = randomUUID();
       const originalFiles = payload.files ?? {};
       const knownFileIdsBefore = await listDrawingFileIds(newDrawingId);
       const processedFiles = await internDrawingFiles(
@@ -206,7 +204,6 @@ export const registerDrawingCreateUpdateRoutes = (
         );
         throw error;
       }
-      invalidateDrawingsCache();
 
       const { elements, appState, files, ...meta } = newDrawing;
       return sendJsonWithRawFields(
@@ -397,7 +394,7 @@ export const registerDrawingCreateUpdateRoutes = (
       const snapshotMinIntervalMs = config.snapshotMinIntervalMs ?? 0;
       type SceneUpdate = Awaited<ReturnType<typeof applySceneUpdateTx>>;
       let updatedDrawing: SceneUpdate["drawing"] | null = null;
-      let savedScene: SceneUpdate["scene"] | undefined;
+      let savedScene: SceneUpdate | undefined;
 
       try {
         if (isSceneUpdate) {
@@ -435,7 +432,7 @@ export const registerDrawingCreateUpdateRoutes = (
                 : undefined,
           });
           updatedDrawing = result.drawing;
-          savedScene = result.scene;
+          savedScene = result;
         } else {
           const expectedVersion =
             payload.preview === undefined ? undefined : payload.expectedVersion;
@@ -490,59 +487,9 @@ export const registerDrawingCreateUpdateRoutes = (
       if (!updatedDrawing) {
         return res.status(404).json({ error: "Drawing not found" });
       }
-      invalidateDrawingsCache();
 
-      // Revalidate after access-changing moves and before each saved-scene
-      // broadcast so a passive listener cannot keep access after revocation.
-      if (savedScene && revalidateDrawingAccess) {
-        try {
-          await revalidateDrawingAccess(id);
-        } catch (err) {
-          console.error("Failed to revalidate live drawing access:", err);
-          savedScene = undefined;
-        }
-      }
-
-      if (savedScene && io) {
-        const roomId = `drawing_${id}`;
-        const rooms = io.sockets?.adapter?.rooms;
-        const roomSockets = rooms?.get(roomId);
-        const rawSocketId = req.headers["x-socket-id"];
-        const senderSocket =
-          typeof rawSocketId === "string" && roomSockets?.has(rawSocketId)
-            ? io.sockets.sockets?.get(rawSocketId)
-            : undefined;
-        const socketState = senderSocket?.data as
-          Partial<SocketState> | undefined;
-        // A header alone cannot prove ownership of a socket. With anonymous
-        // saves, broadcast to the entire room.
-        const senderSocketId =
-          principal && socketState?.principal?.userId === principal.userId
-            ? senderSocket?.id
-            : undefined;
-        const listenerCount =
-          (roomSockets?.size ?? 0) - (senderSocketId ? 1 : 0);
-        if (!rooms || listenerCount > 0) {
-          // A peer can join after the realtime delta but before this autosave.
-          // Deliver the committed scene so that edit is eventually received.
-          const elements = parseJsonField<unknown>(savedScene.elements, []);
-          const savedElements = Array.isArray(elements) ? elements : [];
-          const room = io.to(roomId);
-          (senderSocketId ? room.except(senderSocketId) : room).emit(
-            "element-update",
-            {
-              drawingId: id,
-              persisted: true,
-              version: updatedDrawing.version,
-              elements: savedElements,
-              appState: parseJsonField(savedScene.appState, {}),
-              files: parseJsonField(savedScene.files, {}),
-              elementOrder: savedElements
-                .map((element: { id?: unknown } | null) => element?.id)
-                .filter((elementId: unknown) => typeof elementId === "string"),
-            },
-          );
-        }
+      if (savedScene) {
+        await broadcastCommittedScene(context, req, principal, savedScene);
       }
 
       // Cheap validator so Express does not hash a multi-MB body.

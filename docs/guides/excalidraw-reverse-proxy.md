@@ -5,7 +5,7 @@ description: Configure HTTPS and WebSocket upgrades on /socket.io/ for self-host
 
 # Excalidraw reverse proxy, HTTPS, and WebSockets
 
-Point your reverse proxy at one target: the ExcaliDash `frontend` container (host port `6767`, or container port `8080` on a shared Docker network). Forward WebSocket upgrades on `/socket.io/`, allow at least `50M` request bodies, and set `FRONTEND_URL=https://<your-host>` and `TRUST_PROXY` to your proxy hop count on the `backend` service. Caddy and Traefik handle WebSocket upgrades automatically; Nginx requires explicit `Upgrade` and `Connection` headers.
+Point your reverse proxy at one target: the ExcaliDash `frontend` container (host port `6767`, or container port `8080` on a shared Docker network). Forward WebSocket upgrades on `/socket.io/`, allow at least `128M` request bodies, and set `FRONTEND_URL=https://<your-host>` and `TRUST_PROXY` to your proxy hop count on the `backend` service. Caddy and Traefik handle WebSocket upgrades automatically; Nginx requires explicit `Upgrade` and `Connection` headers.
 
 Inside the Compose stack, `excalidash-frontend` runs nginx on container ports `8080` and `80` and proxies `/api/*` and `/socket.io/*` to `backend:8000`. External proxies never need to route to the backend container directly.
 
@@ -47,7 +47,7 @@ If Caddy shares a Docker network with ExcaliDash, proxy directly to `excalidash-
 
 ## Nginx
 
-Set `Upgrade`, `Connection`, a `client_max_body_size` matching ExcaliDash's `50M` frontend limit (or higher if you raise upload caps), and a long `proxy_read_timeout`:
+Set `Upgrade`, `Connection`, a `client_max_body_size` matching ExcaliDash's `128M` frontend limit (or higher if you raise upload caps), and a long `proxy_read_timeout`:
 
 ```nginx
 server {
@@ -57,7 +57,7 @@ server {
     ssl_certificate     /etc/letsencrypt/live/draw.example.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/draw.example.com/privkey.pem;
 
-    client_max_body_size 50M;
+    client_max_body_size 128M;
 
     location / {
         proxy_pass http://127.0.0.1:6767;
@@ -84,7 +84,7 @@ server {
 5. Under Advanced, add:
 
 ```nginx
-client_max_body_size 50M;
+client_max_body_size 128M;
 proxy_read_timeout 3600s;
 ```
 

@@ -1,12 +1,4 @@
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import express from "express";
 import request from "supertest";
 import { z } from "zod";
@@ -63,7 +55,6 @@ describe("autosave snapshot coalescing", () => {
       }),
       getRequestPrincipal: async () => ({ kind: "user", userId: ownerId }),
       respondWithAuthErrorIfPresent: () => false,
-      invalidateDrawingsCache: vi.fn(),
       config,
       internDrawingFiles: async (files) => files,
     } as unknown as DrawingRouteContext);

@@ -231,7 +231,16 @@ export const sanitizeSvg = (svgContent: string): string => {
     (_match, index: string) => inlineDataUrls[Number(index)] ?? "",
   );
 };
+export const stripControlCharacters = (value: string): string =>
+  value.replace(/[\x00-\x1F\x7F-\x9F]/g, "");
 export const sanitizeText = (
+  input: unknown,
+  maxLength: number = 1000,
+): string =>
+  typeof input === "string"
+    ? stripControlCharacters(input).trim().slice(0, maxLength).trim()
+    : "";
+const sanitizeMarkupText = (
   input: unknown,
   maxLength: number = 1000,
 ): string => {
@@ -287,8 +296,7 @@ export const sanitizeText = (
  */
 export const MAX_ELEMENT_TEXT_LENGTH = 200_000;
 /**
- * Sanitize a canvas element's plain-text content. Unlike {@link sanitizeText}
- * (for names/metadata that may land in an HTML context), element text is drawn
+ * Sanitize a canvas element's plain-text content. Element text is drawn
  * to the Excalidraw canvas verbatim and is never inserted as HTML, so it must
  * NOT be run through DOMPurify: that strips literal `<value>`-style words as if
  * they were unknown tags and entity-encodes `<`, `&` (turning `3 < 4 & ok` into
@@ -502,7 +510,7 @@ export const appStateSchema = z
   .catchall(
     z.any().refine((val) => {
       if (typeof val === "string") {
-        return sanitizeText(val, 1000);
+        return sanitizeMarkupText(val, 1000);
       }
       return true;
     }),
@@ -562,11 +570,11 @@ export const sanitizeDrawingData = (
                 Number.isFinite(value)
               )
                 continue;
-              file[key] = sanitizeText(value, 1000);
+              file[key] = sanitizeMarkupText(value, 1000);
               continue;
             }
             if (key !== "dataURL") {
-              file[key] = sanitizeText(value, 1000);
+              file[key] = sanitizeMarkupText(value, 1000);
               continue;
             }
             // dataURL is never truncated or HTML-sanitized: a base64 image body is not

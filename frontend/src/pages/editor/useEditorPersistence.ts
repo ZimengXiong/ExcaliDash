@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import * as api from "../../api";
 import { invalidateDrawingPreview } from "../../components/drawing-card/previewCache";
 import { saveLibraryItems } from "./librarySync";
+import { captureElementRevisions, type CommittedScene } from "../../utils/sync";
 import { getAuthSessionGeneration } from "../../utils/authSession";
 import { reloadAndReconcile } from "./reconcileSave";
 import { compressExcalidrawFiles } from "../../utils/imageCompression";
@@ -64,6 +65,7 @@ export type SavePreviewOptions = {
 };
 
 type PersistenceRefs = {
+  committedScene?: CommittedScene;
   currentDrawingVersion: MutableRefObject<number | null>;
   debouncedSave: MutableRefObject<
     | ((
@@ -286,6 +288,7 @@ export const useEditorPersistence = ({
         if (!canEditRef.current || !isCurrent()) return;
         try {
           const socketId = refs.socket?.current?.id;
+          const sentRevisions = captureElementRevisions(elementsToSave);
           const updated = await api.saveDrawing(
             drawingId,
             {
@@ -302,6 +305,7 @@ export const useEditorPersistence = ({
               refs.currentDrawingVersion.current ?? 0,
               updated.version,
             );
+            refs.committedScene?.commit(updated.version, sentRevisions);
           }
           refs.lastPersistedElements.current = elementsToSave;
           refs.savedSceneRevision.current = revision;

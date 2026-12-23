@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import type { RefObject } from "react";
+import type { CommittedScene } from "../../utils/sync";
 import {
   hasRenderableElements,
   isStaleEmptySnapshot,
@@ -8,19 +9,27 @@ import {
 } from "./shared";
 
 type UseEditorSnapshotGuardsParams = {
+  committedScene?: CommittedScene;
   lastPersistedElementsRef: RefObject<readonly any[]>;
   initialSceneElementsRef: RefObject<readonly any[]>;
   latestElementsRef: RefObject<readonly any[]>;
 };
 
 export const useEditorSnapshotGuards = ({
+  committedScene,
   lastPersistedElementsRef,
   initialSceneElementsRef,
   latestElementsRef,
 }: UseEditorSnapshotGuardsParams) => {
   const getRenderableBaselineSnapshot = useCallback((): readonly any[] => {
-    const lastPersistedElements = lastPersistedElementsRef.current ?? [];
-    const initialSceneElements = initialSceneElementsRef.current ?? [];
+    const withoutRemoved = (elements: readonly any[]) =>
+      committedScene?.withoutRemoved(elements) ?? elements;
+    const lastPersistedElements = withoutRemoved(
+      lastPersistedElementsRef.current ?? [],
+    );
+    const initialSceneElements = withoutRemoved(
+      initialSceneElementsRef.current ?? [],
+    );
     const latestElements = latestElementsRef.current ?? [];
     if (hasRenderableElements(lastPersistedElements)) {
       return lastPersistedElements;
@@ -29,7 +38,12 @@ export const useEditorSnapshotGuards = ({
       return initialSceneElements;
     }
     return latestElements;
-  }, [initialSceneElementsRef, lastPersistedElementsRef, latestElementsRef]);
+  }, [
+    committedScene,
+    initialSceneElementsRef,
+    lastPersistedElementsRef,
+    latestElementsRef,
+  ]);
 
   const hasIntentionalDeletionDelta = useCallback(
     (

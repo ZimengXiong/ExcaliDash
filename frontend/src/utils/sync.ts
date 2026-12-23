@@ -185,3 +185,80 @@ export const applyElementOrder = (
 
   return ordered;
 };
+
+type ElementRevision = {
+  version: number;
+  versionNonce: number;
+  updated: number | null;
+};
+
+const getElementRevision = (element: any): ElementRevision => ({
+  version: element?.version || 1,
+  versionNonce: element?.versionNonce ?? 0,
+  updated: typeof element?.updated === "number" ? element.updated : null,
+});
+
+export const captureElementRevisions = (
+  elements: readonly any[],
+): Map<string, ElementRevision> =>
+  new Map(
+    elements
+      .filter((element) => typeof element?.id === "string")
+      .map((element) => [element.id, getElementRevision(element)]),
+  );
+
+export type CommittedScene = ReturnType<typeof createCommittedScene>;
+
+export const createCommittedScene = () => {
+  let committedVersion: number | null = null;
+  let revisions = new Map<string, ElementRevision>();
+  let removed = new Map<string, ElementRevision>();
+
+  const reset = (version: number | null, elements: readonly any[]) => {
+    committedVersion = version;
+    revisions = captureElementRevisions(elements);
+    removed = new Map();
+  };
+
+  const commit = (
+    version: number,
+    next: Map<string, ElementRevision>,
+  ): boolean => {
+    if (committedVersion !== null && version <= committedVersion) return false;
+    let hasRemovals = false;
+    revisions.forEach((revision, id) => {
+      if (next.has(id)) return;
+      removed.set(id, revision);
+      hasRemovals = true;
+    });
+    next.forEach((_revision, id) => removed.delete(id));
+    revisions = next;
+    committedVersion = version;
+    return hasRemovals;
+  };
+
+  const withoutRemoved = <T extends readonly any[]>(
+    elements: T,
+    appState?: any,
+  ): T | any[] => {
+    if (removed.size === 0) return elements;
+    const activeIds = [
+      appState?.editingTextElement?.id,
+      appState?.resizingElement?.id,
+      appState?.newElement?.id,
+    ];
+    return elements.filter((element) => {
+      const base = removed.get(element?.id);
+      if (!base || activeIds.includes(element.id)) return true;
+      const current = getElementRevision(element);
+      if (current.version !== base.version)
+        return current.version > base.version;
+      return (
+        current.versionNonce !== base.versionNonce ||
+        (base.updated !== null && current.updated !== base.updated)
+      );
+    });
+  };
+
+  return { reset, commit, withoutRemoved };
+};

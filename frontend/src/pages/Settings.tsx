@@ -90,7 +90,7 @@ export const Settings: React.FC = () => {
     isOpen: false,
     message: "",
     canRecover: false,
-    recovered: false,
+    title: "Backup Export Failed",
   });
   const [backupImportLoading, setBackupImportLoading] = useState(false);
   const [backupImportSuccess, setBackupImportSuccess] = useState(false);
@@ -225,12 +225,25 @@ export const Settings: React.FC = () => {
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
-      if (missingImages > 0) {
+      const uploadLimit = Number(
+        response.headers["x-excalidash-upload-limit"] || Infinity,
+      );
+      const exceededLimit =
+        response.headers["x-excalidash-exceeds-limit"] ||
+        (blob.size > uploadLimit ? "UPLOAD_MAX_MB" : "");
+      const limitWarning = exceededLimit
+        ? `This backup is larger than this server's import limit. Raise ${exceededLimit} before importing it.`
+        : "";
+      if (missingImages > 0 || limitWarning) {
+        const recoveryMessage = `Recovery copy downloaded with ${missingImages} missing image(s). Available drawings, history and stored images were preserved. Missing image bytes cannot be recovered from this file. This is an incomplete backup.`;
         setBackupExportDialog({
           isOpen: true,
           canRecover: false,
-          recovered: true,
-          message: `Recovery copy downloaded with ${missingImages} missing image(s). Available drawings, history and stored images were preserved. Missing image bytes cannot be recovered from this file. This is an incomplete backup.`,
+          title:
+            missingImages > 0 ? "Recovery Copy Exported" : "Backup Exported",
+          message: [missingImages > 0 ? recoveryMessage : "", limitWarning]
+            .filter(Boolean)
+            .join(" "),
         });
       }
     } catch (err: unknown) {
@@ -257,7 +270,7 @@ export const Settings: React.FC = () => {
         isOpen: true,
         message,
         canRecover,
-        recovered: false,
+        title: "Backup Export Failed",
       });
     }
   };
@@ -480,7 +493,7 @@ export const Settings: React.FC = () => {
               isOpen: false,
               message: "",
               canRecover: false,
-              recovered: false,
+              title: "Backup Export Failed",
             })
           }
           exportRecoveryCopy={() => {
@@ -488,7 +501,7 @@ export const Settings: React.FC = () => {
               isOpen: false,
               message: "",
               canRecover: false,
-              recovered: false,
+              title: "Backup Export Failed",
             });
             void exportBackup(true);
           }}

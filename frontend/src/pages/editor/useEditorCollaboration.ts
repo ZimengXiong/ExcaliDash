@@ -20,7 +20,11 @@ import {
   isSceneBounds,
 } from "./shared";
 import * as api from "../../api";
-import { reconcileElements } from "../../utils/sync";
+import {
+  captureElementRevisions,
+  reconcileElements,
+  type CommittedScene,
+} from "../../utils/sync";
 import {
   BOARD_DEFAULT_STYLE_KEY,
   normalizeDefaultElementStyle,
@@ -55,6 +59,7 @@ type UseEditorCollaborationInput = {
   // The board default style from each newer saved scene. It only feeds the
   // menu: the pen of someone already drawing never changes mid-session.
   onBoardDefaultStyle?: (style: DefaultElementStyle | null) => void;
+  committedScene?: CommittedScene;
 };
 
 // gridStep is persisted too, but the editor shows each user's own preference
@@ -116,6 +121,7 @@ export const useEditorCollaboration = ({
   onReadOnly,
   latestAppStateRef,
   onBoardDefaultStyle,
+  committedScene,
 }: UseEditorCollaborationInput) => {
   const [socketMe, setSocketMe] = useState<UserIdentity>(me);
   const socketMeRef = useRef<UserIdentity>(socketMe);
@@ -132,6 +138,7 @@ export const useEditorCollaboration = ({
   const pendingRemoteElementOrderRef = useRef<string[] | null>(null);
   const pendingRemoteVersionRef = useRef<number | null>(null);
   const pendingRemoteAppStateRef = useRef<Record<string, unknown> | null>(null);
+  const pendingRemovalsRef = useRef(false);
   const remoteFlushScheduledRef = useRef(false);
   const remoteFlushRafIdRef = useRef<number | null>(null);
   useEffect(() => {
@@ -469,7 +476,14 @@ export const useEditorCollaboration = ({
         Object.keys(pendingRemoteFilesRef.current || {}).length > 0;
       const pendingOrderRaw = pendingRemoteElementOrderRef.current;
       const hasPendingOrder = hasNonEmptyArray(pendingOrderRaw);
-      if (!hasPendingElements && !hasPendingFiles && !hasPendingOrder) {
+      const hasRemovals = pendingRemovalsRef.current;
+      pendingRemovalsRef.current = false;
+      if (
+        !hasPendingElements &&
+        !hasPendingFiles &&
+        !hasPendingOrder &&
+        !hasRemovals
+      ) {
         advanceVersion();
         return;
       }
@@ -492,6 +506,8 @@ export const useEditorCollaboration = ({
             elementOrder,
             lastSyncedFiles: lastSyncedFilesRef.current,
             incomingFiles,
+            committedScene,
+            hasRemovals,
           });
         if (
           shouldUpdateFiles &&
@@ -504,6 +520,12 @@ export const useEditorCollaboration = ({
             lastSyncedElementOrderRef.current = getElementOrder(mergedElements);
           }
           const mergedById = new Map(mergedElements.map((el) => [el.id, el]));
+          if (hasRemovals && !elementOrder) {
+            lastSyncedElementOrderRef.current =
+              lastSyncedElementOrderRef.current?.filter((id) =>
+                mergedById.has(id),
+              ) ?? null;
+          }
           pendingElements.forEach((el: any) => {
             // Do not acknowledge rejected stale packets or unsent local edits.
             if (mergedById.get(el.id) === el) recordElementVersion(el);
@@ -579,6 +601,22 @@ export const useEditorCollaboration = ({
         pendingRemoteElementsRef.current.set(id, next);
       }
     };
+    const stageCommittedScene = (version: unknown, elements: unknown) => {
+      if (
+        cancelled ||
+        !committedScene ||
+        !Number.isInteger(version) ||
+        !Array.isArray(elements)
+      )
+        return;
+      if (
+        committedScene.commit(
+          version as number,
+          captureElementRevisions(elements),
+        )
+      )
+        pendingRemovalsRef.current = true;
+    };
     const stageFiles = (
       files: Record<string, any> | null | undefined,
       fromSnapshot = false,
@@ -646,6 +684,7 @@ export const useEditorCollaboration = ({
         appState?: Record<string, unknown>;
       }) => {
         stageElements(elements, persisted === true);
+        if (persisted === true) stageCommittedScene(version, elements);
         stageFiles(files, persisted === true);
         if (
           persisted === true &&
@@ -694,6 +733,7 @@ export const useEditorCollaboration = ({
           onReadOnly?.();
         }
         stageElements(remote.elements, true);
+        stageCommittedScene(remote.version, remote.elements);
         // Socket packets received during the read already have newer file
         // receipts. A delayed HTTP snapshot must not replace their bytes.
         const remoteFiles = Object.fromEntries(
@@ -793,6 +833,7 @@ export const useEditorCollaboration = ({
       pendingRemoteElementOrderRef.current = null;
       pendingRemoteVersionRef.current = null;
       pendingRemoteAppStateRef.current = null;
+      pendingRemovalsRef.current = false;
       cursorUpdates.clear();
       lastPresenceUsersRef.current = null;
       setFollowedUserId(null);
@@ -814,6 +855,7 @@ export const useEditorCollaboration = ({
     onReadOnly,
     latestAppStateRef,
     onBoardDefaultStyle,
+    committedScene,
   ]);
 
   const onPointerUpdate = useCallback(

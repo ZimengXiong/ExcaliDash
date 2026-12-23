@@ -8,8 +8,10 @@ import {
   viewportCoordsToSceneCoords,
 } from "@excalidraw/excalidraw";
 import { toast } from "sonner";
+import { readImageCompressionEnabled } from "../../utils/imageCompressionSettings";
 import {
   createDroppedId,
+  createOriginalImageId,
   type DroppedImageData,
   type DropViewport,
   fitDroppedImageToViewport,
@@ -420,6 +422,29 @@ export const useEditorCanvasHandlers = ({
     ],
   );
 
+  const addOriginalImage = useCallback(
+    async (file: File): Promise<string> => {
+      const api = excalidrawAPIRef.current;
+      if (!api) throw new Error("Drawing is still loading");
+      if (file.size > MAX_DROP_FILE_BYTES)
+        throw new Error("Image is too large");
+      const id = await createOriginalImageId(file);
+      if (api.getFiles()[id]?.dataURL) return id;
+      const { mimeType, dataURL, created } = await loadDroppedImageData(file);
+      if (excalidrawAPIRef.current !== api)
+        throw new Error("Drawing was closed");
+      api.addFiles([{ id, mimeType, dataURL, created }]);
+      return id;
+    },
+    [excalidrawAPIRef],
+  );
+
+  const generateIdForFile = useCallback(
+    (file: File): string | Promise<string> =>
+      readImageCompressionEnabled() ? "" : addOriginalImage(file),
+    [addOriginalImage],
+  );
+
   useEffect(() => {
     if (!canEdit || !drawingId || !isReady) return;
     const interval = window.setInterval(() => {
@@ -455,5 +480,5 @@ export const useEditorCanvasHandlers = ({
     latestElementsRef,
   ]);
 
-  return { handleCanvasChange, handleCanvasDropCapture };
+  return { handleCanvasChange, handleCanvasDropCapture, generateIdForFile };
 };

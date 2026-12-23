@@ -39,7 +39,6 @@ export type StorageRouteDeps = {
     ) => Promise<T>,
   ) => express.RequestHandler;
   parseJsonField: <T>(rawValue: string | null | undefined, fallback: T) => T;
-  invalidateDrawingsCache: () => void;
   io: SocketIoServer;
 };
 
@@ -47,14 +46,7 @@ export const registerStorageRoutes = (
   app: express.Express,
   deps: StorageRouteDeps,
 ): void => {
-  const {
-    prisma,
-    requireAuth,
-    asyncHandler,
-    parseJsonField,
-    invalidateDrawingsCache,
-    io,
-  } = deps;
+  const { prisma, requireAuth, asyncHandler, parseJsonField, io } = deps;
 
   /**
    * Tell anyone joined to the drawing's collaboration room that the
@@ -171,7 +163,6 @@ export const registerStorageRoutes = (
         s3DeleteErrors = deleteResult.errors;
       }
 
-      invalidateDrawingsCache();
       notifyServerStateChange(id);
 
       return res.json({
@@ -347,7 +338,6 @@ export const registerStorageRoutes = (
 
       const errorCount = s3DeleteErrors;
 
-      invalidateDrawingsCache();
       notifyServerStateChange(id);
 
       return res.json({ deleted: deletePlan.deletedCount, errors: errorCount });

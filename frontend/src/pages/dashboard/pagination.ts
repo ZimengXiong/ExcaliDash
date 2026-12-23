@@ -1,10 +1,5 @@
 import type { DrawingSummary } from "../../types";
 
-export const isLatestRequest = (
-  requestVersion: number,
-  currentVersion: number,
-): boolean => requestVersion === currentVersion;
-
 export const mergeUniqueDrawings = (
   existing: DrawingSummary[],
   incoming: DrawingSummary[],

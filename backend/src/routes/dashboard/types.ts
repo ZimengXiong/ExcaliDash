@@ -6,15 +6,6 @@ import { Prisma, PrismaClient } from "../../generated/client";
 export type SortField = "name" | "createdAt" | "updatedAt";
 export type SortDirection = "asc" | "desc";
 
-type BuildDrawingsCacheKey = (keyParts: {
-  userId: string;
-  searchTerm: string;
-  collectionFilter: string;
-  includeData: boolean;
-  sortField: SortField;
-  sortDirection: SortDirection;
-}) => string;
-
 type EnsureTrashCollection = (
   db: Prisma.TransactionClient | PrismaClient,
   userId: string,
@@ -51,14 +42,6 @@ export type DashboardRouteDeps = {
   ) => void;
   collectionNameSchema: z.ZodTypeAny;
   ensureTrashCollection: EnsureTrashCollection;
-  invalidateDrawingsCache: (userId?: string) => void;
-  buildDrawingsCacheKey: BuildDrawingsCacheKey;
-  getCachedDrawingsBody: (key: string) => Buffer | null;
-  cacheDrawingsResponse: (
-    key: string,
-    payload: unknown,
-    userId?: string,
-  ) => Buffer;
   MAX_PAGE_SIZE: number;
   config: {
     nodeEnv: string;

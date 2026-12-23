@@ -25,6 +25,13 @@ export const oidcEnv: readonly EnvVarSpec[] = [
     example: "https://excalidash.example.com/auth/oidc/callback",
   },
   {
+    name: "OIDC_POST_LOGOUT_REDIRECT_URI",
+    group: "OIDC",
+    kind: "string",
+    doc: "URL the provider returns to after sign-out; register it with the provider first. When unset, sign-out ends on the provider's own page.",
+    example: "https://excalidash.example.com/login",
+  },
+  {
     name: "OIDC_DISCOVERY_URL",
     group: "OIDC",
     kind: "string",
