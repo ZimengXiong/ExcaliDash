@@ -121,6 +121,8 @@ type SceneMutation = {
   // Interned/managed references must still have their bytes when the scene
   // commits. Storage cleanup may have reclaimed them since interning ran.
   requiredFileIds?: string[];
+  liveCount?: number;
+  previousLiveCount?: number;
 };
 
 type ApplySceneUpdateArgs = {
@@ -130,16 +132,11 @@ type ApplySceneUpdateArgs = {
   versionGuard: number | "optimistic";
   snapshotCompressionEnabled?: boolean;
   maxRetries?: number;
-  mutate: () => SceneMutation | Promise<SceneMutation>;
+  mutate: (current: CurrentScene) => SceneMutation | Promise<SceneMutation>;
   resultSelect?: Prisma.DrawingSelect;
   // Autosave coalescing. Without it (history restore, imports) every update
   // snapshots the previous state.
-  snapshotCoalescing?: {
-    minIntervalMs: number;
-    // Live elements in the incoming scene; undefined when elements are not
-    // being replaced (files/appState-only saves).
-    incomingLiveCount?: number;
-  };
+  snapshotCoalescing?: { minIntervalMs: number };
 };
 
 type ApplySceneUpdateResult = {
@@ -147,6 +144,8 @@ type ApplySceneUpdateResult = {
   revertVersion: number;
   // Committed scene fields, including those the transaction left unchanged.
   scene: Omit<CurrentScene, "version">;
+  previous: CurrentScene;
+  liveCount?: number;
 };
 
 export const applySceneUpdateTx = async (
@@ -185,7 +184,7 @@ export const applySceneUpdateTx = async (
           throw versionConflictError;
         }
 
-        const mutation = await mutate();
+        const mutation = await mutate(current);
 
         if (mutation.requiredFileIds?.length) {
           const requiredIds = new Set(mutation.requiredFileIds);
@@ -221,11 +220,16 @@ export const applySceneUpdateTx = async (
             select: { id: true },
           });
           if (recentSnapshot) {
-            const incoming = snapshotCoalescing.incomingLiveCount;
+            const incoming = mutation.liveCount;
             takeSnapshot =
               incoming !== undefined &&
               incoming <
-                storedLiveCount(drawingId, current.version, current.elements) *
+                (mutation.previousLiveCount ??
+                  storedLiveCount(
+                    drawingId,
+                    current.version,
+                    current.elements,
+                  )) *
                   MIN_LIVE_ELEMENT_RATIO;
           }
         }
@@ -296,6 +300,8 @@ export const applySceneUpdateTx = async (
         return {
           drawing: updated,
           revertVersion: current.version,
+          previous: current,
+          liveCount: mutation.liveCount,
           scene: {
             elements:
               updated.elements ??
@@ -315,12 +321,8 @@ export const applySceneUpdateTx = async (
           },
         };
       });
-      if (snapshotCoalescing?.incomingLiveCount !== undefined) {
-        rememberLiveCount(
-          drawingId,
-          result.drawing.version,
-          snapshotCoalescing.incomingLiveCount,
-        );
+      if (snapshotCoalescing && result.liveCount !== undefined) {
+        rememberLiveCount(drawingId, result.drawing.version, result.liveCount);
       }
       return result;
     } catch (error) {

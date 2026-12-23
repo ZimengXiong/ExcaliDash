@@ -53,6 +53,7 @@ export const registerSocketHandlers = ({
     const data = socket.data as Partial<SocketState>;
     if (!data.access) data.access = new Map();
     if (!data.joinedRooms) data.joinedRooms = new Set();
+    if (!data.sceneDeltaRooms) data.sceneDeltaRooms = new Set();
     if (data.principal === undefined) data.principal = null;
     if (data.apiKeyScopes === undefined) data.apiKeyScopes = null;
     if (data.apiKeyId === undefined) data.apiKeyId = null;
@@ -253,9 +254,11 @@ export const registerSocketHandlers = ({
         {
           drawingId,
           user,
+          supportsSceneDelta,
         }: {
           drawingId: string;
           user: Omit<PresenceUser, "socketId" | "isActive">;
+          supportsSceneDelta?: boolean;
         },
         ack?: (payload: {
           user: Omit<PresenceUser, "socketId" | "isActive">;
@@ -317,6 +320,8 @@ export const registerSocketHandlers = ({
           const roomId = `drawing_${drawingId}`;
           socket.join(roomId);
           state.joinedRooms.add(roomId);
+          if (supportsSceneDelta === true) state.sceneDeltaRooms.add(roomId);
+          else state.sceneDeltaRooms.delete(roomId);
           state.access.set(drawingId, details);
 
           const newUser: PresenceUser = {
@@ -475,6 +480,7 @@ export const registerSocketHandlers = ({
         emitPresence(roomId);
       }
       state.joinedRooms.clear();
+      state.sceneDeltaRooms.clear();
       state.access.clear();
     });
   });
