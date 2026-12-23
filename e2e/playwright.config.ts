@@ -28,7 +28,7 @@ export default defineConfig({
     : "**/*.spec.ts",
   testIgnore: AUTHENTICATED
     ? []
-    : ["**/auth-workflows.spec.ts", "**/ui-review.spec.ts"],
+    : ["**/auth-workflows.spec.ts", "**/ui-review.spec.ts", "**/simulators/**"],
 
   globalSetup: AUTHENTICATED ? "./global-setup-auth" : "./global-setup",
 
