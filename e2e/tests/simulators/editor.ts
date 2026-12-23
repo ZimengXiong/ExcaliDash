@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type Request } from "@playwright/test";
 
 export type SceneElement = {
   id: string;
@@ -12,6 +12,14 @@ export type SceneElement = {
   isDeleted: boolean;
   [key: string]: any;
 };
+
+export const SCENE_SAVE = /\/api\/drawings\/[^/?]+(\/scene)?$/;
+
+export const isSceneSave = (request: Request): boolean =>
+  SCENE_SAVE.test(request.url()) &&
+  (request.method() === "PATCH" ||
+    (request.method() === "PUT" &&
+      Boolean(request.postData()?.includes('"elements"'))));
 
 export type Shape = "rectangle" | "diamond" | "ellipse";
 
@@ -77,12 +85,10 @@ export class EditorTab {
     readonly drawingId: string,
   ) {
     page.on("response", async (response) => {
-      const request = response.request();
       if (
-        request.method() !== "PUT" ||
         response.status() !== 200 ||
-        !new URL(response.url()).pathname.endsWith(`/drawings/${drawingId}`) ||
-        !request.postData()?.includes('"elements"')
+        !response.url().includes(drawingId) ||
+        !isSceneSave(response.request())
       )
         return;
       const saved = await response.json().catch(() => null);

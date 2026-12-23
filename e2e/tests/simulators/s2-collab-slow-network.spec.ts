@@ -11,9 +11,14 @@ import {
   type OpenSession,
   type Random,
 } from "./harness";
-import { liveScene, shape, type EditorTab, type Shape } from "./editor";
+import {
+  liveScene,
+  SCENE_SAVE,
+  shape,
+  type EditorTab,
+  type Shape,
+} from "./editor";
 
-const DRAWING_SAVE = /\/api\/drawings\/[^/?]+$/;
 const BYTES_PER_SECOND = 1_500_000 / 8;
 const ROUND_TRIP_MS = 200;
 const SHAPES: Shape[] = ["rectangle", "diamond", "ellipse"];
@@ -157,7 +162,7 @@ const openEditors = async ({
   openSession: OpenSession;
   random: Random;
 }) => {
-  guard.allow(409, DRAWING_SAVE);
+  guard.allow(409, SCENE_SAVE);
   const drawing = await api.createDrawing({
     name: "S2 slow collaboration",
     elements: [
@@ -314,7 +319,7 @@ for (const { label, bytes } of [
     guard,
     openSession,
   }) => {
-    guard.allow(409, DRAWING_SAVE);
+    guard.allow(409, SCENE_SAVE);
     const drawing = await api.createDrawing({
       name: `S2 close ${label}`,
       elements: sceneOfAtLeast(bytes),

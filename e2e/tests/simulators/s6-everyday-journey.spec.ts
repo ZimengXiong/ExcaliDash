@@ -9,7 +9,7 @@ import {
   test,
   type SimUser,
 } from "./harness";
-import { EditorTab } from "./editor";
+import { EditorTab, SCENE_SAVE } from "./editor";
 
 const signIn = async (page: Page, user: SimUser) => {
   await page.goto("/login");
@@ -64,7 +64,7 @@ test("sign in, draw, rename, switch language, share, hide, inspect history, tras
 }, testInfo) => {
   test.setTimeout(180_000);
   guard.allow(401, /\/api\/auth\/(me|refresh)$/);
-  guard.allow(409, /\/api\/drawings\/[^/]+$/);
+  guard.allow(409, SCENE_SAVE);
   const name = `Team roadmap ${testInfo.repeatEachIndex + 1}`;
   const ownerSession = await openSession(null);
   const page = await ownerSession.newPage();

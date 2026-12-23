@@ -1,11 +1,10 @@
 import { expect, expectConverged, liveIds, owner, test } from "./harness";
-import { shape } from "./editor";
+import { isSceneSave, SCENE_SAVE, shape } from "./editor";
 
 const elementA = shape("element-a", { x: 100, y: 120 }, { index: "a0" });
 const elementB = shape("element-b", { x: 340, y: 120 }, { index: "a1" });
-const DRAWING_SAVE = /\/api\/drawings\/[^/?]+$/;
 
-test.beforeEach(({ guard }) => guard.allow(409, DRAWING_SAVE));
+test.beforeEach(({ guard }) => guard.allow(409, SCENE_SAVE));
 
 test("an element removed through the API stays removed when an open tab saves (#378)", async ({
   api,
@@ -120,8 +119,8 @@ test("an unsaved local edit survives while an unrelated element is removed on th
   const released = new Promise<void>((resolve) => (release = resolve));
   let held = () => {};
   const saveHeld = new Promise<void>((resolve) => (held = resolve));
-  await tabA.page.route(DRAWING_SAVE, async (route) => {
-    if (route.request().method() === "PUT") {
+  await tabA.page.route(SCENE_SAVE, async (route) => {
+    if (isSceneSave(route.request())) {
       held();
       await released;
     }
