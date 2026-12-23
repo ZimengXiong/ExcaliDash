@@ -36,6 +36,7 @@ export type DashboardRouteDeps = {
   validateImportedDrawing: (data: unknown) => boolean;
   drawingCreateSchema: z.ZodTypeAny;
   drawingUpdateSchema: z.ZodTypeAny;
+  drawingSceneDeltaSchema: z.ZodTypeAny;
   respondWithValidationErrors: (
     res: express.Response,
     issues: z.ZodIssue[],

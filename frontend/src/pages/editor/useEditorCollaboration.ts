@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
 import { io, type Socket } from "socket.io-client";
+import debounce from "lodash/debounce";
 import throttle from "lodash/throttle";
 import {
   CaptureUpdateAction,
@@ -21,6 +22,7 @@ import {
   isSceneBounds,
 } from "./shared";
 import * as api from "../../api";
+import { dropInvalidOrderKeys } from "../../utils/orderKeys";
 import {
   captureElementRevisions,
   reconcileElements,
@@ -31,12 +33,20 @@ import {
   normalizeDefaultElementStyle,
   type DefaultElementStyle,
 } from "../../utils/defaultElementStyle";
+import { createRoomSocket, type RoomSocket } from "./roomSocket";
+import {
+  createSceneBase,
+  prepareRemoteDelta,
+  type SceneBase,
+  type SceneDelta,
+} from "./sceneBase";
 
 type SceneBounds = [number, number, number, number];
 
 export interface Peer extends UserIdentity {
   socketId: string;
   isActive: boolean;
+  supportsSceneDelta?: boolean;
 }
 
 type UseEditorCollaborationInput = {
@@ -61,7 +71,12 @@ type UseEditorCollaborationInput = {
   // menu: the pen of someone already drawing never changes mid-session.
   onBoardDefaultStyle?: (style: DefaultElementStyle | null) => void;
   committedScene?: CommittedScene;
+  sceneBaseRef?: MutableRefObject<SceneBase | null>;
+  onRemoteVersion?: () => void;
 };
+
+const DELTA_GAP_WAIT_MS = 1500;
+const VIEWPORT_SETTLE_MS = 250;
 
 // gridStep is persisted too, but the editor shows each user's own preference
 // for it (useEditorGridStep), so a peer's value is not applied.
@@ -98,7 +113,11 @@ export const bindRoomJoin = (
   onJoined: (payload: any) => void,
 ): (() => void) => {
   const joinRoom = () => {
-    socket.emit("join-room", { drawingId, user }, onJoined);
+    socket.emit(
+      "join-room",
+      { drawingId, user, supportsSceneDelta: true },
+      onJoined,
+    );
   };
 
   socket.on("connect", joinRoom);
@@ -123,12 +142,14 @@ export const useEditorCollaboration = ({
   latestAppStateRef,
   onBoardDefaultStyle,
   committedScene,
+  sceneBaseRef,
+  onRemoteVersion,
 }: UseEditorCollaborationInput) => {
   const [socketMe, setSocketMe] = useState<UserIdentity>(me);
   const socketMeRef = useRef<UserIdentity>(socketMe);
   const [peers, setPeers] = useState<Peer[]>([]);
   const [followedUserId, setFollowedUserId] = useState<string | null>(null);
-  const socketRef = useRef<Socket | null>(null);
+  const socketRef = useRef<RoomSocket | null>(null);
   const lastPresenceUsersRef = useRef<Peer[] | null>(null);
   const lastCursorEmit = useRef<number>(0);
   const cursorBuffer = useRef<Map<string, any>>(new Map());
@@ -163,7 +184,11 @@ export const useEditorCollaboration = ({
       transports: ["websocket", "polling"],
       withCredentials: true,
     });
-    socketRef.current = socket;
+    const room = createRoomSocket(socket);
+    socketRef.current = room;
+    let queuedDeltas: SceneDelta[] = [];
+    let gapTimer: number | null = null;
+    let baseUpdates: ((base: SceneBase | null) => SceneBase | null)[] = [];
     if (import.meta.env.DEV) {
       (window as any).__EXCALIDASH_SOCKET_STATUS__ = {
         connected: socket.connected,
@@ -248,15 +273,19 @@ export const useEditorCollaboration = ({
         isSyncing.current = false;
       }
     };
+    const describeViewport = () => ({
+      drawingId,
+      bounds: getVisibleSceneBounds(excalidrawAPI.current.getAppState()),
+      following: followedUser(),
+    });
+    const emitSettledBounds = debounce(() => {
+      if (excalidrawAPI.current && socket.connected)
+        socket.emit("visible-bounds", describeViewport());
+    }, VIEWPORT_SETTLE_MS);
     const emitVisibleBounds = throttle(() => {
-      const api = excalidrawAPI.current;
-      if (!api) return;
-      const appState = api.getAppState();
-      socket.emit("visible-bounds", {
-        drawingId,
-        bounds: getVisibleSceneBounds(appState),
-        following: followedUser(),
-      });
+      if (!excalidrawAPI.current) return;
+      room.emitVolatile("visible-bounds", describeViewport());
+      if (socket.volatile) emitSettledBounds();
     }, 50);
     const isSelf = (user: Peer) =>
       user.socketId === socket.id || user.id === socketMeRef.current.id;
@@ -306,6 +335,9 @@ export const useEditorCollaboration = ({
         (lastPresenceUsersRef.current ?? []).map((u) => u.socketId),
       );
       lastPresenceUsersRef.current = users;
+      room.setPeersSortByIndex(
+        users.every((user) => user.supportsSceneDelta === true),
+      );
       // Someone joined (or we rejoined under a new socket id): they have no
       // viewport for us until we next scroll, so send it now.
       if (users.some((u) => !knownSocketIds.has(u.socketId))) {
@@ -464,9 +496,17 @@ export const useEditorCollaboration = ({
       ) {
         applyPersistedAppState();
         currentDrawingVersionRef.current = remoteVersion;
+        if (sceneBaseRef) {
+          sceneBaseRef.current = baseUpdates.reduce(
+            (base, update) => update(base),
+            sceneBaseRef.current,
+          );
+        }
+        onRemoteVersion?.();
       } else {
         pendingRemoteAppStateRef.current = null;
       }
+      baseUpdates = [];
     };
     const flushRemoteUpdates = () => {
       remoteFlushScheduledRef.current = false;
@@ -582,7 +622,7 @@ export const useEditorCollaboration = ({
             ).map((el: any) => [el.id, el]),
           )
         : null;
-      for (const el of elements) {
+      for (const el of dropInvalidOrderKeys(elements)) {
         const id = el?.id;
         if (typeof id !== "string" || id.length === 0) continue;
         const live = liveById?.get(id);
@@ -667,6 +707,111 @@ export const useEditorCollaboration = ({
         stage(incomingFiles);
       }
     };
+    const knownVersion = () =>
+      Math.max(
+        currentDrawingVersionRef?.current ?? -1,
+        pendingRemoteVersionRef.current ?? -1,
+      );
+    const stageVersion = (
+      version: unknown,
+      appState: unknown,
+      updateBase: (base: SceneBase | null) => SceneBase | null,
+    ) => {
+      if (typeof version !== "number" || !Number.isInteger(version)) return;
+      if (version <= knownVersion()) return;
+      pendingRemoteVersionRef.current = version;
+      baseUpdates.push(updateBase);
+      const persistedAppState = pickPersistedAppState(appState);
+      if (Object.keys(persistedAppState).length > 0) {
+        pendingRemoteAppStateRef.current = persistedAppState;
+      }
+      if (appState && typeof appState === "object") {
+        onBoardDefaultStyle?.(
+          normalizeDefaultElementStyle(
+            (appState as Record<string, unknown>)[BOARD_DEFAULT_STYLE_KEY],
+          ),
+        );
+      }
+    };
+    const stageScene = (scene: {
+      version?: unknown;
+      elements: unknown;
+      appState?: unknown;
+      files?: Record<string, any> | null;
+    }) => {
+      const base =
+        typeof scene.version === "number" && Array.isArray(scene.elements)
+          ? createSceneBase(
+              scene.version,
+              scene.elements,
+              scene.appState,
+              scene.files,
+            )
+          : null;
+      stageCommittedScene(scene.version, scene.elements);
+      stageVersion(scene.version, scene.appState, () => base);
+    };
+    const stageOrder = (
+      updateBase: (base: SceneBase | null) => SceneBase | null,
+    ) => {
+      const base = sceneBaseRef?.current ?? null;
+      const live = excalidrawAPI.current?.getSceneElementsIncludingDeleted();
+      if (!base || live?.length !== base.elements.size) return;
+      let index = 0;
+      for (const id of base.elements.keys()) {
+        if (live[index++].id !== id) return;
+      }
+      const next = updateBase(base);
+      if (next) {
+        pendingRemoteElementOrderRef.current = [...next.elements.keys()];
+      }
+    };
+    const clearGapTimer = () => {
+      if (gapTimer !== null) window.clearTimeout(gapTimer);
+      gapTimer = null;
+    };
+    const applyQueuedDeltas = () => {
+      queuedDeltas = queuedDeltas
+        .filter(({ version }) => version > knownVersion())
+        .sort((a, b) => a.baseVersion - b.baseVersion);
+      while (queuedDeltas[0]?.baseVersion === knownVersion()) {
+        const delta = queuedDeltas.shift()!;
+        for (const id of delta.removedIds) {
+          pendingRemoteElementsRef.current.delete(id);
+        }
+        const updateBase = prepareRemoteDelta(delta);
+        if (delta.moves) stageOrder(updateBase);
+        stageElements(delta.upserts, true);
+        if (
+          committedScene?.commitChanges(
+            delta.version,
+            captureElementRevisions(delta.upserts),
+            delta.removedIds,
+          )
+        )
+          pendingRemovalsRef.current = true;
+        stageFiles(delta.files, true);
+        stageVersion(delta.version, delta.appState, updateBase);
+        scheduleRemoteFlush();
+      }
+      if (queuedDeltas.length === 0) {
+        clearGapTimer();
+        return;
+      }
+      gapTimer ??= window.setTimeout(() => {
+        gapTimer = null;
+        applyQueuedDeltas();
+        if (queuedDeltas.length === 0) return;
+        clearGapTimer();
+        queuedDeltas = [];
+        void catchUpScene();
+      }, DELTA_GAP_WAIT_MS);
+    };
+    socket.on("scene-delta", (delta: SceneDelta) => {
+      if (cancelled || delta?.drawingId !== drawingId) return;
+      queuedDeltas.push(delta);
+      applyQueuedDeltas();
+    });
     socket.on(
       "element-update",
       ({
@@ -685,32 +830,9 @@ export const useEditorCollaboration = ({
         appState?: Record<string, unknown>;
       }) => {
         stageElements(elements, persisted === true);
-        if (persisted === true) stageCommittedScene(version, elements);
         stageFiles(files, persisted === true);
-        if (
-          persisted === true &&
-          typeof version === "number" &&
-          Number.isInteger(version)
-        ) {
-          const highestKnownVersion = Math.max(
-            currentDrawingVersionRef?.current ?? -1,
-            pendingRemoteVersionRef.current ?? -1,
-          );
-          if (version > highestKnownVersion) {
-            pendingRemoteVersionRef.current = version;
-            const persistedAppState = pickPersistedAppState(appState);
-            pendingRemoteAppStateRef.current =
-              Object.keys(persistedAppState).length > 0
-                ? persistedAppState
-                : null;
-            // A saved scene carries the whole committed appState, so a
-            // missing key means the board default was cleared.
-            if (appState && typeof appState === "object") {
-              onBoardDefaultStyle?.(
-                normalizeDefaultElementStyle(appState[BOARD_DEFAULT_STYLE_KEY]),
-              );
-            }
-          }
+        if (persisted === true) {
+          stageScene({ version, elements, appState, files });
         }
         if (
           !persisted &&
@@ -734,7 +856,6 @@ export const useEditorCollaboration = ({
           onReadOnly?.();
         }
         stageElements(remote.elements, true);
-        stageCommittedScene(remote.version, remote.elements);
         // Socket packets received during the read already have newer file
         // receipts. A delayed HTTP snapshot must not replace their bytes.
         const remoteFiles = Object.fromEntries(
@@ -743,7 +864,9 @@ export const useEditorCollaboration = ({
           ),
         );
         stageFiles(remoteFiles, true);
+        stageScene(remote);
         scheduleRemoteFlush();
+        applyQueuedDeltas();
       } catch (error) {
         if (!cancelled && generation === catchupGeneration) {
           console.warn(
@@ -755,11 +878,20 @@ export const useEditorCollaboration = ({
     };
     const invalidateCatchup = () => {
       catchupGeneration += 1;
+      room.setJoined(false);
     };
     socket.on("disconnect", invalidateCatchup);
     const detachRoomJoin = bindRoomJoin(socket, drawingId, me, (payload) => {
       if (cancelled) return;
-      void catchUpScene();
+      room.setJoined(true);
+      if (
+        typeof payload?.version === "number" &&
+        payload.version === knownVersion()
+      ) {
+        if (payload.accessLevel === "view") onReadOnly?.();
+      } else {
+        void catchUpScene();
+      }
       const serverUser = payload?.user;
       if (!serverUser || typeof serverUser.id !== "string") return;
       const next: UserIdentity = {
@@ -809,6 +941,8 @@ export const useEditorCollaboration = ({
       unsubscribeScrollChange?.();
       unsubscribeUserFollow?.();
       emitVisibleBounds.cancel();
+      emitSettledBounds.cancel();
+      clearGapTimer();
       socket.off("disconnect", invalidateCatchup);
       window.removeEventListener("focus", onFocus);
       window.removeEventListener("blur", onBlur, true);
@@ -820,6 +954,7 @@ export const useEditorCollaboration = ({
       socket.off("cursor-move");
       socket.off("visible-bounds");
       socket.off("element-update");
+      socket.off("scene-delta");
       socket.off("drawing-server-update");
       socket.disconnect();
       if (remoteFlushRafIdRef.current !== null) {
@@ -836,7 +971,7 @@ export const useEditorCollaboration = ({
       cursorUpdates.clear();
       lastPresenceUsersRef.current = null;
       setFollowedUserId(null);
-      if (socketRef.current === socket) socketRef.current = null;
+      if (socketRef.current === room) socketRef.current = null;
       cancelAnimationFrame(animationFrameId.current);
     };
   }, [
@@ -855,6 +990,8 @@ export const useEditorCollaboration = ({
     latestAppStateRef,
     onBoardDefaultStyle,
     committedScene,
+    sceneBaseRef,
+    onRemoteVersion,
   ]);
 
   const onPointerUpdate = useCallback(
@@ -862,7 +999,7 @@ export const useEditorCollaboration = ({
       const now = Date.now();
       if (now - lastCursorEmit.current > 50 && socketRef.current) {
         const self = socketMeRef.current;
-        socketRef.current.emit("cursor-move", {
+        socketRef.current.emitVolatile("cursor-move", {
           pointer: payload.pointer,
           button: payload.button,
           username: self.name,

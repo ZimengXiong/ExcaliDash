@@ -14,6 +14,7 @@ export interface PresenceUser {
   color: string;
   socketId: string;
   isActive: boolean;
+  supportsSceneDelta?: true;
 }
 
 // Per-connection state lives on `socket.data` instead of an external
@@ -28,6 +29,7 @@ export type SocketState = {
   apiKeyId: string | null;
   access: Map<string, DrawingAccessDetails>;
   joinedRooms: Set<string>;
+  sceneDeltaRooms: Set<string>;
 };
 
 // Remove a socket's presence from each of the given rooms, deleting the room
@@ -88,6 +90,7 @@ const setSocketDrawingAccess = (
   socket.emit("access-changed", { drawingId, accessLevel: "none", reason });
   socket.data.access?.delete(drawingId);
   socket.data.joinedRooms.delete(roomId);
+  socket.data.sceneDeltaRooms?.delete(roomId);
   void socket.leave(roomId);
   if (reason !== "api-key-revoked") {
     socket.emit("error", {

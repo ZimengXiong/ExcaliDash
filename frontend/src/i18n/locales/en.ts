@@ -677,6 +677,7 @@ export const en = {
   "editor.share.errors.revokeLink": "Failed to revoke link",
   "editor.toast.saved": "Saved changes to server",
   "editor.toast.saveFailed": "Failed to save changes",
+  "editor.toast.draftRecovered": "Recovered unsaved changes",
   "editor.toast.saveBeforeLeaveFailed":
     "Failed to save changes. Please retry before leaving.",
   "editor.toast.blankSceneSkipped":
@@ -706,6 +707,7 @@ export const en = {
   "editor.library.imported": "Library imported successfully",
   "editor.library.failed": "Failed to import library",
   "editor.load.failed": "Failed to load drawing",
+  "editor.load.offline": "Can't reach the server. Showing the last saved copy.",
   "editor.load.forbidden": "You do not have access to this drawing",
   "editor.load.notFound": "Drawing not found",
   "password.policy.mustBe": "Password must be {requirements}",

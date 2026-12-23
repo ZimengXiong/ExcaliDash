@@ -719,6 +719,7 @@ export const es: LocaleMessages = {
   "editor.share.errors.revokeLink": "No se pudo revocar el enlace",
   "editor.toast.saved": "Cambios guardados en el servidor",
   "editor.toast.saveFailed": "No se pudieron guardar los cambios",
+  "editor.toast.draftRecovered": "Cambios sin guardar recuperados",
   "editor.toast.saveBeforeLeaveFailed":
     "No se pudieron guardar los cambios. Inténtalo de nuevo antes de salir.",
   "editor.toast.blankSceneSkipped":
@@ -748,6 +749,8 @@ export const es: LocaleMessages = {
   "editor.library.imported": "Biblioteca importada correctamente",
   "editor.library.failed": "No se pudo importar la biblioteca",
   "editor.load.failed": "No se pudo cargar el dibujo",
+  "editor.load.offline":
+    "No se puede conectar con el servidor. Se muestra la última copia guardada.",
   "editor.load.forbidden": "No tienes acceso a este dibujo",
   "editor.load.notFound": "Dibujo no encontrado",
   "password.policy.mustBe": "La contraseña debe tener {requirements}",

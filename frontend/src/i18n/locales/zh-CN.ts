@@ -639,6 +639,7 @@ export const zhCN: LocaleMessages = {
   "editor.share.errors.revokeLink": "撤销链接失败",
   "editor.toast.saved": "更改已保存到服务器",
   "editor.toast.saveFailed": "保存更改失败",
+  "editor.toast.draftRecovered": "已恢复未保存的更改",
   "editor.toast.saveBeforeLeaveFailed": "保存更改失败。离开前请重试。",
   "editor.toast.blankSceneSkipped":
     "加载时检测到空白场景。为保护现有数据，已跳过保存。",
@@ -664,6 +665,7 @@ export const zhCN: LocaleMessages = {
   "editor.library.imported": "素材库导入成功",
   "editor.library.failed": "导入素材库失败",
   "editor.load.failed": "加载绘图失败",
+  "editor.load.offline": "无法连接到服务器。正在显示上次保存的副本。",
   "editor.load.forbidden": "您没有此绘图的访问权限",
   "editor.load.notFound": "未找到绘图",
   "password.policy.mustBe": "密码必须包含{requirements}",

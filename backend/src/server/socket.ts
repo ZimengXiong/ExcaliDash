@@ -53,6 +53,7 @@ export const registerSocketHandlers = ({
     const data = socket.data as Partial<SocketState>;
     if (!data.access) data.access = new Map();
     if (!data.joinedRooms) data.joinedRooms = new Set();
+    if (!data.sceneDeltaRooms) data.sceneDeltaRooms = new Set();
     if (data.principal === undefined) data.principal = null;
     if (data.apiKeyScopes === undefined) data.apiKeyScopes = null;
     if (data.apiKeyId === undefined) data.apiKeyId = null;
@@ -253,12 +254,16 @@ export const registerSocketHandlers = ({
         {
           drawingId,
           user,
+          supportsSceneDelta,
         }: {
           drawingId: string;
           user: Omit<PresenceUser, "socketId" | "isActive">;
+          supportsSceneDelta?: boolean;
         },
         ack?: (payload: {
           user: Omit<PresenceUser, "socketId" | "isActive">;
+          version?: number;
+          accessLevel?: string;
         }) => void,
       ) => {
         try {
@@ -317,6 +322,8 @@ export const registerSocketHandlers = ({
           const roomId = `drawing_${drawingId}`;
           socket.join(roomId);
           state.joinedRooms.add(roomId);
+          if (supportsSceneDelta === true) state.sceneDeltaRooms.add(roomId);
+          else state.sceneDeltaRooms.delete(roomId);
           state.access.set(drawingId, details);
 
           const newUser: PresenceUser = {
@@ -326,6 +333,7 @@ export const registerSocketHandlers = ({
             color: toPresenceColor(user?.color),
             socketId: socket.id,
             isActive: true,
+            ...(supportsSceneDelta === true ? { supportsSceneDelta } : {}),
           };
 
           // Presence is keyed per-SOCKET, not per-user id: two tabs of the
@@ -345,7 +353,13 @@ export const registerSocketHandlers = ({
           if (!state.joinedRooms.has(roomId)) return;
           // Let the client know what the server will use as its canonical presence identity.
           if (typeof ack === "function") {
+            const drawing = await prisma.drawing.findUnique({
+              where: { id: drawingId },
+              select: { version: true },
+            });
             ack({
+              version: drawing?.version,
+              accessLevel: state.access.get(drawingId)?.access,
               user: {
                 id: newUser.id,
                 name: newUser.name,
@@ -475,6 +489,7 @@ export const registerSocketHandlers = ({
         emitPresence(roomId);
       }
       state.joinedRooms.clear();
+      state.sceneDeltaRooms.clear();
       state.access.clear();
     });
   });

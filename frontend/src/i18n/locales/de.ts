@@ -729,6 +729,8 @@ export const de: LocaleMessages = {
   "editor.share.errors.revokeLink": "Link konnte nicht widerrufen werden",
   "editor.toast.saved": "Änderungen auf dem Server gespeichert",
   "editor.toast.saveFailed": "Änderungen konnten nicht gespeichert werden",
+  "editor.toast.draftRecovered":
+    "Nicht gespeicherte Änderungen wiederhergestellt",
   "editor.toast.saveBeforeLeaveFailed":
     "Änderungen konnten nicht gespeichert werden. Bitte versuchen Sie es vor dem Verlassen erneut.",
   "editor.toast.blankSceneSkipped":
@@ -760,6 +762,8 @@ export const de: LocaleMessages = {
   "editor.library.imported": "Bibliothek erfolgreich importiert",
   "editor.library.failed": "Bibliothek konnte nicht importiert werden",
   "editor.load.failed": "Zeichnung konnte nicht geladen werden",
+  "editor.load.offline":
+    "Server nicht erreichbar. Die letzte gespeicherte Kopie wird angezeigt.",
   "editor.load.forbidden": "Sie haben keinen Zugriff auf diese Zeichnung",
   "editor.load.notFound": "Zeichnung nicht gefunden",
   "password.policy.mustBe":

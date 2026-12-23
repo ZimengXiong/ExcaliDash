@@ -108,6 +108,7 @@ export const renderPreviewSvg = async (
     appState: args.appState as any,
     files: previewFiles as any,
     exportPadding: args.exportPadding,
+    skipInliningFonts: true,
   });
   assertCurrentPreviewThumbnailGeneration(generation);
   const vector = serializeVector ? serializeVector(svg) : svg.outerHTML;

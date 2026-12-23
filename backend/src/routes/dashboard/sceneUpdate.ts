@@ -225,6 +225,8 @@ type SceneMutation = {
   // Interned/managed references must still have their bytes when the scene
   // commits. Storage cleanup may have reclaimed them since interning ran.
   requiredFileIds?: string[];
+  liveCount?: number;
+  previousLiveCount?: number;
 };
 
 type ApplySceneUpdateArgs = {
@@ -240,12 +242,7 @@ type ApplySceneUpdateArgs = {
   // Autosave coalescing. Without it (history restore, imports) every update
   // snapshots the previous state.
   skipUnchangedSnapshot?: boolean;
-  snapshotCoalescing?: {
-    minIntervalMs: number;
-    // Live elements in the incoming scene; undefined when elements are not
-    // being replaced (files/appState-only saves).
-    incomingLiveCount?: number;
-  };
+  snapshotCoalescing?: { minIntervalMs: number };
 };
 
 type ApplySceneUpdateResult = {
@@ -253,6 +250,35 @@ type ApplySceneUpdateResult = {
   revertVersion: number;
   // Committed scene fields, including those the transaction left unchanged.
   scene: Omit<CurrentScene, "version">;
+  previous: CurrentScene;
+  liveCount?: number;
+};
+
+const findRecentSnapshot = (
+  tx: Prisma.TransactionClient,
+  drawingId: string,
+  minIntervalMs: number,
+) => {
+  const now = Date.now();
+  return tx.drawingSnapshot.findFirst({
+    where: {
+      drawingId,
+      createdAt: { gte: new Date(now - minIntervalMs), lte: new Date(now) },
+    },
+    select: { id: true },
+  });
+};
+
+const encodeScene = async (
+  scene: CurrentScene,
+  compress: boolean,
+): Promise<Omit<CurrentScene, "version">> => {
+  const [elements, appState, files] = await Promise.all([
+    encodeSnapshotFieldAsync(scene.elements, compress),
+    encodeSnapshotFieldAsync(scene.appState, compress),
+    encodeSnapshotFieldAsync(scene.files, compress),
+  ]);
+  return { elements, appState, files };
 };
 
 export const applySceneUpdateTx = async (
@@ -314,60 +340,34 @@ export const applySceneUpdateTx = async (
         // database by gigabytes per editing hour, so ordinary saves reuse a
         // snapshot younger than the interval. Saves that remove many live
         // elements still snapshot, so an accidental wipe stays restorable.
-        let takeSnapshot = !(
-          skipUnchangedSnapshot &&
-          leavesSceneContentUnchanged(current, mutation, parseJsonField)
-        );
+        let snapshot: ReturnType<typeof encodeScene> | null = null;
         if (
-          takeSnapshot &&
-          snapshotCoalescing &&
-          snapshotCoalescing.minIntervalMs > 0
+          !skipUnchangedSnapshot ||
+          !leavesSceneContentUnchanged(current, mutation, parseJsonField)
         ) {
-          const now = Date.now();
-          const recentSnapshot = await tx.drawingSnapshot.findFirst({
-            where: {
-              drawingId,
-              createdAt: {
-                gte: new Date(now - snapshotCoalescing.minIntervalMs),
-                lte: new Date(now),
-              },
-            },
-            select: { id: true },
-          });
-          if (recentSnapshot) {
-            const incoming = snapshotCoalescing.incomingLiveCount;
-            takeSnapshot =
-              incoming !== undefined &&
-              incoming <
-                storedLiveCount(drawingId, current.version, current.elements) *
-                  MIN_LIVE_ELEMENT_RATIO;
+          const recentSnapshot =
+            snapshotCoalescing && snapshotCoalescing.minIntervalMs > 0
+              ? await findRecentSnapshot(
+                  tx,
+                  drawingId,
+                  snapshotCoalescing.minIntervalMs,
+                )
+              : null;
+          if (
+            !recentSnapshot ||
+            (mutation.liveCount !== undefined &&
+              mutation.liveCount <
+                (mutation.previousLiveCount ??
+                  storedLiveCount(
+                    drawingId,
+                    current.version,
+                    current.elements,
+                  )) *
+                  MIN_LIVE_ELEMENT_RATIO)
+          ) {
+            snapshot = encodeScene(current, snapshotCompressionEnabled);
+            snapshot.catch(() => undefined);
           }
-        }
-
-        if (takeSnapshot) {
-          // Compress on the libuv pool: synchronous brotli of a large scene
-          // blocked every other request for hundreds of milliseconds per save.
-          const [snapElements, snapAppState, snapFiles] = await Promise.all([
-            encodeSnapshotFieldAsync(
-              current.elements,
-              snapshotCompressionEnabled,
-            ),
-            encodeSnapshotFieldAsync(
-              current.appState,
-              snapshotCompressionEnabled,
-            ),
-            encodeSnapshotFieldAsync(current.files, snapshotCompressionEnabled),
-          ]);
-          await tx.drawingSnapshot.create({
-            select: { id: true },
-            data: {
-              drawingId,
-              version: current.version,
-              elements: snapElements,
-              appState: snapAppState,
-              files: snapFiles,
-            },
-          });
         }
 
         const writeData: Prisma.DrawingUpdateInput = {
@@ -399,6 +399,16 @@ export const applySceneUpdateTx = async (
         if (updateResult.count === 0) {
           throw versionConflictError;
         }
+        if (snapshot) {
+          await tx.drawingSnapshot.create({
+            select: { id: true },
+            data: {
+              drawingId,
+              version: current.version,
+              ...(await snapshot),
+            },
+          });
+        }
 
         const updated = (await tx.drawing.findFirst({
           where: { id: drawingId },
@@ -410,6 +420,8 @@ export const applySceneUpdateTx = async (
         return {
           drawing: updated,
           revertVersion: current.version,
+          previous: current,
+          liveCount: mutation.liveCount,
           scene: {
             elements:
               updated.elements ??
@@ -429,12 +441,8 @@ export const applySceneUpdateTx = async (
           },
         };
       });
-      if (snapshotCoalescing?.incomingLiveCount !== undefined) {
-        rememberLiveCount(
-          drawingId,
-          result.drawing.version,
-          snapshotCoalescing.incomingLiveCount,
-        );
+      if (snapshotCoalescing && result.liveCount !== undefined) {
+        rememberLiveCount(drawingId, result.drawing.version, result.liveCount);
       }
       return result;
     } catch (error) {

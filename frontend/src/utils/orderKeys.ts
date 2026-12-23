@@ -43,3 +43,14 @@ export const dropInvalidOrderKeys = <T>(elements: readonly T[]): T[] => {
   });
   return changed ? result : (elements as T[]);
 };
+
+export const sortByOrderKey = <T extends { id: string; index?: unknown }>(
+  elements: readonly T[],
+): T[] | null => {
+  if (!elements.every(({ index }) => isValidOrderKey(index))) return null;
+  return [...elements].sort((a, b) => {
+    const [left, right] = [a.index as string, b.index as string];
+    if (left !== right) return left < right ? -1 : 1;
+    return a.id < b.id ? -1 : 1;
+  });
+};

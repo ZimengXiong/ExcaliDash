@@ -237,6 +237,17 @@ export const createCommittedScene = () => {
     return hasRemovals;
   };
 
+  const commitChanges = (
+    version: number,
+    upserts: Map<string, ElementRevision>,
+    removedIds: readonly string[],
+  ): boolean => {
+    const next = new Map(revisions);
+    removedIds.forEach((id) => next.delete(id));
+    upserts.forEach((revision, id) => next.set(id, revision));
+    return commit(version, next);
+  };
+
   const withoutRemoved = <T extends readonly any[]>(
     elements: T,
     appState?: any,
@@ -260,5 +271,5 @@ export const createCommittedScene = () => {
     });
   };
 
-  return { reset, commit, withoutRemoved };
+  return { reset, commit, commitChanges, withoutRemoved };
 };

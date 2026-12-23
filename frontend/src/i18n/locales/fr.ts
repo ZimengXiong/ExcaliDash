@@ -730,6 +730,7 @@ export const fr: LocaleMessages = {
   "editor.share.errors.revokeLink": "Impossible de désactiver le lien",
   "editor.toast.saved": "Modifications enregistrées sur le serveur",
   "editor.toast.saveFailed": "Impossible d'enregistrer les modifications",
+  "editor.toast.draftRecovered": "Modifications non enregistrées récupérées",
   "editor.toast.saveBeforeLeaveFailed":
     "Impossible d'enregistrer les modifications. Réessayer avant de quitter.",
   "editor.toast.blankSceneSkipped":
@@ -759,6 +760,8 @@ export const fr: LocaleMessages = {
   "editor.library.imported": "Bibliothèque importée",
   "editor.library.failed": "Impossible d'importer la bibliothèque",
   "editor.load.failed": "Impossible de charger le dessin",
+  "editor.load.offline":
+    "Serveur injoignable. Affichage de la dernière copie enregistrée.",
   "editor.load.forbidden": "Vous n'avez pas accès à ce dessin",
   "editor.load.notFound": "Dessin introuvable",
   "password.policy.mustBe": "Le mot de passe doit contenir {requirements}",

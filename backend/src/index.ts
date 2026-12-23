@@ -174,6 +174,11 @@ const io = new Server(httpServer, {
     credentials: true,
   },
   maxHttpBufferSize: BODY_LIMIT_BYTES,
+  perMessageDeflate: {
+    threshold: 1024,
+    serverMaxWindowBits: 12,
+    zlibDeflateOptions: { memLevel: 5 },
+  },
 });
 const parseJsonField = <T>(
   rawValue: string | null | undefined,
@@ -459,6 +464,29 @@ const drawingUpdateSchema = drawingUpdateSchemaBase.refine(
   (data) => sanitizeDrawingUpdateData(data, true),
   { message: "Invalid or malicious drawing data detected" },
 );
+const drawingSceneDeltaSchema = z
+  .object({
+    baseVersion: z.number().int().positive(),
+    upserts: elementSchema
+      .refine((element) => typeof element.id === "string")
+      .array()
+      .default([]),
+    removedIds: z.string().min(1).max(200).array().default([]),
+    moves: z
+      .tuple([z.string().min(1).max(200), z.string().max(200).nullable()])
+      .array()
+      .optional(),
+    appState: appStateSchema.optional(),
+    files: filesFieldSchema,
+    check: z
+      .object({ count: z.number().int().min(0), versions: z.number() })
+      .optional(),
+  })
+  .refine(
+    (data) =>
+      sanitizeDrawingUpdateData(data as { files?: typeof data.files }, true),
+    { message: "Invalid or malicious drawing data detected" },
+  );
 const respondWithValidationErrors = (
   res: express.Response,
   issues: z.ZodIssue[],
@@ -628,6 +656,7 @@ registerDashboardRoutes(app, {
   validateImportedDrawing,
   drawingCreateSchema,
   drawingUpdateSchema,
+  drawingSceneDeltaSchema,
   respondWithValidationErrors,
   collectionNameSchema,
   ensureTrashCollection,

@@ -14,3 +14,16 @@ export const preloadEditor = () =>
 export const resetEditorModule = () => {
   editorModule = undefined;
 };
+
+type NetworkInformation = { saveData?: boolean; effectiveType?: string };
+
+export const isSlowConnection = (): boolean => {
+  const { connection } = navigator as { connection?: NetworkInformation };
+  return (
+    connection?.saveData === true ||
+    ["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "")
+  );
+};
+
+export const directDrawingId = (pathname: string): string | null =>
+  /^\/(?:editor|shared)\/([\w-]+)\/?$/.exec(pathname)?.[1] ?? null;

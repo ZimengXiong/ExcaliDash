@@ -1,10 +1,12 @@
 import type { MutableRefObject } from "react";
 import * as api from "../../api";
+import { sortByOrderKey } from "../../utils/orderKeys";
 import {
   captureElementRevisions,
   reconcileElements,
   type CommittedScene,
 } from "../../utils/sync";
+import { createSceneBase, type SceneBase } from "./sceneBase";
 import {
   filesNeedRehydration,
   rehydrateFilesFromUrls,
@@ -18,6 +20,7 @@ type ReconcileRefs = {
   latestElements: MutableRefObject<readonly any[]>;
   latestFiles: MutableRefObject<any>;
   lastSyncedFiles: MutableRefObject<Record<string, any>>;
+  sceneBase?: MutableRefObject<SceneBase | null>;
 };
 
 /**
@@ -52,22 +55,19 @@ export const reloadAndReconcile = async (
     editor?.getSceneElementsIncludingDeleted?.() ?? refs.latestElements.current;
   const remoteElements = Array.isArray(remote.elements) ? remote.elements : [];
   const liveAppState = editor?.getAppState?.();
-  let mergedElements = reconcileElements(
+  const reconciled = reconcileElements(
     reconcileElements(localElements, liveElements),
     remoteElements,
     liveAppState,
     true,
   );
-  if (refs.committedScene) {
-    refs.committedScene.commit(
-      remote.version,
-      captureElementRevisions(remoteElements),
-    );
-    mergedElements = refs.committedScene.withoutRemoved(
-      mergedElements,
-      liveAppState,
-    );
-  }
+  refs.committedScene?.commit(
+    remote.version,
+    captureElementRevisions(remoteElements),
+  );
+  const keptElements =
+    refs.committedScene?.withoutRemoved(reconciled, liveAppState) ?? reconciled;
+  const mergedElements = sortByOrderKey(keptElements) ?? keptElements;
   const mergedFiles = {
     ...remoteFiles,
     ...localFiles,
@@ -94,6 +94,14 @@ export const reloadAndReconcile = async (
     ...syncedAppState,
   };
   refs.currentDrawingVersion.current = remote.version;
+  if (refs.sceneBase) {
+    refs.sceneBase.current = createSceneBase(
+      remote.version,
+      remoteElements,
+      remoteAppState,
+      storedRemoteFiles,
+    );
+  }
   if (editor) {
     refs.isSyncing.current = true;
     try {

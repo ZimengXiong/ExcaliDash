@@ -275,7 +275,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
               {t("editor.unsavedChanges")}
             </span>
           ) : null}
-          {!canEdit ? (
+          {!canEdit && accessLevel !== "none" ? (
             <span className="text-xs font-semibold px-2 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-900/30 dark:text-amber-200 border border-amber-200 dark:border-amber-800">
               {t("editor.readOnly")}
             </span>

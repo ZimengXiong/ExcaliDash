@@ -691,6 +691,7 @@ export const ja: LocaleMessages = {
   "editor.share.errors.revokeLink": "リンクを取り消せませんでした",
   "editor.toast.saved": "変更をサーバーに保存しました",
   "editor.toast.saveFailed": "変更を保存できませんでした",
+  "editor.toast.draftRecovered": "未保存の変更を復元しました",
   "editor.toast.saveBeforeLeaveFailed":
     "変更を保存できませんでした。移動する前にもう一度お試しください。",
   "editor.toast.blankSceneSkipped":
@@ -721,6 +722,8 @@ export const ja: LocaleMessages = {
   "editor.library.imported": "ライブラリをインポートしました",
   "editor.library.failed": "ライブラリをインポートできませんでした",
   "editor.load.failed": "図面を読み込めませんでした",
+  "editor.load.offline":
+    "サーバーに接続できません。最後に保存されたコピーを表示しています。",
   "editor.load.forbidden": "この図面へのアクセス権がありません",
   "editor.load.notFound": "図面が見つかりません",
   "password.policy.mustBe": "パスワードの条件: {requirements}",

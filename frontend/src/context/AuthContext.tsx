@@ -31,6 +31,11 @@ import { clearDrawingPrefetchCache } from "../utils/drawingPrefetch";
 import { clearPreviewThumbnailCache } from "../utils/previewThumbnails";
 import { IMPERSONATION_KEY, USER_KEY } from "../utils/impersonation";
 import { bumpAuthSessionGeneration } from "../utils/authSession";
+import {
+  clearSceneCache,
+  retainSceneCacheFor,
+  sceneCacheUserId,
+} from "../utils/sceneCache";
 
 export interface User {
   id: string;
@@ -90,6 +95,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 }) => {
   const [user, setUser] = useState<User | null>(null);
   const currentUser = useRef<User | null>(null);
+  const identityResolved = useRef(false);
   const authRequestVersion = useRef(0);
   const [sessionGeneration, setSessionGeneration] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -122,9 +128,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 
   const applyUser = useCallback(
     (next: User | null, newSession = false) => {
-      if (newSession || identityOf(currentUser.current) !== identityOf(next)) {
+      const changed =
+        newSession || identityOf(currentUser.current) !== identityOf(next);
+      if (changed && (newSession || identityResolved.current)) {
         resetSessionCaches();
       }
+      const cacheUserId = sceneCacheUserId(next, null);
+      if (changed && cacheUserId) void retainSceneCacheFor(cacheUserId);
+      identityResolved.current = true;
       currentUser.current = next;
       setUser(next);
     },
@@ -135,6 +146,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     (next: User | null) => {
       authRequestVersion.current++;
       applyUser(next, true);
+      if (!next) void clearSceneCache();
       setLoading(false);
       if (next) {
         localStorage.setItem(USER_KEY, JSON.stringify(next));
@@ -155,7 +167,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     const isCurrent = () => request === authRequestVersion.current;
     setLoading(true);
     let statusUser: User | null | undefined;
-    const applyLoadedUser = (loaded: User) => {
+    const applyLoadedUser = ({ impersonatorId: _claimed, ...loaded }: User) => {
       const impersonatorId =
         statusUser?.id === loaded.id ? statusUser.impersonatorId : undefined;
       applyUser({ ...loaded, impersonatorId });
@@ -207,6 +219,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         if (!enabled) {
           localStorage.removeItem(USER_KEY);
           applyUser(null);
+          return;
+        }
+        if (statusUser?.id && statusUser.email && statusUser.name) {
+          clearOidcAutoLoginSuppression();
+          applyLoadedUser(statusUser);
           return;
         }
       } catch {

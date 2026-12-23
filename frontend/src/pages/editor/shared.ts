@@ -1,3 +1,4 @@
+import { sortByOrderKey } from "../../utils/orderKeys";
 import {
   applyElementOrder,
   reconcileElements,
@@ -128,20 +129,18 @@ export const buildRemoteSceneUpdate = ({
     pendingElements.length > 0 || hasElementOrder || hasRemovals;
 
   if (shouldUpdateElements) {
-    let mergedElements = reconcileElements(
+    const reconciled = reconcileElements(
       localElements,
       pendingElements,
       localAppState,
     );
-    if (committedScene) {
-      mergedElements = committedScene.withoutRemoved(
-        mergedElements,
-        localAppState,
-      );
-    }
-    if (hasElementOrder) {
-      mergedElements = applyElementOrder(mergedElements, elementOrder);
-    }
+    const keptElements =
+      committedScene?.withoutRemoved(reconciled, localAppState) ?? reconciled;
+    const mergedElements =
+      sortByOrderKey(keptElements) ??
+      (hasElementOrder
+        ? applyElementOrder(keptElements, elementOrder)
+        : keptElements);
 
     return {
       sceneUpdate: {
