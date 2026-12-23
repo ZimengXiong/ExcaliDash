@@ -86,6 +86,8 @@ const SlidesPanelBody: React.FC<SlidesSidebarProps & PanelWidthControls> = ({
   const [pickedId, setPickedId] = useState<string | null>(selectedFrameId);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
+  const [sideBySide, setSideBySide] = useState(false);
+  const listRef = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
     if (selectedFrameId) setPickedId(selectedFrameId);
@@ -94,7 +96,11 @@ const SlidesPanelBody: React.FC<SlidesSidebarProps & PanelWidthControls> = ({
   const activeId = slides.some((slide) => slide.frameId === pickedId)
     ? pickedId
     : (slides[0]?.frameId ?? null);
-  const visibleCount = getVisibleSlides(slides).length;
+  const visible = getVisibleSlides(slides);
+  const visibleCount = visible.length;
+  const numbers = new Map(
+    visible.map((slide, index) => [slide.frameId, index + 1]),
+  );
   const compact = resize.width < LABELLED_ADD_MIN_WIDTH;
 
   const reorder = (from: number, to: number) => {
@@ -143,6 +149,14 @@ const SlidesPanelBody: React.FC<SlidesSidebarProps & PanelWidthControls> = ({
     deleteSlide(api, frameId);
   };
 
+  const startDrag = (index: number) => {
+    if (listRef.current) {
+      const columns = getComputedStyle(listRef.current).gridTemplateColumns;
+      setSideBySide(columns.split(" ").length > 1);
+    }
+    setDragIndex(index);
+  };
+
   const endDrag = () => {
     setDragIndex(null);
     setOverIndex(null);
@@ -174,9 +188,7 @@ const SlidesPanelBody: React.FC<SlidesSidebarProps & PanelWidthControls> = ({
               })}
               className="shrink-0 rounded-full border-2 border-slate-800 bg-white px-2 py-0.5 text-[11px] font-semibold tabular-nums dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-200"
             >
-              {visibleCount === slides.length
-                ? slides.length
-                : `${visibleCount}/${slides.length}`}
+              {visibleCount}
             </span>
           ) : null}
         </div>
@@ -187,7 +199,7 @@ const SlidesPanelBody: React.FC<SlidesSidebarProps & PanelWidthControls> = ({
             type="button"
             onClick={() => startPresentation()}
             disabled={visibleCount === 0}
-            className="ui-button-primary h-10 min-w-0 max-w-48 flex-auto"
+            className="ui-button-primary h-10 min-w-0 flex-1 basis-0"
           >
             <Play size={14} fill="currentColor" className="shrink-0" />
             <span className="truncate">{t("slides.present")}</span>
@@ -199,14 +211,12 @@ const SlidesPanelBody: React.FC<SlidesSidebarProps & PanelWidthControls> = ({
               title={t("slides.add")}
               aria-label={t("slides.add")}
               className={clsx(
-                "ui-button-secondary h-10",
-                compact ? "w-10 shrink-0 px-0" : "min-w-0 max-w-48 flex-auto",
+                "ui-button-secondary h-10 shrink-0",
+                compact && "w-10 px-0",
               )}
             >
               <Plus size={16} strokeWidth={2.5} className="shrink-0" />
-              {compact ? null : (
-                <span className="truncate">{t("slides.add")}</span>
-              )}
+              {compact ? null : t("slides.add")}
             </button>
           ) : null}
           <ExportMenu
@@ -241,7 +251,8 @@ const SlidesPanelBody: React.FC<SlidesSidebarProps & PanelWidthControls> = ({
         </div>
       )}
       <ol
-        className="custom-scrollbar grid min-h-0 flex-1 auto-rows-min grid-cols-[repeat(auto-fill,minmax(260px,1fr))] items-start gap-4 overflow-y-auto p-4 empty:hidden"
+        ref={listRef}
+        className="custom-scrollbar grid min-h-0 flex-1 auto-rows-min grid-cols-[repeat(auto-fill,minmax(260px,1fr))] items-start gap-4 overflow-y-auto bg-slate-50 p-4 empty:hidden dark:bg-neutral-950"
         data-testid="slides-list"
       >
         {slides.map((slide, index) => (
@@ -250,11 +261,13 @@ const SlidesPanelBody: React.FC<SlidesSidebarProps & PanelWidthControls> = ({
             api={api}
             slide={slide}
             renderKey={`${renderKey}|${contentKeys.get(slide.frameId)}`}
-            position={index + 1}
+            number={numbers.get(slide.frameId) ?? null}
+            isFirst={index === 0}
             isLast={index === slides.length - 1}
             isActive={slide.frameId === activeId}
             canEdit={canEdit}
             dropSide={dropSideOf(index)}
+            sideBySide={sideBySide}
             isDragging={dragIndex === index}
             onSelect={() => goTo(slide.frameId)}
             onActivate={() => setPickedId(slide.frameId)}
@@ -266,7 +279,7 @@ const SlidesPanelBody: React.FC<SlidesSidebarProps & PanelWidthControls> = ({
             onDuplicate={() => api && goTo(duplicateSlide(api, slide.frameId))}
             onDelete={() => remove(index)}
             onNotes={(notes) => patchSlide(slide.frameId, { notes })}
-            onDragStart={() => setDragIndex(index)}
+            onDragStart={() => startDrag(index)}
             onDragOver={() => {
               if (dragIndex === null) return false;
               if (overIndex !== index) setOverIndex(index);

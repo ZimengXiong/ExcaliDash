@@ -13,8 +13,8 @@ describe("slides panel width", () => {
     expect(clampPanelWidth(900, 800)).toBe(680);
   });
 
-  it("never goes below the minimum on narrow screens", () => {
-    expect(clampPanelWidth(500, 320)).toBe(PANEL_WIDTH_MIN);
+  it("fills phone screens", () => {
+    expect(clampPanelWidth(500, 320)).toBe(320);
   });
 
   it("falls back to the default for invalid input", () => {

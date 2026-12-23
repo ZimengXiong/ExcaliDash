@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import clsx from "clsx";
-import { ChevronDown, NotepadText } from "lucide-react";
+import { ChevronDown, NotepadText, Plus } from "lucide-react";
 import { useLocale } from "../../../context/useLocale";
 
 export const SlideNotes: React.FC<{
@@ -15,6 +15,7 @@ export const SlideNotes: React.FC<{
   if (readOnly && !notes) return null;
 
   const summary = notes.trim().split("\n")[0];
+  const empty = !open && !summary;
 
   return (
     <div className="border-t-2 border-slate-100 dark:border-neutral-800">
@@ -26,19 +27,30 @@ export const SlideNotes: React.FC<{
           if (!open) onOpen();
           setOpen(!open);
         }}
-        className="flex h-9 w-full items-center gap-2 rounded-b-[10px] px-3 text-left text-xs font-medium text-slate-500 transition-colors hover:text-indigo-600 dark:text-neutral-400 dark:hover:text-indigo-300"
+        className={clsx(
+          "flex h-9 w-full items-center gap-2 rounded-b-[10px] px-3 text-left text-xs transition-colors hover:text-indigo-600 dark:hover:text-indigo-300",
+          empty
+            ? "text-slate-500 dark:text-neutral-400"
+            : "font-medium text-slate-700 dark:text-neutral-300",
+        )}
       >
-        <NotepadText size={14} className="shrink-0" />
+        {empty ? (
+          <Plus size={14} className="shrink-0" />
+        ) : (
+          <NotepadText size={14} className="shrink-0" />
+        )}
         <span className="min-w-0 flex-1 truncate">
           {open ? t("slides.notes") : summary || t("slides.addNotes")}
         </span>
-        <ChevronDown
-          size={14}
-          className={clsx(
-            "shrink-0 transition-transform",
-            open && "rotate-180",
-          )}
-        />
+        {empty ? null : (
+          <ChevronDown
+            size={14}
+            className={clsx(
+              "shrink-0 transition-transform",
+              open && "rotate-180",
+            )}
+          />
+        )}
       </button>
       {open ? (
         <div className="px-2.5 pb-2.5">

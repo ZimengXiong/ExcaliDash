@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import {
   AlertTriangle,
-  ChevronDown,
-  ChevronUp,
+  ArrowDown,
+  ArrowUp,
   Copy,
   Eye,
   EyeOff,
@@ -11,21 +11,26 @@ import {
   Trash2,
 } from "lucide-react";
 import clsx from "clsx";
+import { toast } from "sonner";
 import { useLocale } from "../../../context/useLocale";
 import { focusEditor } from "./focusFrame";
 import { isFarFromRatio, type FrameLike, type Slide } from "./slideModel";
 import { SlideNotes } from "./SlideNotes";
 import { SlideThumbnail } from "./SlideThumbnail";
 
+const CONFIRM_DELAY_MS = 400;
+
 type SlideCardProps = {
   api: ExcalidrawImperativeAPI | null;
   slide: Slide<FrameLike>;
   renderKey: string;
-  position: number;
+  number: number | null;
+  isFirst: boolean;
   isLast: boolean;
   isActive: boolean;
   canEdit: boolean;
   dropSide: "before" | "after" | null;
+  sideBySide: boolean;
   isDragging: boolean;
   onSelect: () => void;
   onActivate: () => void;
@@ -45,11 +50,13 @@ export const SlideCard: React.FC<SlideCardProps> = ({
   api,
   slide,
   renderKey,
-  position,
+  number,
+  isFirst,
   isLast,
   isActive,
   canEdit,
   dropSide,
+  sideBySide,
   isDragging,
   onSelect,
   onActivate,
@@ -67,7 +74,9 @@ export const SlideCard: React.FC<SlideCardProps> = ({
   const { t } = useLocale();
   const itemRef = useRef<HTMLLIElement>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const label = slide.frame.name || t("slides.untitled", { n: position });
+  const confirmShownAtRef = useRef(0);
+  const label =
+    slide.frame.name || t("slides.untitled", { n: number ?? "" }).trim();
 
   useEffect(() => {
     if (isActive) itemRef.current?.scrollIntoView({ block: "nearest" });
@@ -93,8 +102,15 @@ export const SlideCard: React.FC<SlideCardProps> = ({
       {dropSide ? (
         <div
           className={clsx(
-            "absolute inset-x-1 h-1 rounded-full bg-indigo-600 dark:bg-indigo-400",
-            dropSide === "before" ? "-top-2.5" : "-bottom-2.5",
+            "absolute rounded-full bg-indigo-600 dark:bg-indigo-400",
+            sideBySide ? "inset-y-1 w-1" : "inset-x-1 h-1",
+            dropSide === "before"
+              ? sideBySide
+                ? "-left-2.5"
+                : "-top-2.5"
+              : sideBySide
+                ? "-right-2.5"
+                : "-bottom-2.5",
           )}
         />
       ) : null}
@@ -102,8 +118,13 @@ export const SlideCard: React.FC<SlideCardProps> = ({
         className={clsx(
           "rounded-xl border-2 bg-white transition-shadow dark:bg-neutral-900",
           isActive
-            ? "border-indigo-600 shadow-[3px_3px_0px_0px_rgba(79,70,229,0.9)] dark:border-indigo-400 dark:shadow-[3px_3px_0px_0px_rgba(129,140,248,0.55)]"
-            : "border-slate-800 shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] hover:shadow-[3px_3px_0px_0px_rgba(30,41,59,0.9)] dark:border-neutral-700 dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.15)] dark:hover:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.18)]",
+            ? "border-indigo-600 dark:border-indigo-400"
+            : "border-slate-800 dark:border-neutral-600",
+          slide.hidden
+            ? "border-dashed shadow-none"
+            : isActive
+              ? "shadow-[3px_3px_0px_0px_rgba(79,70,229,0.9)] dark:shadow-[3px_3px_0px_0px_rgba(129,140,248,0.55)]"
+              : "shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] hover:shadow-[3px_3px_0px_0px_rgba(30,41,59,0.9)] dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.18)] dark:hover:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.18)]",
           isDragging && "opacity-50",
         )}
       >
@@ -135,24 +156,93 @@ export const SlideCard: React.FC<SlideCardProps> = ({
                 />
               ) : null}
             </button>
-            {slide.hidden ? null : (
+            {canEdit && confirmingDelete ? (
               <button
                 type="button"
-                title={t("slides.presentFromHere")}
-                aria-label={t("slides.presentFromHere")}
-                onClick={onPresent}
-                className="excalidash-slide-reveal ui-icon-button absolute bottom-2 right-2 h-8 w-8 rounded-lg"
+                autoFocus
+                onBlur={() => setConfirmingDelete(false)}
+                onMouseDown={(event) => event.preventDefault()}
+                onKeyDown={(event) => {
+                  if (event.repeat) event.preventDefault();
+                }}
+                onClick={(event) => {
+                  const shownFor = Date.now() - confirmShownAtRef.current;
+                  if (shownFor < CONFIRM_DELAY_MS) return;
+                  focusEditor(event.currentTarget);
+                  onDelete();
+                }}
+                className="ui-button-danger absolute bottom-2 right-2 h-9 bg-rose-600 px-3 py-0 hover:translate-y-0 hover:bg-rose-600"
               >
-                <Play size={14} fill="currentColor" />
+                <Trash2 size={15} />
+                {t("common.delete")}
               </button>
-            )}
+            ) : canEdit || !slide.hidden ? (
+              <div
+                className={clsx(
+                  "excalidash-slide-reveal ui-button-group absolute bottom-2 right-2",
+                  isDragging && "invisible",
+                )}
+              >
+                {slide.hidden ? null : (
+                  <CardAction
+                    title={t("slides.presentFromHere")}
+                    onClick={onPresent}
+                  >
+                    <Play size={14} fill="currentColor" />
+                  </CardAction>
+                )}
+                {canEdit ? (
+                  <>
+                    <CardAction
+                      title={t(
+                        slide.hidden ? "slides.include" : "slides.exclude",
+                      )}
+                      onClick={onToggleHidden}
+                    >
+                      {slide.hidden ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </CardAction>
+                    <CardAction
+                      title={t("slides.moveUp")}
+                      disabled={isFirst}
+                      onClick={() => onMove(-1)}
+                    >
+                      <ArrowUp size={16} />
+                    </CardAction>
+                    <CardAction
+                      title={t("slides.moveDown")}
+                      disabled={isLast}
+                      onClick={() => onMove(1)}
+                    >
+                      <ArrowDown size={16} />
+                    </CardAction>
+                    <CardAction
+                      title={t("slides.duplicate")}
+                      onClick={onDuplicate}
+                    >
+                      <Copy size={15} />
+                    </CardAction>
+                    <CardAction
+                      title={t("slides.delete")}
+                      danger
+                      onClick={() => {
+                        confirmShownAtRef.current = Date.now();
+                        setConfirmingDelete(true);
+                      }}
+                    >
+                      <Trash2 size={15} />
+                    </CardAction>
+                  </>
+                ) : null}
+              </div>
+            ) : null}
           </div>
           <div
             className={clsx(
-              "relative flex h-11 items-center gap-2 border-t-2 px-2",
+              "flex h-11 items-center gap-2 border-t-2 px-2",
+              slide.hidden && "border-dashed",
               isActive
                 ? "border-indigo-600 dark:border-indigo-400"
-                : "border-slate-800 dark:border-neutral-700",
+                : "border-slate-800 dark:border-neutral-600",
             )}
           >
             <span
@@ -163,7 +253,7 @@ export const SlideCard: React.FC<SlideCardProps> = ({
                   : "bg-slate-100 text-slate-700 dark:bg-neutral-800 dark:text-neutral-200",
               )}
             >
-              {position}
+              {number ?? <EyeOff size={14} aria-hidden="true" />}
             </span>
             <span
               className={clsx(
@@ -177,66 +267,24 @@ export const SlideCard: React.FC<SlideCardProps> = ({
               {label}
             </span>
             {isFarFromRatio(slide.frame) ? (
-              <span title={t("slides.ratioWarning")} className="shrink-0">
-                <AlertTriangle
-                  size={16}
-                  className="text-amber-500"
-                  aria-label={t("slides.ratioWarning")}
-                />
-              </span>
+              <button
+                type="button"
+                title={t("slides.ratioWarning")}
+                aria-label={t("slides.ratioWarning")}
+                onClick={() =>
+                  toast.warning(t("slides.ratioWarning"), {
+                    id: "slides-ratio",
+                  })
+                }
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-amber-600 transition-colors hover:bg-slate-100 dark:text-amber-400 dark:hover:bg-neutral-800"
+              >
+                <AlertTriangle size={16} />
+              </button>
             ) : null}
             {slide.hidden ? (
               <span className="shrink-0 pr-1 text-xs font-semibold text-slate-500 dark:text-neutral-400">
                 {t("slides.hidden")}
               </span>
-            ) : null}
-            {canEdit && confirmingDelete ? (
-              <button
-                type="button"
-                autoFocus
-                onBlur={() => setConfirmingDelete(false)}
-                onClick={(event) => {
-                  focusEditor(event.currentTarget);
-                  onDelete();
-                }}
-                className="ui-button-danger absolute right-1.5 bg-rose-600 px-2.5 py-1 text-xs hover:translate-y-0 hover:bg-rose-600"
-              >
-                <Trash2 size={13} />
-                {t("slides.delete")}
-              </button>
-            ) : canEdit ? (
-              <div className="excalidash-slide-reveal absolute right-1.5 flex bg-white pl-1.5 dark:bg-neutral-900">
-                <CardAction
-                  title={t(slide.hidden ? "slides.include" : "slides.exclude")}
-                  onClick={onToggleHidden}
-                >
-                  {slide.hidden ? <EyeOff size={16} /> : <Eye size={16} />}
-                </CardAction>
-                <CardAction
-                  title={t("slides.moveUp")}
-                  disabled={position === 1}
-                  onClick={() => onMove(-1)}
-                >
-                  <ChevronUp size={16} />
-                </CardAction>
-                <CardAction
-                  title={t("slides.moveDown")}
-                  disabled={isLast}
-                  onClick={() => onMove(1)}
-                >
-                  <ChevronDown size={16} />
-                </CardAction>
-                <CardAction title={t("slides.duplicate")} onClick={onDuplicate}>
-                  <Copy size={15} />
-                </CardAction>
-                <CardAction
-                  title={t("slides.delete")}
-                  danger
-                  onClick={() => setConfirmingDelete(true)}
-                >
-                  <Trash2 size={15} />
-                </CardAction>
-              </div>
             ) : null}
           </div>
         </div>
@@ -265,7 +313,7 @@ const CardAction: React.FC<{
     disabled={disabled}
     onClick={onClick}
     className={clsx(
-      "ui-button-group-item h-7 w-7 rounded-lg",
+      "ui-button-group-item h-7 w-7 rounded-lg [@media(hover:none)]:h-9 [@media(hover:none)]:w-9",
       danger &&
         "hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400",
     )}

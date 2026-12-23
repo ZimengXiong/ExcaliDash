@@ -54,13 +54,13 @@ export const SlideThumbnail: React.FC<SlideThumbnailProps> = ({
   }, [api, frameId, renderKey]);
 
   return (
-    <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-t-[10px] bg-slate-50 dark:bg-neutral-800">
+    <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-t-[10px] bg-slate-200 dark:bg-neutral-950">
       {src ? (
         <img
           src={src}
           alt=""
           className={clsx(
-            "max-h-full max-w-full object-contain",
+            "max-h-full max-w-full object-contain outline outline-1 -outline-offset-1 outline-slate-900/10 dark:outline-white/15",
             dimmed && "opacity-40",
           )}
           draggable={false}

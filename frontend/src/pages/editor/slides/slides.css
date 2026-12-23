@@ -8,6 +8,18 @@
   font-family: var(--excalidash-body-font);
 }
 
+@media (max-width: 639px) {
+  .excalidraw .sidebar.excalidash-slides-sidebar {
+    width: 100% !important;
+    max-width: none;
+    border-left: 0;
+  }
+
+  .excalidash-slides-resize {
+    display: none;
+  }
+}
+
 .excalidraw .excalidash-slides-sidebar .sidebar__header {
   gap: 0.5rem;
   padding: 0.875rem 1rem;
@@ -157,7 +169,7 @@
 }
 
 .excalidash-presenter-surface {
-  @apply pointer-events-auto rounded-xl border-2 border-slate-800 bg-white text-slate-700 shadow-[3px_3px_0px_0px_rgba(30,41,59,0.9)] dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-200 dark:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.18)];
+  @apply pointer-events-auto rounded-xl border-2 border-slate-800 bg-white text-slate-700 shadow-[3px_3px_0px_0px_rgba(30,41,59,0.9)] dark:border-neutral-500 dark:bg-neutral-800 dark:text-neutral-200 dark:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.18)];
 }
 
 .excalidash-presenter-controls {
@@ -190,21 +202,9 @@
 }
 
 .excalidash-presenter-notice {
-  @apply absolute left-1/2 top-4 max-w-[90vw] -translate-x-1/2 rounded-xl border-2 border-slate-800 bg-amber-300 px-4 py-2 text-sm font-semibold text-slate-900 shadow-[3px_3px_0px_0px_rgba(30,41,59,0.9)];
+  @apply absolute left-1/2 top-4 w-max max-w-[min(90vw,640px)] -translate-x-1/2 rounded-xl border-2 border-slate-800 bg-amber-300 text-balance px-4 py-2 text-center text-sm font-semibold text-slate-900 shadow-[3px_3px_0px_0px_rgba(30,41,59,0.9)];
 }
 
 .excalidash-presenter-notice--info {
   @apply bg-indigo-600 text-white;
-}
-
-/* Presenter-view window (a popup the editor renders into). */
-.excalidash-presenter-view-body {
-  margin: 0;
-  background: #171717;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
 }

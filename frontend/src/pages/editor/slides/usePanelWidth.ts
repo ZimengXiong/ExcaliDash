@@ -3,11 +3,12 @@ import { useCallback, useRef, useState } from "react";
 export const PANEL_WIDTH_DEFAULT = 380;
 export const PANEL_WIDTH_MIN = 300;
 const PANEL_WIDTH_MAX = 1000;
+const PHONE_WIDTH = 640;
 const STORAGE_KEY = "excalidash.slides.panelWidth";
 const DOCKED_STORAGE_KEY = "excalidash.slides.docked";
 
-/** Clamps to [300, min(1000, 85% of the viewport)]. */
 export const clampPanelWidth = (width: number, viewportWidth: number) => {
+  if (viewportWidth < PHONE_WIDTH) return viewportWidth;
   const max = Math.max(
     PANEL_WIDTH_MIN,
     Math.min(PANEL_WIDTH_MAX, Math.floor(viewportWidth * 0.85)),
@@ -101,11 +102,10 @@ export const usePanelWidth = () => {
     [width, docked],
   );
 
-  /** Rendered width of the open panel (0 when closed), for event handlers. */
-  const getPanelWidth = useCallback(
-    () => elementRef.current?.getBoundingClientRect().width ?? 0,
-    [],
-  );
+  const getPanelWidth = useCallback(() => {
+    const covered = elementRef.current?.getBoundingClientRect().width ?? 0;
+    return covered < window.innerWidth ? covered : 0;
+  }, []);
 
   return {
     width,
