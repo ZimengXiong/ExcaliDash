@@ -6,6 +6,7 @@ import type { Collection, DrawingSummary } from "../../types";
 import type { DrawingSortField, SortDirection } from "../../api";
 import { mutateDashboardDrawings, sortDrawings } from "./useDashboardData";
 import { scopePreviewSvgIds } from "../../utils/previewSvg";
+import { useLocale } from "../../context/useLocale";
 
 const scopeDragPreview = (svg: string | undefined) =>
   svg ? scopePreviewSvgIds(svg, "drag-") : svg;
@@ -61,6 +62,7 @@ export const useDashboardDrawingActions = ({
   refreshCurrentDrawings,
   navigate,
 }: UseDashboardDrawingActionsParams) => {
+  const { t } = useLocale();
   const [confirmationView, setConfirmationView] = useState(listKey);
   const [drawingToDelete, setDrawingToDelete] = useState<string | null>(null);
   const [showBulkDeleteConfirm, setShowBulkDeleteConfirm] = useState(false);
@@ -104,14 +106,15 @@ export const useDashboardDrawingActions = ({
   const handleCreateDrawing = async () => {
     if (isTrashView || isSharedView) return;
     if (isSharedCollection && currentCollection?.sharedRole !== "edit") {
-      handleViewerActionError("Viewers can't create new drawings");
+      handleViewerActionError(t("dashboard.viewerCannotCreate"));
       return;
     }
     try {
       const targetCollectionId =
         selectedCollectionId === undefined ? null : selectedCollectionId;
       const { id } = await mutateDashboardDrawings(
-        () => api.createDrawing("Untitled Drawing", targetCollectionId),
+        () =>
+          api.createDrawing(t("dashboard.untitledDrawing"), targetCollectionId),
         { changesExisting: false },
       );
       navigate(`/editor/${id}`);
@@ -131,7 +134,7 @@ export const useDashboardDrawingActions = ({
   const handleImportDrawings = async (files: FileList | null) => {
     if (!files || isTrashView || isSharedView) return;
     if (isSharedCollection && currentCollection?.sharedRole !== "edit") {
-      handleViewerActionError("Viewers can't import drawings");
+      handleViewerActionError(t("dashboard.viewerCannotImport"));
       return;
     }
     const targetCollectionId =
@@ -353,8 +356,7 @@ export const useDashboardDrawingActions = ({
       if (libFiles.length > 0) {
         setShowImportError({
           isOpen: true,
-          message:
-            "Library (.excalidrawlib) imports are not supported in this build. Please import drawings (.excalidraw/.json) instead.",
+          message: t("dashboard.errors.libraryImportUnsupported"),
         });
       }
       const drawingFiles = files.filter(

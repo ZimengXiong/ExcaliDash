@@ -22,6 +22,12 @@ import {
 } from "./SettingsRow";
 import { useLocale } from "../../context/useLocale";
 import {
+  localeForLanguageCode,
+  LOCALE_LANGUAGE_CODES,
+  LOCALE_LABELS,
+  SUPPORTED_LOCALES,
+} from "../../i18n";
+import {
   MIN_IMAGE_COMPRESSION_THRESHOLD_MB,
   MAX_IMAGE_COMPRESSION_THRESHOLD_MB,
   normalizeImageCompressionThreshold,
@@ -73,6 +79,7 @@ export const SettingsMainGrid = ({
   onCheckForUpdates,
 }: SettingsMainGridProps) => {
   const { language, setLanguage, t } = useLocale();
+  const selectedLocale = localeForLanguageCode(language);
 
   return (
     <SettingsCard>
@@ -83,15 +90,24 @@ export const SettingsMainGrid = ({
       >
         <PlayfulSelect
           ariaLabel={t("settings.language")}
-          value={language}
+          value={
+            selectedLocale ? LOCALE_LANGUAGE_CODES[selectedLocale] : language
+          }
           onChange={setLanguage}
           align="right"
           portal
           options={[
-            { value: "en", label: "English" },
-            { value: "zh-CN", label: "简体中文" },
-            ...(language !== "en" && language !== "zh-CN"
-              ? [{ value: language, label: `${language} (editor language)` }]
+            ...SUPPORTED_LOCALES.map((locale) => ({
+              value: LOCALE_LANGUAGE_CODES[locale],
+              label: LOCALE_LABELS[locale],
+            })),
+            ...(!selectedLocale
+              ? [
+                  {
+                    value: language,
+                    label: t("settings.editorLanguage", { language }),
+                  },
+                ]
               : []),
           ]}
           buttonClassName="h-10 min-w-[150px] px-3"
@@ -102,7 +118,7 @@ export const SettingsMainGrid = ({
       <SettingsRow
         icon={theme === "light" ? <Sun size={20} /> : <Moon size={20} />}
         tileClassName="border-black bg-amber-400 text-black dark:border-neutral-700 dark:bg-amber-400 dark:text-black"
-        title="Appearance"
+        title={t("settings.appearance")}
         description={
           themePreference === "system"
             ? `Following your system (${theme})`
@@ -128,28 +144,30 @@ export const SettingsMainGrid = ({
       <SettingsRow
         icon={editorAutoHide ? <EyeOff size={20} /> : <Eye size={20} />}
         tileClassName="border-black bg-cyan-400 text-black dark:border-neutral-700 dark:bg-cyan-400 dark:text-black"
-        title="Auto-hide editor header"
+        title={t("settings.autoHideHeader")}
         description={
-          editorAutoHide ? "Hide by default" : "Keep visible by default"
+          editorAutoHide
+            ? t("settings.hideByDefault")
+            : t("settings.keepVisibleByDefault")
         }
       >
         <PlayfulSwitch
           checked={editorAutoHide}
           onChange={onEditorAutoHideChange}
-          ariaLabel="Toggle editor header auto-hide default"
+          ariaLabel={t("settings.toggleAutoHideHeader")}
         />
       </SettingsRow>
 
       <SettingsRow
         icon={<PanelLeft size={20} />}
         tileClassName="border-black bg-violet-400 text-black dark:border-neutral-700 dark:bg-violet-400 dark:text-black"
-        title="Compact sidebar"
-        description="Keep account actions in the avatar menu"
+        title={t("settings.compactSidebar")}
+        description={t("settings.compactSidebarDescription")}
       >
         <PlayfulSwitch
           checked={compactSidebar}
           onChange={onCompactSidebarChange}
-          ariaLabel="Toggle compact sidebar"
+          ariaLabel={t("settings.toggleCompactSidebar")}
         />
       </SettingsRow>
 
@@ -169,17 +187,19 @@ export const SettingsMainGrid = ({
       <SettingsRow
         icon={imageCompression ? <Zap size={20} /> : <ZapOff size={20} />}
         tileClassName="border-black bg-blue-400 text-black dark:border-neutral-700 dark:bg-blue-400 dark:text-black"
-        title="Optimized images"
+        title={t("settings.optimizedImages")}
         description={
           imageCompression
-            ? `Compress images over ${imageCompressionThresholdMb} MB`
-            : "Original quality"
+            ? t("settings.compressImagesOver", {
+                size: imageCompressionThresholdMb,
+              })
+            : t("settings.originalQuality")
         }
       >
         <div className="flex items-center gap-3">
           <label className="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-neutral-300">
             <input
-              aria-label="Image compression threshold in MB"
+              aria-label={t("settings.compressionThreshold")}
               type="number"
               min={MIN_IMAGE_COMPRESSION_THRESHOLD_MB}
               max={MAX_IMAGE_COMPRESSION_THRESHOLD_MB}
@@ -202,12 +222,12 @@ export const SettingsMainGrid = ({
               }}
               className="ui-input w-24 text-sm tabular-nums disabled:opacity-50"
             />
-            <span>MB</span>
+            <span>{t("settings.megabytes")}</span>
           </label>
           <PlayfulSwitch
             checked={imageCompression}
             onChange={() => toggleImageCompression()}
-            ariaLabel="Toggle image optimization"
+            ariaLabel={t("settings.toggleImageOptimization")}
           />
         </div>
       </SettingsRow>
@@ -215,10 +235,10 @@ export const SettingsMainGrid = ({
       <SettingsRow
         icon={<Archive size={20} />}
         tileClassName="border-black bg-indigo-400 text-black dark:border-neutral-700 dark:bg-indigo-400 dark:text-black"
-        title="Export backup"
+        title={t("settings.exportBackup")}
       >
         <button onClick={exportBackup} className={settingsPrimaryButtonClass}>
-          Export
+          {t("drawing.menu.export")}
         </button>
       </SettingsRow>
 

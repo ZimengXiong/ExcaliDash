@@ -1,7 +1,8 @@
 import React, { memo, useState, useEffect, useCallback } from "react";
 import { PenTool, Check, Clock } from "lucide-react";
 import type { DrawingSummary, Collection } from "../types";
-import { formatDistanceToNow } from "date-fns";
+import { useLocale } from "../context/useLocale";
+import { formatDateTime, formatRelativeTime } from "../i18n/format";
 import clsx from "clsx";
 import { StorageManageModal } from "./StorageManageModal";
 import { CollectionPicker } from "./drawing-card/CollectionPicker";
@@ -67,6 +68,7 @@ export const DrawingCard = memo(function DrawingCard({
   const [showStorageModal, setShowStorageModal] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  const { locale, t } = useLocale();
   const { previewContainerRef, isNearViewport, hasBeenNearViewport } =
     usePreviewVisibility(hasCachedDrawingPreview(drawing.id));
   const { previewSvg, buildExportDrawing } = useDrawingPreview(
@@ -100,12 +102,12 @@ export const DrawingCard = memo(function DrawingCard({
       await exportDrawingToFile(data);
     } catch (error) {
       console.error("Failed to export drawing", error);
-      setExportError("Failed to export drawing. Please try again.");
+      setExportError(t("drawing.errors.exportFailed"));
       setTimeout(() => setExportError(null), 3000);
     } finally {
       setIsExporting(false);
     }
-  }, [buildExportDrawing]);
+  }, [buildExportDrawing, t]);
 
   useEffect(() => {
     if (!contextMenu) return;
@@ -189,7 +191,9 @@ export const DrawingCard = memo(function DrawingCard({
             }}
             data-testid={`select-drawing-${drawing.id}`}
             aria-pressed={isSelected}
-            aria-label={`${isSelected ? "Deselect" : "Select"} ${drawing.name}`}
+            aria-label={t(isSelected ? "drawing.deselect" : "drawing.select", {
+              name: drawing.name,
+            })}
             className={clsx(
               "w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all duration-200 shadow-sm",
               isSelected
@@ -282,11 +286,11 @@ export const DrawingCard = memo(function DrawingCard({
             <div className="flex items-center justify-between gap-2">
               <p
                 className="min-w-0 truncate text-[11px] font-medium text-slate-500 dark:text-neutral-400 flex items-center gap-1.5"
-                title={new Date(drawing.updatedAt).toLocaleString()}
+                title={formatDateTime(drawing.updatedAt, locale)}
               >
                 <Clock size={11} className="shrink-0" />
                 <span className="truncate">
-                  {formatDistanceToNow(drawing.updatedAt, { addSuffix: true })}
+                  {formatRelativeTime(drawing.updatedAt, locale)}
                 </span>
               </p>
 
