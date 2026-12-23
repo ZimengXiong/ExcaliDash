@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import clsx from "clsx";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { renderSlidePng } from "./renderSlide";
 
@@ -7,9 +8,9 @@ type SlideThumbnailProps = {
   frameId: string;
   /** Re-render when this changes (frame/children versions, theme, background). */
   renderKey: string;
-  label: string;
   /** Shown over the last good preview when re-rendering fails. */
   failedLabel: string;
+  dimmed: boolean;
 };
 
 const THUMBNAIL_DEBOUNCE_MS = 400;
@@ -27,8 +28,8 @@ export const SlideThumbnail: React.FC<SlideThumbnailProps> = ({
   api,
   frameId,
   renderKey,
-  label,
   failedLabel,
+  dimmed,
 }) => {
   const [src, setSrc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -53,17 +54,20 @@ export const SlideThumbnail: React.FC<SlideThumbnailProps> = ({
   }, [api, frameId, renderKey]);
 
   return (
-    <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded border border-gray-200 bg-gray-50 dark:border-neutral-700 dark:bg-neutral-800">
+    <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-t-[10px] bg-slate-50 dark:bg-neutral-800">
       {src ? (
         <img
           src={src}
-          alt={label}
-          className="max-h-full max-w-full object-contain"
+          alt=""
+          className={clsx(
+            "max-h-full max-w-full object-contain",
+            dimmed && "opacity-40",
+          )}
           draggable={false}
         />
       ) : null}
       {failed ? (
-        <span className="absolute bottom-1 left-1 rounded bg-red-600/90 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+        <span className="absolute bottom-2 left-2 rounded-lg bg-rose-600 px-2 py-1 text-[11px] font-semibold text-white">
           {failedLabel}
         </span>
       ) : null}

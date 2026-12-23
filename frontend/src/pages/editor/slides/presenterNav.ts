@@ -13,6 +13,7 @@ export type PresenterCommand =
   | "black"
   | "exit"
   | "fullscreen"
+  | "notes"
   | "presenterView";
 
 const KEY_COMMANDS: Record<string, PresenterCommand> = {
@@ -35,6 +36,8 @@ const KEY_COMMANDS: Record<string, PresenterCommand> = {
   Escape: "exit",
   f: "fullscreen",
   F: "fullscreen",
+  s: "notes",
+  S: "notes",
   p: "presenterView",
   P: "presenterView",
 };

@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 
-export const PANEL_WIDTH_DEFAULT = 440;
+export const PANEL_WIDTH_DEFAULT = 380;
 export const PANEL_WIDTH_MIN = 300;
 const PANEL_WIDTH_MAX = 1000;
 const STORAGE_KEY = "excalidash.slides.panelWidth";

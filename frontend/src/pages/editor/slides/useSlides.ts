@@ -1,4 +1,4 @@
-import { useMemo, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { CaptureUpdateAction, newElementWith } from "@excalidraw/excalidraw";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import {
@@ -72,6 +72,27 @@ const createSlidesStore = (api: ExcalidrawImperativeAPI | null) => {
 export const useSlides = (api: ExcalidrawImperativeAPI | null) => {
   const store = useMemo(() => createSlidesStore(api), [api]);
   return useSyncExternalStore(store.subscribe, store.getSnapshot);
+};
+
+const getSelectedFrameId = (api: ExcalidrawImperativeAPI): string | null => {
+  const selected = api.getAppState().selectedElementIds;
+  if (Object.keys(selected).length === 0) return null;
+  const frameIds = new Set<string | null>();
+  for (const element of api.getSceneElements()) {
+    if (!selected[element.id]) continue;
+    frameIds.add(element.type === "frame" ? element.id : element.frameId);
+  }
+  return frameIds.size === 1 ? [...frameIds][0] : null;
+};
+
+export const useSelectedFrameId = (api: ExcalidrawImperativeAPI | null) => {
+  const subscribe = useCallback(
+    (notify: () => void) => (api ? api.onChange(notify) : () => {}),
+    [api],
+  );
+  return useSyncExternalStore(subscribe, () =>
+    api ? getSelectedFrameId(api) : null,
+  );
 };
 
 /**

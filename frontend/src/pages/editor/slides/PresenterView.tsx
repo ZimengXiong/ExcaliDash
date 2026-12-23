@@ -11,9 +11,9 @@ import {
   X,
 } from "lucide-react";
 import clsx from "clsx";
+import { useLocale } from "../../../context/useLocale";
 import type { FrameLike, Slide } from "./slideModel";
 import { elapsedMs, formatDuration, type TimerState } from "./presenterTimer";
-import type { SlidesStringKey } from "./slidesI18n";
 
 const NOTES_SIZE_KEY = "excalidash.slides.notesSize";
 const NOTES_SIZE_DEFAULT = 22;
@@ -42,7 +42,6 @@ const useNow = (intervalMs: number) => {
 };
 
 export type PresenterViewProps = {
-  t: (key: SlidesStringKey, vars?: Record<string, string | number>) => string;
   langCode: string;
   index: number;
   total: number;
@@ -70,7 +69,6 @@ export type PresenterViewProps = {
  * the audience view.
  */
 export const PresenterView: React.FC<PresenterViewProps> = ({
-  t,
   langCode,
   index,
   total,
@@ -88,6 +86,7 @@ export const PresenterView: React.FC<PresenterViewProps> = ({
   onEnd,
   audienceFullscreen,
 }) => {
+  const { t } = useLocale();
   const now = useNow(500);
   const [notesSize, setNotesSize] = useState(readNotesSize);
   const changeNotesSize = (delta: number) =>
@@ -110,7 +109,7 @@ export const PresenterView: React.FC<PresenterViewProps> = ({
     minute: "2-digit",
   });
   const label = (slide: Slide<FrameLike>, position: number) =>
-    slide.frame.name || t("slide", { n: position + 1 });
+    slide.frame.name || t("slides.untitled", { n: position + 1 });
 
   return (
     <div className="flex h-screen flex-col gap-3 bg-neutral-900 p-4 text-neutral-100">
@@ -120,18 +119,20 @@ export const PresenterView: React.FC<PresenterViewProps> = ({
             "font-mono text-4xl font-semibold tabular-nums",
             paused && "text-amber-400",
           )}
-          aria-label={t("elapsed")}
-          title={t("elapsed")}
+          aria-label={t("slides.view.elapsed")}
+          title={t("slides.view.elapsed")}
         >
           {formatDuration(elapsedMs(timer, now))}
         </div>
         <ViewButton
-          title={paused ? t("timerResume") : t("timerPause")}
+          title={
+            paused ? t("slides.view.timerResume") : t("slides.view.timerPause")
+          }
           onClick={onTimerToggle}
         >
           {paused ? <Play size={18} /> : <Pause size={18} />}
         </ViewButton>
-        <ViewButton title={t("timerReset")} onClick={onTimerReset}>
+        <ViewButton title={t("slides.view.timerReset")} onClick={onTimerReset}>
           <RotateCcw size={18} />
         </ViewButton>
         <div className="ml-4 text-2xl tabular-nums text-neutral-400">
@@ -140,7 +141,7 @@ export const PresenterView: React.FC<PresenterViewProps> = ({
         <div className="ml-auto flex items-center gap-2">
           {black ? (
             <span className="rounded bg-neutral-700 px-2 py-1 text-xs font-semibold uppercase tracking-wide">
-              {t("blackActive")}
+              {t("slides.view.black")}
             </span>
           ) : null}
           {audienceFullscreen ? null : (
@@ -148,7 +149,7 @@ export const PresenterView: React.FC<PresenterViewProps> = ({
               className="max-w-xs rounded bg-amber-600/90 px-2 py-1 text-xs font-semibold"
               role="status"
             >
-              {t("slidesNotFullscreen")}
+              {t("slides.view.notFullscreen")}
             </span>
           )}
           <button
@@ -157,7 +158,7 @@ export const PresenterView: React.FC<PresenterViewProps> = ({
             className="flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold hover:bg-red-700"
           >
             <X size={16} />
-            {t("endShow")}
+            {t("slides.view.end")}
           </button>
         </div>
       </header>
@@ -165,43 +166,43 @@ export const PresenterView: React.FC<PresenterViewProps> = ({
       <main className="grid min-h-0 flex-1 grid-cols-[3fr_2fr] gap-4">
         <section className="flex min-h-0 flex-col gap-2">
           <h2 className="text-sm uppercase tracking-wide text-neutral-400">
-            {t("currentSlide")}
+            {t("slides.view.current")}
             {current ? ` · ${label(current, index)}` : ""}
           </h2>
           <SlideImage
             image={currentImage}
-            emptyText={current ? null : t("endOfShow")}
-            renderingText={t("rendering")}
-            failedText={t("renderFailed")}
+            emptyText={current ? null : t("slides.show.end")}
+            renderingText={t("slides.view.rendering")}
+            failedText={t("slides.show.renderFailed")}
             highlight
           />
         </section>
         <section className="flex min-h-0 flex-col gap-2">
           <h2 className="text-sm uppercase tracking-wide text-neutral-400">
-            {t("nextSlide")}
+            {t("slides.view.next")}
             {next ? ` · ${label(next, index + 1)}` : ""}
           </h2>
           <div className="w-full">
             <SlideImage
               image={nextImage}
-              emptyText={next ? null : t("endOfShow")}
-              renderingText={t("rendering")}
-              failedText={t("renderFailed")}
+              emptyText={next ? null : t("slides.show.end")}
+              renderingText={t("slides.view.rendering")}
+              failedText={t("slides.show.renderFailed")}
             />
           </div>
           <div className="mt-2 flex items-center gap-2">
             <h2 className="text-sm uppercase tracking-wide text-neutral-400">
-              {t("notes")}
+              {t("slides.notes")}
             </h2>
             <div className="ml-auto flex items-center gap-1">
               <ViewButton
-                title={t("notesSmaller")}
+                title={t("slides.view.notesSmaller")}
                 onClick={() => changeNotesSize(-2)}
               >
                 <Minus size={16} />
               </ViewButton>
               <ViewButton
-                title={t("notesLarger")}
+                title={t("slides.view.notesLarger")}
                 onClick={() => changeNotesSize(2)}
               >
                 <Plus size={16} />
@@ -215,23 +216,29 @@ export const PresenterView: React.FC<PresenterViewProps> = ({
             {current?.notes ? (
               current.notes
             ) : (
-              <span className="text-neutral-500">{t("noNotes")}</span>
+              <span className="text-neutral-500">
+                {t("slides.show.noNotes")}
+              </span>
             )}
           </div>
         </section>
       </main>
 
       <footer className="flex items-center justify-center gap-3">
-        <ViewButton title={t("previous")} onClick={onPrev} large>
+        <ViewButton title={t("slides.show.previous")} onClick={onPrev} large>
           <ChevronLeft size={28} />
         </ViewButton>
         <span className="min-w-24 text-center text-xl tabular-nums">
-          {t("counter", { n: Math.min(index + 1, total), total })}
+          {Math.min(index + 1, total)} / {total}
         </span>
-        <ViewButton title={t("next")} onClick={onNext} large>
+        <ViewButton title={t("slides.show.next")} onClick={onNext} large>
           <ChevronRight size={28} />
         </ViewButton>
-        <ViewButton title={t("black")} onClick={onBlack} pressed={black}>
+        <ViewButton
+          title={t("slides.show.black")}
+          onClick={onBlack}
+          pressed={black}
+        >
           <Square size={18} />
         </ViewButton>
       </footer>

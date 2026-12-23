@@ -16,6 +16,9 @@ const easeInOut = (t: number) =>
 
 let cancelRunning: (() => void) | null = null;
 
+export const focusEditor = (inside: HTMLElement) =>
+  inside.closest<HTMLElement>(".excalidraw")?.focus();
+
 /**
  * Zooms and scrolls so the frame fills the canvas area left of the Slides
  * panel (`panelWidth` px on the right), clear of the toolbars. Animated unless

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useLocale } from "../../../context/useLocale";
 import {
   channelName,
   parseToViewMessage,
@@ -8,7 +9,6 @@ import {
 } from "./presenterChannel";
 import { keyToCommand } from "./presenterNav";
 import { PresenterView } from "./PresenterView";
-import { translateSlides, type SlidesStringKey } from "./slidesI18n";
 import type { FrameLike, Slide } from "./slideModel";
 
 /**
@@ -18,6 +18,7 @@ import type { FrameLike, Slide } from "./slideModel";
  * leaves the slideshow running.
  */
 export const PresenterViewPage: React.FC = () => {
+  const { t, language } = useLocale();
   const session = useMemo(
     () => new URLSearchParams(window.location.search).get("session") ?? "",
     [],
@@ -28,10 +29,6 @@ export const PresenterViewPage: React.FC = () => {
   );
   const [ended, setEnded] = useState(false);
   const [channel, setChannel] = useState<BroadcastChannel | null>(null);
-
-  const langCode = state?.langCode ?? navigator.language ?? "en";
-  const t = (key: SlidesStringKey, vars?: Record<string, string | number>) =>
-    translateSlides(langCode, key, vars);
 
   useEffect(() => {
     if (!session || typeof BroadcastChannel === "undefined") return;
@@ -79,8 +76,8 @@ export const PresenterViewPage: React.FC = () => {
     channel?.postMessage({ type: "command", command } satisfies ToShowMessage);
 
   useEffect(() => {
-    document.title = translateSlides(langCode, "presenterViewTitle");
-  }, [langCode]);
+    document.title = t("slides.view.title");
+  }, [t]);
 
   // Same keys as the slideshow (P and F do nothing here).
   useEffect(() => {
@@ -107,9 +104,9 @@ export const PresenterViewPage: React.FC = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, [channel]);
 
-  if (!session) return <Message text={t("viewNoSession")} />;
-  if (ended) return <Message text={t("viewEnded")} />;
-  if (!state) return <Message text={t("viewWaiting")} />;
+  if (!session) return <Message text={t("slides.view.noSession")} />;
+  if (ended) return <Message text={t("slides.view.ended")} />;
+  if (!state) return <Message text={t("slides.view.waiting")} />;
 
   const asSlide = (info: PresenterState["current"]): Slide<FrameLike> | null =>
     info
@@ -133,8 +130,7 @@ export const PresenterViewPage: React.FC = () => {
 
   return (
     <PresenterView
-      t={t}
-      langCode={langCode}
+      langCode={state.langCode ?? language}
       index={state.index}
       total={state.total}
       current={asSlide(state.current)}

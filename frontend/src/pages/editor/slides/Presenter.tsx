@@ -8,18 +8,9 @@ import React, {
 import { createPortal } from "react-dom";
 import { MainMenu, useI18n } from "@excalidraw/excalidraw";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Maximize,
-  Minimize,
-  MonitorSpeaker,
-  Presentation,
-  Square,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { Presentation } from "lucide-react";
 import clsx from "clsx";
+import { useLocale } from "../../../context/useLocale";
 import { enterFullscreen, exitFullscreen, isFullscreen } from "./fullscreen";
 import {
   channelName,
@@ -30,6 +21,7 @@ import {
   type ToViewMessage,
   type ViewCommand,
 } from "./presenterChannel";
+import { PresenterHud } from "./PresenterHud";
 import { getStartIndex, keyToCommand, navigate } from "./presenterNav";
 import {
   startPresentation,
@@ -58,7 +50,6 @@ import {
 } from "./screens";
 import { hasSecondScreen } from "./secondScreen";
 import { getVisibleSlides, type FrameLike, type Slide } from "./slideModel";
-import { useSlidesT } from "./slidesI18n";
 import { useSlides } from "./useSlides";
 import "./slides.css";
 
@@ -88,13 +79,13 @@ let placementRefused = false;
 
 /** Main-menu entry that starts the presentation at the first slide. */
 export const PresentMenuItem: React.FC = () => {
-  const t = useSlidesT();
+  const { t } = useLocale();
   return (
     <MainMenu.Item
       onSelect={() => startPresentation()}
       icon={<Presentation size={16} />}
     >
-      {t("present")}
+      {t("slides.present")}
     </MainMenu.Item>
   );
 };
@@ -201,7 +192,7 @@ const PresenterOverlay: React.FC<{
   api: ExcalidrawImperativeAPI;
   startFrameId: string | null;
 }> = ({ api, startFrameId }) => {
-  const t = useSlidesT();
+  const { t } = useLocale();
   const { langCode } = useI18n();
   const { slides, contentKeys, renderKey } = useSlides(api);
   const visible = useMemo(() => getVisibleSlides(slides), [slides]);
@@ -213,6 +204,7 @@ const PresenterOverlay: React.FC<{
 
   const [black, setBlack] = useState(false);
   const [fade, setFade] = useState(readFade);
+  const [notesOpen, setNotesOpen] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [isFullscreenState, setIsFullscreen] = useState(false);
   const [displayed, setDisplayed] = useState<{
@@ -233,6 +225,7 @@ const PresenterOverlay: React.FC<{
   const secondScreen = hasSecondScreen();
 
   const overlayRef = useRef<HTMLDivElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
   const hideTimerRef = useRef<number | undefined>(undefined);
   const leavingFullscreenRef = useRef(false);
   const channelRef = useRef<BroadcastChannel | null>(null);
@@ -243,7 +236,7 @@ const PresenterOverlay: React.FC<{
   const keyOf = (frameId: string) =>
     `${frameId}|${renderKey}|${contentKeys.get(frameId) ?? ""}`;
   const titleOf = (slide: Slide<FrameLike>, position: number) =>
-    slide.frame.name || t("slide", { n: position + 1 });
+    slide.frame.name || t("slides.untitled", { n: position + 1 });
   const wanted: Wanted[] = [shownIndex, shownIndex + 1, shownIndex - 1]
     .filter((i) => i >= 0 && i < total)
     .map((i) => ({
@@ -272,10 +265,14 @@ const PresenterOverlay: React.FC<{
   const showControls = () => {
     setControlsVisible(true);
     window.clearTimeout(hideTimerRef.current);
-    hideTimerRef.current = window.setTimeout(
-      () => setControlsVisible(false),
-      CONTROLS_HIDE_MS,
-    );
+    const hide = () => {
+      if (controlsRef.current?.matches(":hover")) {
+        hideTimerRef.current = window.setTimeout(hide, CONTROLS_HIDE_MS);
+      } else {
+        setControlsVisible(false);
+      }
+    };
+    hideTimerRef.current = window.setTimeout(hide, CONTROLS_HIDE_MS);
   };
 
   // Must run in a click or key press in this window (browser rule).
@@ -504,6 +501,7 @@ const PresenterOverlay: React.FC<{
       event.preventDefault();
       if (command === "exit") stopPresentation();
       else if (command === "black") setBlack((value) => !value);
+      else if (command === "notes") setNotesOpen((value) => !value);
       else if (command === "fullscreen") toggleFullscreen();
       else if (command === "presenterView") openPresenterView();
       else go(command);
@@ -527,10 +525,10 @@ const PresenterOverlay: React.FC<{
     });
 
   let message: string | null = null;
-  if (total === 0) message = t("noSlides");
-  else if (!current) message = t("endOfShow");
+  if (total === 0) message = t("slides.show.none");
+  else if (!current) message = t("slides.show.end");
   else if (displayed?.key === currentKey && displayed.svg === null)
-    message = t("renderFailed");
+    message = t("slides.show.renderFailed");
 
   return (
     <div
@@ -538,7 +536,7 @@ const PresenterOverlay: React.FC<{
       tabIndex={-1}
       role="dialog"
       aria-modal="true"
-      aria-label={t("present")}
+      aria-label={t("slides.present")}
       data-testid="slides-presenter"
       className={clsx(
         "excalidash-presenter",
@@ -573,89 +571,46 @@ const PresenterOverlay: React.FC<{
         <p className="excalidash-presenter-message">{message}</p>
       ) : null}
       {black ? <div className="excalidash-presenter-black" /> : null}
-      <div
-        className="excalidash-presenter-controls"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <ControlButton title={t("previous")} onClick={() => go("prev")}>
-          <ChevronLeft size={20} />
-        </ControlButton>
-        <span className="min-w-16 text-center text-sm tabular-nums">
-          {t("counter", { n: Math.min(shownIndex + 1, total), total })}
-        </span>
-        <ControlButton title={t("next")} onClick={() => go("next")}>
-          <ChevronRight size={20} />
-        </ControlButton>
-        <span className="mx-1 h-5 w-px bg-white/30" />
-        <ControlButton title={t("fade")} pressed={fade} onClick={toggleFade}>
-          <Sparkles size={18} />
-        </ControlButton>
-        <ControlButton
-          title={t("black")}
-          pressed={black}
-          onClick={() => setBlack((value) => !value)}
-        >
-          <Square size={18} />
-        </ControlButton>
-        <ControlButton title={t("fullscreen")} onClick={toggleFullscreen}>
-          {isFullscreenState ? <Minimize size={18} /> : <Maximize size={18} />}
-        </ControlButton>
-        <ControlButton
-          title={
-            secondScreen ? t("openPresenterViewSecond") : t("openPresenterView")
-          }
-          pressed={viewConnected}
-          highlight={secondScreen}
-          onClick={openPresenterView}
-        >
-          <MonitorSpeaker size={18} />
-        </ControlButton>
-        <ControlButton title={t("exit")} onClick={stopPresentation}>
-          <X size={18} />
-        </ControlButton>
-      </div>
+      <PresenterHud
+        controlsRef={controlsRef}
+        position={Math.min(shownIndex + 1, total)}
+        total={total}
+        notes={current?.notes ?? null}
+        notesOpen={notesOpen}
+        fade={fade}
+        black={black}
+        fullscreen={isFullscreenState}
+        viewConnected={viewConnected}
+        secondScreen={secondScreen}
+        onPrev={() => go("prev")}
+        onNext={() => go("next")}
+        onToggleNotes={() => setNotesOpen((value) => !value)}
+        onToggleFade={toggleFade}
+        onToggleBlack={() => setBlack((value) => !value)}
+        onToggleFullscreen={toggleFullscreen}
+        onOpenView={openPresenterView}
+        onExit={stopPresentation}
+      />
       {viewBlocked ? (
-        <p className="excalidash-presenter-notice">{t("popupBlocked")}</p>
+        <p className="excalidash-presenter-notice">
+          {t("slides.show.popupBlocked")}
+        </p>
       ) : screensReady ? (
         <p className="excalidash-presenter-notice excalidash-presenter-notice--info">
-          {t("screensReady")}
+          {t("slides.show.screensReady")}
         </p>
       ) : viewConnected && !isFullscreenState ? (
         <p className="excalidash-presenter-notice excalidash-presenter-notice--info">
-          {t("pressFForFullscreen")}
+          {t("slides.show.pressFullscreen")}
         </p>
       ) : showScreenHint ? (
         <p className="excalidash-presenter-notice excalidash-presenter-notice--info">
-          {t("secondScreenHint")}
+          {t("slides.show.secondScreenHint")}
         </p>
       ) : null}
     </div>
   );
 };
-
-const ControlButton: React.FC<{
-  title: string;
-  onClick: () => void;
-  pressed?: boolean;
-  /** Draws attention (presenter view with a second screen attached). */
-  highlight?: boolean;
-  children: React.ReactNode;
-}> = ({ title, onClick, pressed, highlight, children }) => (
-  <button
-    type="button"
-    title={title}
-    aria-label={title}
-    aria-pressed={pressed}
-    onClick={onClick}
-    className={clsx(
-      "rounded-md p-1.5 hover:bg-white/20",
-      pressed && "bg-white/25",
-      highlight && "excalidash-presenter-control--highlight",
-    )}
-  >
-    {children}
-  </button>
-);
 
 /**
  * Mounts an exported slide SVG into the page. Inline SVG uses the fonts the
