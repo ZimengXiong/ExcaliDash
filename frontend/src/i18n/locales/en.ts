@@ -12,7 +12,7 @@ export const en = {
   "sidebar.owner": "Owner",
   "sidebar.deleteCollection": "Delete Collection",
   "sidebar.deleteCollectionMessage":
-    "Are you sure you want to delete this collection? All drawings inside will be moved to Unorganized.",
+    "Delete this collection? Its drawings will move to Unorganized.",
   "sidebar.trash": "Trash",
   "sidebar.profile": "Profile",
   "sidebar.admin": "Admin",
@@ -41,7 +41,7 @@ export const en = {
   "settings.toggleAppendDropped": "Toggle appending dropped drawings",
   "settings.defaultStyle.title": "Default style for new shapes",
   "settings.defaultStyle.description":
-    "A board with its own default (set from the board's menu) uses that instead.",
+    "Boards with their own default override this.",
   "settings.defaultStyle.reset": "Reset to app default",
   "settings.defaultStyle.stroke": "Stroke",
   "settings.defaultStyle.customStroke": "Custom stroke",
@@ -119,7 +119,7 @@ export const en = {
   "settings.update.check": "Check",
   "settings.legacyDb.title": "Merge legacy database?",
   "settings.legacyDb.description":
-    "This merges legacy data into your account without replacing the server database.",
+    "Merges old data into your account without overwriting the database.",
   "settings.legacyDb.drawings": "Drawings: {count}",
   "settings.legacyDb.collections": "Collections: {count}",
   "settings.legacyDb.legacyMigration": "Legacy migration:",
@@ -130,24 +130,23 @@ export const en = {
   "settings.authToggle.enableTitle": "Enable authentication?",
   "settings.authToggle.disableTitle": "Disable authentication?",
   "settings.authToggle.enableMessage":
-    "This will require users to sign in. You will be prompted to set up an admin account immediately.",
+    "Everyone will need to sign in. You'll create an admin account right after.",
   "settings.authToggle.disableMessage":
-    "This will turn off authentication for the entire instance.",
+    "Turns off sign-in for everyone on this server.",
   "settings.authToggle.recommendation":
-    "Recommendation: keep authentication enabled unless this instance is fully private.",
-  "settings.authFinal.title": "Final warning: disable authentication?",
+    "Only turn this off on a private network.",
+  "settings.authFinal.title": "Turn off authentication?",
   "settings.authFinal.message":
-    "With authentication off, any user who can access this URL can view and modify all drawings and settings. They can also turn authentication back on and lock you out.",
-  "settings.authFinal.trustedOnly":
-    "This is only safe on a trusted private network.",
-  "settings.authFinal.keepEnabled": "Keep Enabled (Recommended)",
+    "Anyone who can reach this URL can view and edit everything — and could even lock you out by turning sign-in back on.",
+  "settings.authFinal.trustedOnly": "Only do this on a network you trust.",
+  "settings.authFinal.keepEnabled": "Keep it on",
   "settings.backup.confirmTitle": "Import backup?",
   "settings.backup.confirmMessage":
-    "This will merge {collections, plural, one {# collection} other {# collections}} and {drawings, plural, one {# drawing} other {# drawings}} from a Format v{formatVersion} backup exported at {exportedAt}.",
+    "Merge {collections, plural, one {# collection} other {# collections}} and {drawings, plural, one {# drawing} other {# drawings}}? (Backup v{formatVersion}, {exportedAt})",
   "settings.backup.missingImages":
-    "This recovery copy is incomplete: {count, plural, one {# image has} other {# images have}} no stored bytes and cannot be restored.",
+    "{count, plural, one {# image is missing} other {# images are missing}} and can't be restored.",
   "settings.backup.confirmMessageGeneric":
-    "This will merge the backup into your account.",
+    "Merge this backup into your account?",
   "settings.backup.import": "Import",
   "settings.backup.importedTitle": "Backup Imported",
   "settings.backup.importedMessage": "Backup imported successfully.",
@@ -156,20 +155,20 @@ export const en = {
   "settings.backup.exportRecovery": "Export Recovery Copy",
   "settings.backup.recoveredTitle": "Recovery Copy Exported",
   "settings.backup.recoveredMessage":
-    "Recovery copy downloaded with {count, plural, one {# missing image} other {# missing images}}. Available drawings, history and stored images were preserved. Missing image bytes cannot be recovered from this file. This is an incomplete backup.",
+    "Downloaded incomplete backup with {count, plural, one {# missing image} other {# missing images}}. Your drawings, history, and other images were kept.",
   "settings.backup.exportedTitle": "Backup Exported",
   "settings.backup.importLimit":
-    "This backup is larger than this server's import limit. Raise {variable} before importing it.",
+    "This backup is too big for this server. Raise {variable} and try again.",
   "settings.errors.checkUpdates": "Failed to check for updates",
   "settings.errors.updateAuth": "Failed to update authentication setting",
   "settings.errors.exportBackup": "Failed to export backup. Please try again.",
-  "settings.errors.excalidashRequired": "A .excalidash file is required.",
-  "settings.errors.verifyBackup": "Failed to verify backup file.",
-  "settings.errors.verifyLegacyDb": "Failed to verify legacy database file.",
+  "settings.errors.excalidashRequired": "Pick a .excalidash file.",
+  "settings.errors.verifyBackup": "Couldn't verify that backup file.",
+  "settings.errors.verifyLegacyDb": "Couldn't verify that database file.",
   "settings.errors.legacyDbSeparately":
-    "Import legacy database files separately from other files.",
-  "settings.errors.importLegacyDb": "Failed to import legacy database.",
-  "settings.errors.importBackup": "Failed to import backup.",
+    "Import database files on their own, not with other files.",
+  "settings.errors.importLegacyDb": "Couldn't import that database.",
+  "settings.errors.importBackup": "Couldn't import that backup.",
   "common.loading": "Loading...",
   "common.updating": "Updating...",
   "common.copy": "Copy",
@@ -238,7 +237,7 @@ export const en = {
   "dashboard.viewerCannotCreate": "Viewers can't create new drawings",
   "dashboard.viewerCannotImport": "Viewers can't import drawings",
   "dashboard.restoredElsewhere":
-    "A drawing was restored from Trash elsewhere and was not deleted",
+    "One drawing was restored in another tab, so it wasn't deleted.",
   "dashboard.dropFilesTitle": "Drop files to import",
   "dashboard.dropFilesDescription":
     "Drop .excalidraw, .json, .png or .svg files here to import them into",
@@ -251,14 +250,14 @@ export const en = {
   "dashboard.clearSearch": "Clear search",
   "dashboard.deleteDrawing.title": "Delete Drawing",
   "dashboard.deleteDrawing.message":
-    "Are you sure you want to permanently delete this drawing? This action cannot be undone.",
+    "Permanently delete this drawing? You can't undo this.",
   "dashboard.bulkDelete.title": "Delete Selected Drawings",
   "dashboard.bulkDelete.message":
-    "Are you sure you want to permanently delete {count, plural, one {# drawing} other {# drawings}}? This action cannot be undone.",
+    "Permanently delete {count, plural, one {# drawing} other {# drawings}}? You can't undo this.",
   "dashboard.bulkDelete.confirm": "Delete {count} Drawings",
   "dashboard.importFailed": "Import Failed",
   "dashboard.errors.libraryImportUnsupported":
-    "Library (.excalidrawlib) imports are not supported in this build. Please import drawings (.excalidraw/.json) instead.",
+    "Can't import .excalidrawlib files yet. Drop .excalidraw or .json drawings instead.",
   "drawing.select": "Select {name}",
   "drawing.deselect": "Deselect {name}",
   "drawing.open": "Open {name}",
@@ -273,7 +272,7 @@ export const en = {
   "drawing.menu.exporting": "Exporting...",
   "drawing.menu.hide": "Hide from my list",
   "drawing.menu.unhide": "Unhide",
-  "drawing.errors.exportFailed": "Failed to export drawing. Please try again.",
+  "drawing.errors.exportFailed": "Couldn't export drawing. Try again.",
   "storage.title": "Storage Management",
   "storage.trimHistory": "Trim History",
   "storage.trimDescription": "Clean up deleted elements and unused files.",
@@ -291,11 +290,11 @@ export const en = {
   "storage.legend.missing": "missing",
   "storage.deleteSelectedOrphans": "Delete Selected Orphans ({count})",
   "storage.deleteOrphanFiles": "Delete Orphan Files",
-  "storage.irreversible": "These operations are irreversible.",
+  "storage.irreversible": "This can't be undone.",
   "storage.typeToConfirmPrefix": "Type",
   "storage.typeToConfirmSuffix": "to confirm:",
   "storage.trimComplete":
-    "Trim complete: {elements, plural, one {# element} other {# elements}} removed, {files, plural, one {# file} other {# files}} removed, {s3Objects, plural, one {# S3 object} other {# S3 objects}} deleted.",
+    "Cleaned up {elements, plural, one {# element} other {# elements}}, {files, plural, one {# file} other {# files}}, and {s3Objects, plural, one {# S3 object} other {# S3 objects}}.",
   "storage.orphansDeleted":
     "Deleted {count, plural, one {# orphan file} other {# orphan files}}.",
   "storage.orphansErrors": "{count, plural, one {# error} other {# errors}}.",
@@ -368,23 +367,21 @@ export const en = {
   "auth.resetRequest.subtitle":
     "Enter your email address and we’ll send you a reset link.",
   "auth.resetRequest.checking": "Checking password reset availability…",
-  "auth.resetRequest.unavailable":
-    "This server does not send password reset emails.",
+  "auth.resetRequest.unavailable": "This server can't send reset emails.",
   "auth.resetRequest.submit": "Send reset link",
   "auth.resetRequest.sending": "Sending…",
   "auth.resetRequest.sent":
-    "If an account with that email exists, a password reset link has been sent. The link is valid for 60 minutes and can be used once.",
-  "auth.resetRequest.askAdmin":
-    "Ask your administrator for a temporary password.",
+    "If that email matches an account, we sent a reset link. It works once and expires in 60 minutes.",
+  "auth.resetRequest.askAdmin": "Ask your admin for a temporary password.",
   "auth.resetRequest.adminLockedOut":
     "If you are an admin and you’re locked out, run:",
   "auth.resetRequest.failed":
-    "Could not request a reset right now. Try again later.",
+    "Couldn't send the reset link right now. Try again in a bit.",
   "auth.resetConfirm.invalidLink":
-    "Invalid reset link. Please request a new password reset.",
+    "That reset link is invalid. Request a new one.",
   "auth.resetConfirm.invalidToken": "Invalid reset token",
   "auth.resetConfirm.notEnabled":
-    "Password reset feature is not enabled on this server",
+    "Password reset isn't turned on for this server.",
   "auth.resetConfirm.successTitle": "Password reset successful",
   "auth.resetConfirm.successMessage":
     "Your password has been reset. Redirecting to login...",
@@ -393,15 +390,15 @@ export const en = {
   "auth.retryConnection": "Retry connection",
   "auth.redirectingToSignIn": "Redirecting to sign-in...",
   "auth.errors.backendUnreachable":
-    "Unable to reach the backend API. Check BACKEND_URL, FRONTEND_URL, and your reverse proxy configuration.",
+    "Can't reach the backend API. Check BACKEND_URL, FRONTEND_URL, and your reverse proxy.",
   "auth.errors.initFailed":
-    "Unable to initialize authentication state. Check backend/API connectivity and refresh.",
+    "Couldn't load your session. Check that the backend is up and refresh.",
   "auth.errors.disabled": "Authentication is disabled",
   "auth.errors.loginFailed": "Login failed",
   "auth.errors.registrationFailed": "Registration failed",
-  "auth.errors.signOutFailed": "Could not sign out. Please try again.",
+  "auth.errors.signOutFailed": "Couldn't sign out. Try again.",
   "authSetup.chooseTitle": "Choose Authentication Mode",
-  "authSetup.confirmDisableTitle": "Keep Authentication Disabled?",
+  "authSetup.confirmDisableTitle": "Leave sign-in off?",
   "authSetup.existingData": "Existing data detected.",
   "authSetup.secureWorkspace": "Secure this workspace.",
   "authSetup.trustedNetworkOnly": "Only use this on a trusted network.",
@@ -440,10 +437,8 @@ export const en = {
   "profile.saveEmail": "Save email",
   "profile.nameUpdated": "Name updated successfully",
   "profile.emailUpdated": "Email updated successfully",
-  "profile.errors.resetBeforeProfile":
-    "You must reset your password before updating your profile",
-  "profile.errors.resetBeforeEmail":
-    "You must reset your password before changing your email",
+  "profile.errors.resetBeforeProfile": "Reset your password first.",
+  "profile.errors.resetBeforeEmail": "Reset your password first.",
   "profile.errors.nameEmpty": "Name cannot be empty",
   "profile.errors.emailEmpty": "Email cannot be empty",
   "profile.errors.currentPasswordRequired":
@@ -452,12 +447,9 @@ export const en = {
   "profile.errors.updateEmail": "Failed to update email",
   "apiKeys.title": "API Keys",
   "apiKeys.subtitle": "Tokens for apps and scripts",
-  "apiKeys.unavailable":
-    "API key management is unavailable until you reset your password.",
-  "apiKeys.unavailableHint":
-    "Change your password in Profile, then return here to create and manage API keys.",
-  "apiKeys.copyNow":
-    "Copy this token now. You will not be able to see it again.",
+  "apiKeys.unavailable": "Reset your password before managing API keys.",
+  "apiKeys.unavailableHint": "Update it in Profile, then come back here.",
+  "apiKeys.copyNow": "Copy this now — you won't see it again.",
   "apiKeys.newKey": "New API key: {name}",
   "apiKeys.generatedToken": "Generated API token for {name}",
   "apiKeys.copyGeneratedToken": "Copy generated API token",
@@ -486,17 +478,16 @@ export const en = {
   "apiKeys.revokeKey": "Revoke API key {name}",
   "apiKeys.revokeTitle": "Revoke API Key",
   "apiKeys.revokeMessage":
-    'Revoke API key "{name}"? Existing integrations using this key will stop working.',
+    'Revoke "{name}"? Anything using it will stop working.',
   "apiKeys.showLess": "Show less",
   "apiKeys.showMore": "Show {count} more",
-  "apiKeys.created":
-    "API key created. Copy the token now; it will not be shown again.",
+  "apiKeys.created": "Key created. Copy it now — you won't see it again.",
   "apiKeys.tokenCopied": "API key token copied to clipboard",
   "apiKeys.revoked": "API key revoked",
   "apiKeys.errors.load": "Failed to load API keys",
   "apiKeys.errors.create": "Failed to create API key",
   "apiKeys.errors.revoke": "Failed to revoke API key",
-  "apiKeys.errors.copy": "Failed to copy token. Select and copy it manually.",
+  "apiKeys.errors.copy": "Couldn't copy. Select it and copy manually.",
   "apiKeys.errors.nameRequired": "API key name is required",
   "apiKeys.errors.scopeRequired": "Select at least one API key scope",
   "admin.subtitle": "Manage users and access controls",
@@ -518,7 +509,7 @@ export const en = {
   "admin.errors.updateUser": "Failed to update user",
   "admin.errors.impersonate": "Failed to impersonate user",
   "admin.errors.stopCurrentImpersonation":
-    "Stop the current impersonation before starting a new one.",
+    "Stop impersonating the current user first.",
   "admin.errors.missingSession": "Missing current session user state.",
   "admin.access.title": "Access control",
   "admin.access.subtitle": "Who can create an account",
@@ -549,7 +540,7 @@ export const en = {
   "admin.createUser.oidcInvite": "OIDC-only invite",
   "admin.createUser.localAccount": "Local password account",
   "admin.createUser.oidcInviteHint":
-    "This user can sign in through OIDC when the IdP email matches. No local password is stored.",
+    "Signs in via OIDC when their email matches. No local password.",
   "admin.createUser.localAccountHint":
     "This user can sign in with a local password.",
   "admin.createUser.tempPassword": "Temporary Password",
@@ -586,12 +577,12 @@ export const en = {
     "Enter an email/username to reset",
   "admin.impersonate.title": "Start impersonation?",
   "admin.impersonate.message":
-    "You will act as {email} until you stop impersonation. Continue?",
+    "You'll act as {email} until you stop. Continue?",
   "admin.impersonate.confirm": "Impersonate",
   "admin.tempPassword.title": "Temporary password",
   "admin.tempPassword.forPrefix": "Temporary password for",
   "admin.tempPassword.forSuffix":
-    ". They will be prompted to set a new password after signing in.",
+    ". They'll pick a new password on next sign-in.",
   "admin.users.title": "Users",
   "admin.users.user": "User",
   "admin.users.reset": "Reset?",
@@ -605,7 +596,7 @@ export const en = {
   "editor.savingChanges": "Saving changes...",
   "editor.unsavedChanges": "Unsaved changes",
   "editor.unsavedChangesHint":
-    "Your recent changes could not be saved. Check your connection and try again.",
+    "Couldn't save your latest changes. Check your connection and retry.",
   "editor.readOnly": "Read-only",
   "editor.versionHistory": "Version History",
   "editor.share": "Share",
@@ -681,27 +672,25 @@ export const en = {
   "editor.toast.saveBeforeLeaveFailed":
     "Failed to save changes. Please retry before leaving.",
   "editor.toast.blankSceneSkipped":
-    "Blank scene detected on load. Skipping save to protect existing data.",
-  "editor.toast.conflict":
-    "Drawing changed in another tab. Refresh to load latest.",
+    "Loaded an empty canvas, so auto-save is paused to protect your drawing.",
+  "editor.toast.conflict": "Updated in another tab. Refresh to see the latest.",
   "editor.toast.renameFailed": "Failed to rename drawing",
   "editor.toast.exported": "Drawing exported",
-  "editor.toast.exportFailed":
-    "Failed to bundle drawing images. Please try again.",
+  "editor.toast.exportFailed": "Couldn't bundle images for export. Try again.",
   "editor.toast.saveLibraryFailed": "Failed to save library",
   "editor.toast.serverStorageChanged":
-    "Drawing storage changed on the server. Reloading the editor.",
-  "editor.toast.viewOnly": "Your access changed to view only.",
+    "This drawing changed on the server. Reloading…",
+  "editor.toast.viewOnly": "You're now view-only on this drawing.",
   "editor.toast.drawingGone":
     "This drawing no longer exists. Changes can't be saved.",
-  "editor.toast.accessLost": "You no longer have access to this drawing.",
+  "editor.toast.accessLost": "You don't have access to this drawing anymore.",
   "editor.drop.fileFallback": "dropped file",
   "editor.drop.unsupported": "Skipped unsupported file: {name}",
   "editor.drop.tooLarge": "Skipped {name}: drop size limit exceeded",
   "editor.drop.fileFailed": "Could not import {name}",
   "editor.drop.failed": "Failed to import dropped files",
   "editor.library.confirmExternal":
-    "Import library from external site?\n\n{origin}\n\nOnly continue if you trust this source.",
+    "Import library from {origin}?\n\nOnly continue if you trust this site.",
   "editor.library.canceled": "Library import canceled",
   "editor.library.importing": "Importing library...",
   "editor.library.imported": "Library imported successfully",
@@ -712,72 +701,72 @@ export const en = {
   "editor.load.notFound": "Drawing not found",
   "slides.title": "Slides",
   "slides.present": "Present",
-  "slides.presentFromHere": "Present from this slide",
+  "slides.presentFromHere": "Present from here",
   "slides.add": "Add slide",
-  "slides.empty": "No slides yet",
-  "slides.emptyHint": "Every frame on the canvas is a slide.",
+  "slides.empty": "No frames yet",
+  "slides.emptyHint": "Press F to add one — each frame is a slide.",
   "slides.untitled": "Slide {n}",
-  "slides.count": "{visible} of {total} slides included",
+  "slides.count": "{visible} of {total} in deck",
   "slides.hidden": "Hidden",
-  "slides.include": "Include in presentation",
-  "slides.exclude": "Exclude from presentation",
+  "slides.include": "Show in deck",
+  "slides.exclude": "Skip in deck",
   "slides.moveUp": "Move up",
   "slides.moveDown": "Move down",
-  "slides.duplicate": "Duplicate slide",
-  "slides.delete": "Delete slide",
-  "slides.goTo": "Go to frame",
+  "slides.duplicate": "Duplicate",
+  "slides.delete": "Delete",
+  "slides.goTo": "Jump to frame",
   "slides.notes": "Speaker notes",
   "slides.addNotes": "Add notes",
-  "slides.notesPlaceholder": "Notes for this slide…",
-  "slides.ratioWarning":
-    "Frame shape is far from 16:9; it will show bars when presented.",
-  "slides.previewFailed": "Preview not updated",
-  "slides.resize": "Drag to resize the panel (double-click to reset)",
+  "slides.notesPlaceholder": "Add speaker notes…",
+  "slides.ratioWarning": "Not 16:9 — you'll see black bars when presenting.",
+  "slides.previewFailed": "Couldn't refresh preview",
+  "slides.resize": "Drag to resize · Double-click to reset",
   "slides.export": "Export",
-  "slides.export.format": "Slide format",
-  "slides.export.pdf": "Download PDF",
-  "slides.export.pptx": "Download PowerPoint",
-  "slides.export.progress": "Rendering {done}/{total}…",
+  "slides.export.format": "Aspect ratio",
+  "slides.export.pdf": "Export PDF",
+  "slides.export.pptx": "Export PowerPoint",
+  "slides.export.progress": "Exporting {done}/{total}…",
   "slides.export.pdfDone":
-    "{count, plural, one {PDF with # slide downloaded.} other {PDF with # slides downloaded.}}",
+    "{count, plural, one {Exported # slide to PDF.} other {Exported # slides to PDF.}}",
   "slides.export.pptxDone":
-    "{count, plural, one {PowerPoint file with # slide downloaded.} other {PowerPoint file with # slides downloaded.}}",
-  "slides.export.failed": "Export failed. See the browser console for details.",
-  "slides.show.none": "No slides to present. Include at least one frame.",
-  "slides.show.end": "End of slide show. Press Esc to exit.",
-  "slides.show.ended": "End",
-  "slides.show.renderFailed": "This slide could not be rendered.",
+    "{count, plural, one {Exported # slide to PowerPoint.} other {Exported # slides to PowerPoint.}}",
+  "slides.export.failed":
+    "Couldn't export slides. Check the console for details.",
+  "slides.show.none": "Nothing to present yet. Add a frame or unhide one.",
+  "slides.show.end": "End of deck. Press Esc to exit.",
+  "slides.show.ended": "Done",
+  "slides.show.renderFailed": "Couldn't render this slide.",
   "slides.show.previous": "Previous (←, PageUp)",
   "slides.show.next": "Next (→, Space, PageDown)",
-  "slides.show.notes": "Speaker notes (S)",
-  "slides.show.noNotes": "No notes for this slide.",
-  "slides.show.fade": "Fade between slides",
+  "slides.show.notes": "Notes (S)",
+  "slides.show.noNotes": "No notes yet.",
+  "slides.show.fade": "Fade transition",
   "slides.show.black": "Black screen (B)",
-  "slides.show.fullscreen": "Full screen (F)",
+  "slides.show.fullscreen": "Fullscreen (F)",
   "slides.show.exit": "Exit (Esc)",
   "slides.show.openView": "Presenter view (P)",
   "slides.show.openViewSecond":
-    "Presenter view (P): slides on the second screen, notes on this one",
+    "Presenter view (P) — slides on second screen, notes here",
   "slides.show.popupBlocked":
-    "The presenter view window was blocked. Allow pop-ups for this site, then press P again.",
+    "Pop-up blocked. Allow pop-ups for this site and press P again.",
   "slides.show.pressFullscreen":
-    "Presenter view is open. Click here and press F to return to full screen.",
+    "Presenter view is open. Click here and press F for fullscreen.",
   "slides.show.screensReady":
-    "Second screen allowed. Press P again to put the slides on it and open the presenter view here.",
+    "Second screen ready. Press P again to open presenter view here.",
   "slides.show.secondScreenHint":
-    "Second screen detected: open presenter view (P)",
+    "Second screen found — press P for presenter view",
   "slides.view.title": "Presenter view",
-  "slides.view.waiting": "Waiting for the slideshow…",
-  "slides.view.ended": "The slideshow has ended.",
+  "slides.view.waiting": "Waiting for slides…",
+  "slides.view.ended": "Presentation ended.",
   "slides.view.noSession":
-    "Open the presenter view from a slideshow (press P).",
+    "Start presenting first, then press P for presenter view.",
   "slides.view.notFullscreen":
-    "Slides are not full screen: click the slides window and press F.",
+    "Not fullscreen — click the slides window and press F.",
   "slides.view.end": "End show",
-  "slides.view.elapsed": "Elapsed time",
+  "slides.view.elapsed": "Timer",
   "slides.view.timerPause": "Pause timer",
   "slides.view.timerResume": "Resume timer",
-  "slides.view.timerReset": "Restart timer",
+  "slides.view.timerReset": "Reset timer",
   "slides.view.current": "Current",
   "slides.view.next": "Next",
   "slides.view.notesSmaller": "Smaller notes",
@@ -810,21 +799,21 @@ export const en = {
   "import.errors.noSupportedFiles": "No supported files found.",
   "import.errors.invalidFileStructure": "Invalid file structure: {name}",
   "import.errors.uploadFailed": "Upload failed",
-  "import.errors.noEmbeddedScene":
-    "{name} does not contain an embedded Excalidraw scene",
+  "import.errors.noEmbeddedScene": "No Excalidraw scene found in {name}.",
   "import.errors.unreadableImageScene":
-    "The Excalidraw scene in {name} could not be read",
-  "import.errors.legacyNoDrawings": "Legacy export JSON contains no drawings.",
+    "Couldn't read the Excalidraw scene in {name}.",
+  "import.errors.legacyNoDrawings": "No drawings found in that JSON file.",
   "import.errors.invalidLegacyDrawing":
     "drawing {number}: Invalid structure (missing elements/appState)",
   "import.errors.looksLikeBackup":
-    'This looks like an ExcaliDash backup (.excalidash). Use "Import Backup" instead of Legacy Import.',
-  "import.errors.zipNoDrawings": "Zip contains no .excalidraw/.json drawings.",
+    'That looks like a .excalidash backup — use "Import backup" instead.',
+  "import.errors.zipNoDrawings":
+    "No .excalidraw or .json files found in that zip.",
   "import.errors.invalidJson": "Invalid JSON: {name}",
   "import.errors.invalidDrawingStructure": "Invalid drawing structure: {name}",
-  "import.errors.zipEntryFailed": "Failed to import zip entry",
+  "import.errors.zipEntryFailed": "Couldn't import file from zip",
   "upload.errors.unsupportedFileType": "Unsupported file type",
-  "upload.errors.unexpected": "Upload failed unexpectedly",
+  "upload.errors.unexpected": "Upload failed. Try again.",
 } as const;
 
 export type TranslationKey = keyof typeof en;
