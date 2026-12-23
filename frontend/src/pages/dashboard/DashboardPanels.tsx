@@ -116,6 +116,7 @@ type DrawingsGridProps = {
   onRename: (id: string, name: string) => void;
   onDelete: (id: string) => void;
   onHide: (id: string) => void;
+  onUnhide: (id: string) => void;
   onDuplicate: (id: string) => void;
   onMoveToCollection: (id: string, collectionId: string | null) => void;
   onClick: (drawing: DrawingSummary, event: React.MouseEvent) => void;
@@ -140,6 +141,7 @@ export const DrawingsGrid = memo(function DrawingsGrid({
   onRename,
   onDelete,
   onHide,
+  onUnhide,
   onDuplicate,
   onMoveToCollection,
   onClick,
@@ -220,6 +222,7 @@ export const DrawingsGrid = memo(function DrawingsGrid({
             onRename={onRename}
             onDelete={onDelete}
             onHide={isSharedView ? onHide : undefined}
+            onUnhide={isSharedView ? onUnhide : undefined}
             onDuplicate={onDuplicate}
             onMoveToCollection={onMoveToCollection}
             onClick={onClick}

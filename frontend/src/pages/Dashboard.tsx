@@ -59,6 +59,7 @@ const DashboardView: React.FC = () => {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 200);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [showHidden, setShowHidden] = useState(false);
   const [showBulkMoveMenu, setShowBulkMoveMenu] = useState(false);
   const [showSortMenu, setShowSortMenu] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -105,6 +106,7 @@ const DashboardView: React.FC = () => {
     sortField: sortConfig.field,
     sortDirection: sortConfig.direction,
     pageSize: PAGE_SIZE,
+    showHidden,
     onRefreshSuccess: resetSelection,
   });
   const [selectionView, setSelectionView] = useState(listKey);
@@ -198,6 +200,7 @@ const DashboardView: React.FC = () => {
     selectedIds,
     setSelectedIds,
     setTotalCount,
+    showHidden,
     uploadFiles,
     refreshDrawings,
     refreshCurrentDrawings,
@@ -271,11 +274,13 @@ const DashboardView: React.FC = () => {
         currentCollection={actions.currentCollection}
         showBulkMoveMenu={showBulkMoveMenu}
         selectedCount={selectedIds.size}
+        showHidden={showHidden}
         collections={collections}
         onSearchChange={changeSearch}
         onShowSortMenuChange={setShowSortMenu}
         onSortFieldChange={handleSortFieldChange}
         onSortDirectionToggle={handleSortDirectionToggle}
+        onShowHiddenChange={setShowHidden}
         onSelectAll={selection.handleSelectAll}
         onBulkDeleteClick={actions.handleBulkDeleteClick}
         onBulkDuplicate={actions.handleBulkDuplicate}
@@ -328,6 +333,7 @@ const DashboardView: React.FC = () => {
           onRename={actions.handleRenameDrawing}
           onDelete={actions.handleDeleteDrawing}
           onHide={actions.handleHideSharedDrawing}
+          onUnhide={actions.handleUnhideSharedDrawing}
           onDuplicate={actions.handleDuplicateDrawing}
           onMoveToCollection={actions.handleMoveToCollection}
           onClick={handleDrawingClick}

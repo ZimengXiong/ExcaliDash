@@ -17,6 +17,7 @@ import clsx from "clsx";
 import type { DrawingSortField, SortDirection } from "../../api";
 import type { Collection } from "../../types";
 import { PlayfulSelect } from "../../components/PlayfulSelect";
+import { PlayfulSwitch } from "../../components/PlayfulSwitch";
 import { NewDrawingControl } from "./NewDrawingControl";
 import { useLocale } from "../../context/useLocale";
 
@@ -42,12 +43,14 @@ type DashboardToolbarProps = {
   currentCollection?: Collection;
   showBulkMoveMenu: boolean;
   selectedCount: number;
+  showHidden: boolean;
   collections: Collection[];
   onSearchChange: (value: string) => void;
   onShowSortMenuChange?: (value: boolean) => void;
   onSortFieldChange: (field: DrawingSortField) => void;
   onSortDirectionToggle: () => void;
   onSelectAll: () => void;
+  onShowHiddenChange: (value: boolean) => void;
   onBulkDeleteClick: () => void;
   onBulkDuplicate: () => void;
   onShowBulkMoveMenuChange: (value: boolean) => void;
@@ -71,11 +74,13 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
   currentCollection,
   showBulkMoveMenu,
   selectedCount,
+  showHidden,
   collections,
   onSearchChange,
   onSortFieldChange,
   onSortDirectionToggle,
   onSelectAll,
+  onShowHiddenChange,
   onBulkDeleteClick,
   onBulkDuplicate,
   onShowBulkMoveMenuChange,
@@ -270,6 +275,16 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
             </span>
           )}
         </div>
+        {isSharedView && (
+          <label className="flex h-[42px] items-center gap-2 whitespace-nowrap text-sm font-bold text-slate-700 dark:text-neutral-300">
+            {t("dashboard.showHidden")}
+            <PlayfulSwitch
+              checked={showHidden}
+              onChange={onShowHiddenChange}
+              ariaLabel={t("dashboard.showHidden")}
+            />
+          </label>
+        )}
         <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
           <input
             type="file"
@@ -301,7 +316,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
             )}
           >
             <Upload size={17} strokeWidth={2.5} />
-            <span className="sm:hidden">Import</span>
+            <span className="sm:hidden">{t("dashboard.import")}</span>
             <span className="hidden sm:inline">
               {t("dashboard.importDrawings")}
             </span>

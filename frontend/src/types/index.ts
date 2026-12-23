@@ -9,6 +9,7 @@ export interface DrawingSummary {
   accessLevel?: "none" | "view" | "edit" | "owner";
   userId?: string;
   creatorName?: string | null;
+  hidden?: boolean;
 }
 export interface Drawing extends DrawingSummary {
   elements: any[];

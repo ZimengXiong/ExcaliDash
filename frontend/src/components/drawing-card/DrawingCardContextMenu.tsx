@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Copy,
   Download,
+  Eye,
   EyeOff,
   FolderInput,
   HardDrive,
@@ -32,6 +33,7 @@ interface DrawingCardContextMenuProps {
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
   onHide?: (id: string) => void;
+  onUnhide?: (id: string) => void;
   onManageStorage: () => void;
   onExport: (e: React.MouseEvent) => Promise<void>;
 }
@@ -55,10 +57,12 @@ export const DrawingCardContextMenu: React.FC<DrawingCardContextMenuProps> = ({
   onDuplicate,
   onDelete,
   onHide,
+  onUnhide,
   onManageStorage,
   onExport,
 }) => {
   const { t } = useLocale();
+  const toggleHidden = drawing.hidden ? onUnhide : onHide;
   const closeTimer = useRef<number | null>(null);
 
   const openSubmenu = () => {
@@ -199,17 +203,20 @@ export const DrawingCardContextMenu: React.FC<DrawingCardContextMenuProps> = ({
             </button>
           </>
         ) : null}
-        {isShared && onHide ? (
+        {isShared && toggleHidden ? (
           <>
             <div className="ui-menu-separator" />
             <button
               onClick={() => {
-                onHide(drawing.id);
+                toggleHidden(drawing.id);
                 onClose();
               }}
               className="ui-menu-item"
             >
-              <EyeOff size={14} /> {t("drawing.menu.hide")}
+              {drawing.hidden ? <Eye size={14} /> : <EyeOff size={14} />}
+              {drawing.hidden
+                ? t("drawing.menu.unhide")
+                : t("drawing.menu.hide")}
             </button>
           </>
         ) : null}

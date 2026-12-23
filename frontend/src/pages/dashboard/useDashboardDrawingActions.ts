@@ -22,6 +22,7 @@ type UseDashboardDrawingActionsParams = {
   selectedIds: Set<string>;
   setSelectedIds: React.Dispatch<React.SetStateAction<Set<string>>>;
   setTotalCount: React.Dispatch<React.SetStateAction<number>>;
+  showHidden: boolean;
   uploadFiles: (files: File[], collectionId: string | null) => Promise<void>;
   refreshDrawings: () => Promise<void>;
   refreshCurrentDrawings: () => Promise<void>;
@@ -57,6 +58,7 @@ export const useDashboardDrawingActions = ({
   selectedIds,
   setSelectedIds,
   setTotalCount,
+  showHidden,
   uploadFiles,
   refreshDrawings,
   refreshCurrentDrawings,
@@ -296,13 +298,39 @@ export const useDashboardDrawingActions = ({
   const handleHideSharedDrawing = useCallback(
     async (id: string) => {
       if (!isCurrentDrawing(id)) return;
-      removeDrawings(new Set([id]));
+      if (showHidden) {
+        applyDrawingChanges((drawing) =>
+          drawing.id === id ? { ...drawing, hidden: true } : drawing,
+        );
+      } else {
+        removeDrawings(new Set([id]));
+      }
       await changeDrawings(
         () => api.setSharedDrawingHidden(id, true),
         "Failed to hide shared drawing:",
       );
     },
-    [changeDrawings, isCurrentDrawing, removeDrawings],
+    [
+      applyDrawingChanges,
+      changeDrawings,
+      isCurrentDrawing,
+      removeDrawings,
+      showHidden,
+    ],
+  );
+
+  const handleUnhideSharedDrawing = useCallback(
+    async (id: string) => {
+      if (!isCurrentDrawing(id)) return;
+      applyDrawingChanges((drawing) =>
+        drawing.id === id ? { ...drawing, hidden: false } : drawing,
+      );
+      await changeDrawings(
+        () => api.setSharedDrawingHidden(id, false),
+        "Failed to unhide shared drawing:",
+      );
+    },
+    [applyDrawingChanges, changeDrawings, isCurrentDrawing],
   );
 
   const duplicateDrawings = useCallback(
@@ -427,6 +455,7 @@ export const useDashboardDrawingActions = ({
     handleRenameDrawing,
     handleDeleteDrawing,
     handleHideSharedDrawing,
+    handleUnhideSharedDrawing,
     executePermanentDelete,
     handleBulkDeleteClick,
     executeBulkPermanentDelete,

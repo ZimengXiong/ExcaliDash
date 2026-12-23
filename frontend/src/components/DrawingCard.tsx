@@ -26,6 +26,7 @@ interface DrawingCardProps {
   onRename: (id: string, name: string) => void;
   onDelete: (id: string) => void;
   onHide?: (id: string) => void;
+  onUnhide?: (id: string) => void;
   onMoveToCollection: (id: string, collectionId: string | null) => void;
   onDuplicate: (id: string) => void;
   onClick: (drawing: DrawingSummary, e: React.MouseEvent) => void;
@@ -46,6 +47,7 @@ export const DrawingCard = memo(function DrawingCard({
   onRename,
   onDelete,
   onHide,
+  onUnhide,
   onMoveToCollection,
   onDuplicate,
   onClick,
@@ -173,6 +175,7 @@ export const DrawingCard = memo(function DrawingCard({
           "drawing-card group relative flex flex-col bg-white dark:bg-neutral-900 rounded-2xl border-2 transition-all duration-200 ease-out",
           !isTrash &&
             "hover:-translate-y-1 hover:shadow-[3px_3px_0px_0px_rgba(30,41,59,0.9)] dark:hover:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.18)]",
+          drawing.hidden && "opacity-60",
           isTrash &&
             "shadow-[1.5px_1.5px_0px_0px_rgba(30,41,59,0.9)] dark:shadow-[1.5px_1.5px_0px_0px_rgba(255,255,255,0.15)] opacity-80 grayscale-[0.5]",
           isSelected
@@ -334,6 +337,7 @@ export const DrawingCard = memo(function DrawingCard({
           onDuplicate={onDuplicate}
           onDelete={onDelete}
           onHide={onHide}
+          onUnhide={onUnhide}
           onManageStorage={() => {
             setShowStorageModal(true);
             setContextMenu(null);
