@@ -29,6 +29,27 @@ const chooseFromCard = async (page: Page, name: string, action: string) => {
   await page.getByRole("button", { name: action, exact: true }).click();
 };
 
+const untilSaved = async (
+  page: Page,
+  method: "PUT" | "PATCH",
+  path: RegExp,
+  action: () => Promise<void>,
+) => {
+  const saved = page.waitForResponse(
+    (response) =>
+      response.request().method() === method &&
+      path.test(new URL(response.url()).pathname),
+  );
+  await action();
+  expect((await saved).ok()).toBe(true);
+};
+
+const chooseLanguage = (page: Page, control: string, option: string) =>
+  untilSaved(page, "PUT", /\/auth\/preferences$/, async () => {
+    await page.getByRole("button", { name: control, exact: true }).click();
+    await page.getByRole("option", { name: option }).click();
+  });
+
 const openTrash = async (page: Page) => {
   await openAccountMenu(page);
   await page.getByRole("button", { name: "Trash", exact: true }).click();
@@ -40,11 +61,11 @@ test("sign in, draw, rename, switch language, share, hide, inspect history, tras
   guard,
   openApi,
   openSession,
-}) => {
-  test.setTimeout(240_000);
+}, testInfo) => {
+  test.setTimeout(180_000);
   guard.allow(401, /\/api\/auth\/(me|refresh)$/);
   guard.allow(409, /\/api\/drawings\/[^/]+$/);
-  const name = "Team roadmap";
+  const name = `Team roadmap ${testInfo.repeatEachIndex + 1}`;
   const ownerSession = await openSession(null);
   const page = await ownerSession.newPage();
   let drawingId = "";
@@ -98,14 +119,12 @@ test("sign in, draw, rename, switch language, share, hide, inspect history, tras
       exact: true,
     });
     if (!(await language.isVisible())) return;
-    await language.click();
-    await page.getByRole("option", { name: "简体中文" }).click();
+    await chooseLanguage(page, "Language", "简体中文");
     await expect(page.getByText("全部绘图", { exact: true })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
     await page.reload();
     await expect(page.getByText("全部绘图", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "语言", exact: true }).click();
-    await page.getByRole("option", { name: "English" }).click();
+    await chooseLanguage(page, "语言", "English");
     await expect(page.getByText("All Drawings", { exact: true })).toBeVisible();
   });
 
@@ -156,7 +175,9 @@ test("sign in, draw, rename, switch language, share, hide, inspect history, tras
   await test.step("the second user hides and unhides the shared drawing", async () => {
     await guestPage.goto("/collections?id=shared");
     await expect(card(guestPage, name)).toBeVisible();
-    await chooseFromCard(guestPage, name, "Hide from my list");
+    await untilSaved(guestPage, "PATCH", /\/shared-visibility$/, () =>
+      chooseFromCard(guestPage, name, "Hide from my list"),
+    );
     await expect(card(guestPage, name)).toHaveCount(0);
     await guestPage.reload();
     await expect(
@@ -193,7 +214,9 @@ test("sign in, draw, rename, switch language, share, hide, inspect history, tras
     const before = await api.getDrawing(drawingId);
     await page.goto("/");
     await expect(card(page, name)).toBeVisible();
-    await chooseFromCard(page, name, "Delete");
+    await untilSaved(page, "PUT", /\/drawings\/[^/]+$/, () =>
+      chooseFromCard(page, name, "Delete"),
+    );
     await expect(card(page, name)).toHaveCount(0);
     await openTrash(page);
     await expect(
@@ -203,7 +226,9 @@ test("sign in, draw, rename, switch language, share, hide, inspect history, tras
       .getByRole("heading", { name, exact: true })
       .click({ button: "right" });
     await page.getByRole("button", { name: "Move to..." }).hover();
-    await page.getByTestId("collection-option-unorganized").last().click();
+    await untilSaved(page, "PUT", /\/drawings\/[^/]+$/, () =>
+      page.getByTestId("collection-option-unorganized").last().click(),
+    );
     await expect(page.getByRole("heading", { name, exact: true })).toHaveCount(
       0,
     );
