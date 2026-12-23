@@ -16,6 +16,7 @@ import {
   sanitizeDrawingData,
   validateImportedDrawing,
   sanitizeText,
+  stripControlCharacters,
   sanitizeSvg,
   elementSchema,
   appStateSchema,
@@ -362,7 +363,11 @@ const filesFieldSchema = z
   .optional()
   .transform((value) => (value === null ? undefined : value));
 const drawingBaseSchema = z.object({
-  name: z.string().trim().min(1).max(255).optional(),
+  name: z
+    .string()
+    .transform(stripControlCharacters)
+    .pipe(z.string().trim().min(1).max(255))
+    .optional(),
   collectionId: z.union([z.string().trim().min(1), z.null()]).optional(),
   preview: z.string().nullable().optional(),
 });
@@ -466,7 +471,10 @@ const respondWithValidationErrors = (
     res.status(400).json({ error: "Invalid drawing payload", details: issues });
   }
 };
-const collectionNameSchema = z.string().trim().min(1).max(100);
+const collectionNameSchema = z
+  .string()
+  .transform(stripControlCharacters)
+  .pipe(z.string().trim().min(1).max(100));
 const validateSqliteHeader = (filePath: string): boolean => {
   try {
     const buffer = Buffer.alloc(16);
