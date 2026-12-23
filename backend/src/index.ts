@@ -174,7 +174,11 @@ const io = new Server(httpServer, {
     credentials: true,
   },
   maxHttpBufferSize: BODY_LIMIT_BYTES,
-  perMessageDeflate: { threshold: 1024 },
+  perMessageDeflate: {
+    threshold: 1024,
+    serverMaxWindowBits: 12,
+    zlibDeflateOptions: { memLevel: 5 },
+  },
 });
 const parseJsonField = <T>(
   rawValue: string | null | undefined,

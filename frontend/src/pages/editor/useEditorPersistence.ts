@@ -238,10 +238,8 @@ export const useEditorPersistence = ({
     if (typeof version !== "number" || !refs.socket?.current?.id) return false;
     const deadline = Date.now() + REMOTE_DELTA_WAIT_MS;
     while (isCurrent() && Date.now() < deadline) {
-      if (
-        refs.currentDrawingVersion.current === version &&
-        refs.sceneBase?.current?.version === version
-      )
+      const current = refs.currentDrawingVersion.current ?? -1;
+      if (current >= version && refs.sceneBase?.current?.version === current)
         return true;
       await new Promise((resolve) => setTimeout(resolve, 50));
     }

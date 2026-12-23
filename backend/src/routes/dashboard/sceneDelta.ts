@@ -97,6 +97,12 @@ export const diffElements = (
     if (!isSameJson(before.get(id), element)) upserts.push(element);
   }
   const removedIds = [...before.keys()].filter((id) => !after.has(id));
+  for (const id of removedIds) before.delete(id);
+  for (const element of upserts) before.set(element.id, element);
+  const order = before.keys();
+  for (const id of after.keys()) {
+    if (order.next().value !== id) return null;
+  }
   return { upserts, removedIds };
 };
 

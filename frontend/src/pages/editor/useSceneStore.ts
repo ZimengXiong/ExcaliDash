@@ -58,7 +58,7 @@ type UseSceneStoreParams = SceneState & {
 export type SceneStore = {
   readScene: () => Promise<CachedScene | null>;
   readUnsavedDrafts: () => Promise<StoredDraft[]>;
-  claimDrafts: (drafts: StoredDraft[]) => void;
+  claimDrafts: (drafts: StoredDraft[], recovered: boolean) => void;
   cacheScene: (scene: CachedScene) => void;
   cacheSceneSoon: () => void;
   saveDraftSoon: () => void;
@@ -133,6 +133,12 @@ const createSceneStore = (
     };
   };
 
+  const discardClaimedDrafts = () => {
+    for (const draft of claimedDrafts.splice(0)) {
+      void deleteDraft(userId, drawingId, draft.sessionId, draft.cursor);
+    }
+  };
+
   const saveDraftNow = (leaving = false) => {
     if (draftTimer !== null) window.clearTimeout(draftTimer);
     draftTimer = null;
@@ -189,8 +195,9 @@ const createSceneStore = (
     },
     readScene: () => readCachedScene(userId, drawingId),
     readUnsavedDrafts: () => readDrafts(userId, drawingId),
-    claimDrafts: (drafts) => {
-      claimedDrafts = drafts;
+    claimDrafts: (drafts, recovered) => {
+      claimedDrafts = [...drafts];
+      if (!recovered) discardClaimedDrafts();
     },
     cacheScene: (scene) =>
       whenIdle(() => void writeCachedScene(userId, drawingId, scene)),
@@ -198,9 +205,7 @@ const createSceneStore = (
     saveDraftSoon,
     saveDraftNow,
     sceneSaved: (revision) => {
-      for (const draft of claimedDrafts.splice(0)) {
-        void deleteDraft(userId, drawingId, draft.sessionId, draft.cursor);
-      }
+      discardClaimedDrafts();
       void deleteDraft(userId, drawingId, sessionId, revision);
       if (isDirty()) saveDraftSoon();
       else cacheSceneSoon();

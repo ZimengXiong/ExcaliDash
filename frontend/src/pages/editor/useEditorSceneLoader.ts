@@ -315,7 +315,7 @@ export const useEditorSceneLoader = ({
           data.files || {},
           data.appState || {},
         );
-        sceneStore?.claimDrafts(unsaved);
+        sceneStore?.claimDrafts(unsaved, merged.recovered);
         setDrawingName(data.name);
         const rawElements = merged.elements;
         // Paint first, stream images in. In S3 (or db-ref) mode the loaded

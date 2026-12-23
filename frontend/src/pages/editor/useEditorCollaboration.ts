@@ -21,6 +21,7 @@ import {
   isSceneBounds,
 } from "./shared";
 import * as api from "../../api";
+import { dropInvalidOrderKeys } from "../../utils/orderKeys";
 import { reconcileElements } from "../../utils/sync";
 import { createRoomSocket, type RoomSocket } from "./roomSocket";
 import {
@@ -622,7 +623,7 @@ export const useEditorCollaboration = ({
             ).map((el: any) => [el.id, el]),
           )
         : null;
-      for (const el of elements) {
+      for (const el of dropInvalidOrderKeys(elements)) {
         const id = el?.id;
         if (typeof id !== "string" || id.length === 0) continue;
         const live = liveById?.get(id);
@@ -754,6 +755,7 @@ export const useEditorCollaboration = ({
         const delta = queuedDeltas.shift()!;
         for (const id of delta.removedIds) {
           removals.set(id, sceneBaseRef?.current?.elements.get(id) ?? null);
+          pendingRemoteElementsRef.current.delete(id);
         }
         for (const { id } of delta.upserts) removals.delete(id);
         const updateBase = prepareRemoteDelta(delta);
