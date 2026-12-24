@@ -69,7 +69,7 @@ export const importDrawings = async (
         );
 
         const payload = {
-          name: file.name.slice(0, file.name.lastIndexOf(".")),
+          name: file.name.replace(/(\.excalidraw)?\.[^.]+$/i, ""),
           elements: extracted.elements,
           appState: extracted.appState,
           files: extracted.files || null,
