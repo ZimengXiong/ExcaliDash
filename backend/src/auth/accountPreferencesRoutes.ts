@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { z } from "zod";
 import { logAuditEvent } from "../utils/audit";
 import { userPreferencesSchema } from "./schemas";
 import type { RegisterAccountRoutesDeps } from "./accountRoutes";
@@ -7,12 +8,20 @@ export const registerAccountPreferencesRoutes = (
   deps: RegisterAccountRoutesDeps,
 ) => {
   const { router, prisma, requireAuth, config, requireCsrf } = deps;
-  const parseStoredPreferences = (raw: string | null | undefined) => {
+  const fields = new Map<string, z.ZodType>(
+    Object.entries(userPreferencesSchema.shape),
+  );
+  const parseStoredPreferences = (
+    raw: string | null | undefined,
+  ): Record<string, unknown> => {
     if (!raw) return {};
     try {
-      const parsed = JSON.parse(raw);
-      const validated = userPreferencesSchema.safeParse(parsed);
-      return validated.success ? validated.data : {};
+      const stored = z.record(z.string(), z.unknown()).parse(JSON.parse(raw));
+      return Object.fromEntries(
+        Object.entries(stored).filter(
+          ([key, value]) => fields.get(key)?.safeParse(value).success ?? true,
+        ),
+      );
     } catch {
       return {};
     }
