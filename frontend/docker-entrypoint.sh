@@ -17,6 +17,7 @@ fi
 
 # Replace only our custom placeholder and preserve nginx runtime vars like $http_upgrade
 ESCAPED_BACKEND_URL=$(printf '%s\n' "$BACKEND_URL" | sed 's/[\/&]/\\&/g')
+ESCAPED_CLIENT_MAX_BODY_SIZE=$(printf '%s\n' "$CLIENT_MAX_BODY_SIZE" | sed 's/[\/&]/\\&/g')
 # Docker's embedded DNS accepts service names directly. Other platforms may
 # rely on libc search domains, so preserve their startup name resolution.
 BACKEND_RESOLVER_CONFIG=""
@@ -27,7 +28,7 @@ if awk '$1 == "nameserver" && $2 == "127.0.0.11" { found = 1 } END { exit !found
 fi
 sed -e "s/__BACKEND_URL__/${ESCAPED_BACKEND_URL}/g" \
     -e "s/__BACKEND_RESOLVER_CONFIG__/${BACKEND_RESOLVER_CONFIG}/g" \
-    -e "s/__CLIENT_MAX_BODY_SIZE__/${CLIENT_MAX_BODY_SIZE}/g" \
+    -e "s/__CLIENT_MAX_BODY_SIZE__/${ESCAPED_CLIENT_MAX_BODY_SIZE}/g" \
     -e "s/__BACKEND_RESOLVE__/${BACKEND_RESOLVE}/g" \
     /etc/nginx/nginx.conf.template > /tmp/nginx.conf
 
