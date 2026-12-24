@@ -149,16 +149,17 @@ export const registerDrawingHistoryRoutes = (
       // snapshot must not mutate history and then fail during the restore.
       const snapshotElements = decodeSnapshotField(snapshot.elements);
       const restoredAppState = decodeSnapshotField(snapshot.appState);
-      const restoredFiles = decodeSnapshotField(snapshot.files);
+      const snapshotFiles = decodeSnapshotField(snapshot.files);
 
       // Plain snapshots can also be corrupt. The read path's JSON fallback
       // must never turn invalid history into a successful empty-scene restore.
       let restoredElements: Parameters<typeof buildRestoredElements>[0];
+      let restoredFiles: Record<string, unknown>;
       try {
         const elements: unknown = JSON.parse(snapshotElements);
         const appState: unknown = JSON.parse(restoredAppState);
-        const files: unknown = JSON.parse(restoredFiles);
-        const isRecord = (value: unknown) =>
+        const files: unknown = JSON.parse(snapshotFiles);
+        const isRecord = (value: unknown): value is Record<string, unknown> =>
           value !== null && typeof value === "object" && !Array.isArray(value);
         if (
           !Array.isArray(elements) ||
@@ -168,6 +169,7 @@ export const registerDrawingHistoryRoutes = (
           throw new Error("Invalid snapshot structure");
         }
         restoredElements = elements;
+        restoredFiles = files;
       } catch {
         return res.status(400).json({
           error: "Invalid drawing history snapshot",
@@ -198,9 +200,9 @@ export const registerDrawingHistoryRoutes = (
                 restoredAppState,
                 { keepCurrent: true },
               ),
-              files: restoredFiles,
               preview: null,
             },
+            incomingFiles: restoredFiles,
           }),
         });
       } catch (error) {

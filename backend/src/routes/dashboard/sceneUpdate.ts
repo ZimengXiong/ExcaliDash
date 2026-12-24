@@ -216,8 +216,8 @@ export const buildRestoredElements = (
 
 type SceneMutation = {
   // Prisma update fields to write (elements/appState/preview/name/collection…),
-  // WITHOUT `version` (owned here). Saves pass files through incomingFiles for
-  // union merging; history restores may replace files explicitly in data.
+  // WITHOUT `version` (owned here). Saves and history restores pass files
+  // through incomingFiles for union merging.
   data: Prisma.DrawingUpdateInput;
   // Already-processed (interned/sanitized) files to union-merge into the
   // authoritative current files. `undefined` leaves files untouched.
