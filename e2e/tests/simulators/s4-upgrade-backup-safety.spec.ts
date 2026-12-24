@@ -495,7 +495,6 @@ for (const baseline of [V0_5_1, V0_6_9]) {
 }
 
 test("a backup exported from the app restores completely into an empty server", async ({
-  api: freshApi,
   newDatabase,
   openApi,
   openSession,
@@ -520,8 +519,10 @@ test("a backup exported from the app restores completely into an empty server", 
   await (await download).saveAs(backup);
   expect(await accountSummary(sourceApi)).toEqual(expected);
 
+  const fresh = await startStack({});
+  const freshApi = await openApi(owner, fresh.baseURL);
   expect((await accountSummary(freshApi)).drawings).toEqual({});
-  const session = await openSession(owner);
+  const session = await openSession(owner, { baseURL: fresh.baseURL });
   const importPage = await session.newPage();
   await importPage.goto("/settings");
   await importPage.getByText("Advanced", { exact: true }).click();
