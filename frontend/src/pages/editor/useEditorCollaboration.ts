@@ -285,7 +285,7 @@ export const useEditorCollaboration = ({
     const emitVisibleBounds = throttle(() => {
       if (!excalidrawAPI.current) return;
       room.emitVolatile("visible-bounds", describeViewport());
-      if (socket.volatile) emitSettledBounds();
+      emitSettledBounds();
     }, 50);
     const isSelf = (user: Peer) =>
       user.socketId === socket.id || user.id === socketMeRef.current.id;
