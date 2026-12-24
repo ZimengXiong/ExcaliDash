@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import clsx from "clsx";
 import { useLocale } from "../../../context/useLocale";
+import { keepFocusOnButtonPress } from "./presenterNav";
 import type { FrameLike, Slide } from "./slideModel";
 import { elapsedMs, formatDuration, type TimerState } from "./presenterTimer";
 
@@ -108,7 +109,10 @@ export const PresenterView: React.FC<PresenterViewProps> = ({
     slide.frame.name || t("slides.untitled", { n: position + 1 });
 
   return (
-    <div className="flex h-screen flex-col gap-4 overflow-y-auto bg-slate-50 p-5 text-slate-900 max-md:pb-40 dark:bg-neutral-950 dark:text-neutral-100">
+    <div
+      className="flex h-screen flex-col gap-4 overflow-y-auto bg-slate-50 p-5 text-slate-900 max-md:pb-40 dark:bg-neutral-950 dark:text-neutral-100"
+      onMouseDown={keepFocusOnButtonPress}
+    >
       {audienceFullscreen ? null : (
         <p
           role="status"

@@ -51,9 +51,24 @@ export const keyToCommand = (event: {
   ctrlKey?: boolean;
   metaKey?: boolean;
   altKey?: boolean;
+  target?: EventTarget | null;
 }): PresenterCommand | null => {
   if (event.ctrlKey || event.metaKey || event.altKey) return null;
+  if (
+    (event.key === "Enter" || event.key === " ") &&
+    (event.target as Element | null | undefined)?.closest?.(
+      "button, a, input, textarea",
+    )
+  )
+    return null;
   return KEY_COMMANDS[event.key] ?? null;
+};
+
+export const keepFocusOnButtonPress = (event: {
+  target: EventTarget;
+  preventDefault: () => void;
+}): void => {
+  if ((event.target as Element).closest("button")) event.preventDefault();
 };
 
 export const navigate = (

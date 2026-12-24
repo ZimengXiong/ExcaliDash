@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import clsx from "clsx";
 import { useLocale } from "../../../context/useLocale";
+import { keepFocusOnButtonPress } from "./presenterNav";
 
 type PresenterHudProps = {
   controlsRef: React.RefObject<HTMLDivElement>;
@@ -58,6 +59,7 @@ export const PresenterHud: React.FC<PresenterHudProps> = ({
   return (
     <div
       className="excalidash-presenter-hud"
+      onMouseDown={keepFocusOnButtonPress}
       onClick={(event) => event.stopPropagation()}
     >
       {notesOpen && notes !== null ? (
