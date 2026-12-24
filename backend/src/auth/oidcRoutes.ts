@@ -154,7 +154,6 @@ export const registerOidcRoutes = (deps: RegisterOidcRoutesDeps) => {
       const idToken = readOidcIdToken(req);
       clearOidcIdTokenCookie(req, res);
       await deps.endSession(req, res);
-      if (!idToken) return res.redirect(303, "/login");
       const client = await getOidcClient();
       if (!client.issuer.metadata.end_session_endpoint) {
         return res.redirect(303, "/login");
@@ -162,7 +161,9 @@ export const registerOidcRoutes = (deps: RegisterOidcRoutesDeps) => {
       return res.redirect(
         303,
         client.endSessionUrl({
-          id_token_hint: idToken,
+          ...(idToken && idToken.length <= 2048
+            ? { id_token_hint: idToken }
+            : { client_id: config.oidc.clientId }),
           post_logout_redirect_uri:
             config.oidc.postLogoutRedirectUri ?? undefined,
         }),
