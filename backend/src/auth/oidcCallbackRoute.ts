@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { Prisma } from "../generated/client";
 import { logAuditEvent } from "../utils/audit";
+import { setOidcIdTokenCookie } from "./cookies";
 import { canUseLocalPasswordFlows } from "./localPassword";
 import type { RegisterOidcRoutesDeps } from "./oidcRoutes";
 import { hashTokenForStorage } from "./tokenSecurity";
@@ -370,6 +371,7 @@ export const registerOidcCallbackRoute = (
         { authProvider: "oidc", oidcGroups },
       );
       setAuthCookies(req, res, { accessToken, refreshToken });
+      setOidcIdTokenCookie(req, res, tokenSet.id_token);
       if (config.enableRefreshTokenRotation) {
         const expiresAt = getRefreshTokenExpiresAt();
         try {

@@ -1,6 +1,7 @@
 import express, { Request, Response } from "express";
 import { PrismaClient } from "../generated/client";
 import { generators } from "openid-client";
+import { clearOidcIdTokenCookie, readOidcIdToken } from "./cookies";
 import { createOidcClientFactory } from "./oidcClient";
 import { registerOidcCallbackRoute } from "./oidcCallbackRoute";
 import {
@@ -150,7 +151,10 @@ export const registerOidcRoutes = (deps: RegisterOidcRoutesDeps) => {
       if (req.headers["sec-fetch-site"] === "cross-site") {
         return res.redirect(303, "/login");
       }
+      const idToken = readOidcIdToken(req);
+      clearOidcIdTokenCookie(req, res);
       await deps.endSession(req, res);
+      if (!idToken) return res.redirect(303, "/login");
       const client = await getOidcClient();
       if (!client.issuer.metadata.end_session_endpoint) {
         return res.redirect(303, "/login");
@@ -158,6 +162,7 @@ export const registerOidcRoutes = (deps: RegisterOidcRoutesDeps) => {
       return res.redirect(
         303,
         client.endSessionUrl({
+          id_token_hint: idToken,
           post_logout_redirect_uri:
             config.oidc.postLogoutRedirectUri ?? undefined,
         }),

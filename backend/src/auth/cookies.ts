@@ -4,6 +4,8 @@ import { config } from "../config";
 
 export const ACCESS_TOKEN_COOKIE_NAME = "excalidash-access-token";
 export const REFRESH_TOKEN_COOKIE_NAME = "excalidash-refresh-token";
+const OIDC_ID_TOKEN_COOKIE_NAME = "excalidash-oidc-id-token";
+const MAX_COOKIE_LENGTH = 4096;
 
 const DEFAULT_ACCESS_TTL_MS = 15 * 60 * 1000;
 const DEFAULT_REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -88,6 +90,25 @@ export const clearAuthCookies = (req: Request, res: Response): void => {
   res.clearCookie(REFRESH_TOKEN_COOKIE_NAME, options);
 };
 
+export const clearOidcIdTokenCookie = (req: Request, res: Response): void => {
+  res.clearCookie(OIDC_ID_TOKEN_COOKIE_NAME, baseCookieOptions(req));
+};
+
+export const setOidcIdTokenCookie = (
+  req: Request,
+  res: Response,
+  idToken: string,
+): void => {
+  if (OIDC_ID_TOKEN_COOKIE_NAME.length + idToken.length > MAX_COOKIE_LENGTH) {
+    clearOidcIdTokenCookie(req, res);
+    return;
+  }
+  res.cookie(OIDC_ID_TOKEN_COOKIE_NAME, idToken, {
+    ...baseCookieOptions(req),
+    maxAge: REFRESH_TOKEN_COOKIE_MAX_AGE_MS,
+  });
+};
+
 export const parseCookieHeader = (
   cookieHeader: string | undefined,
 ): Record<string, string> => {
@@ -115,3 +136,6 @@ export const readCookie = (req: Request, cookieName: string): string | null => {
   if (!value || value.trim().length === 0) return null;
   return value;
 };
+
+export const readOidcIdToken = (req: Request): string | null =>
+  readCookie(req, OIDC_ID_TOKEN_COOKIE_NAME);
