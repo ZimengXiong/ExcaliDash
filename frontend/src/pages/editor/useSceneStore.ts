@@ -17,6 +17,7 @@ import {
   diffElements,
   findMissingFiles,
   hasAppStateChanged,
+  hasSameElements,
   type SceneBase,
 } from "./sceneBase";
 import {
@@ -166,13 +167,7 @@ const createSceneStore = (
     )
       return;
     const elements = editor.getSceneElementsIncludingDeleted();
-    const changes = diffElements(base, elements);
-    if (
-      !changes ||
-      changes.moves ||
-      changes.upserts.length + changes.removedIds.length > 0
-    )
-      return;
+    if (!hasSameElements(base, elements)) return;
     void writeCachedScene(userId, drawingId, {
       name: state.drawingName,
       version: base.version,
@@ -200,7 +195,7 @@ const createSceneStore = (
       if (!recovered) discardClaimedDrafts();
     },
     cacheScene: (scene) =>
-      whenIdle(() => void writeCachedScene(userId, drawingId, scene)),
+      whenIdle(() => void writeCachedScene(userId, drawingId, scene, true)),
     cacheSceneSoon,
     saveDraftSoon,
     saveDraftNow,

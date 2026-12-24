@@ -162,6 +162,18 @@ export const diffElements = (
   return { upserts, removedIds, ...(moves ? { moves } : {}) };
 };
 
+export const hasSameElements = (
+  base: SceneBase,
+  elements: readonly any[],
+): boolean => {
+  const changes = diffElements(base, elements);
+  return (
+    changes !== null &&
+    !changes.moves &&
+    changes.upserts.length + changes.removedIds.length === 0
+  );
+};
+
 const orderRevisions = (
   revisions: Map<string, ElementRevision>,
   moves: NonNullable<SceneChanges["moves"]>,
@@ -254,6 +266,21 @@ export const hasAppStateChanged = (
   base: SceneBase,
   appState: unknown,
 ): boolean => serializeAppState(appState) !== base.appState;
+
+export const matchesScene = (
+  base: SceneBase | null,
+  scene: {
+    version: number;
+    elements: readonly any[];
+    appState: Record<string, any>;
+    files: Record<string, any>;
+  },
+): boolean =>
+  base !== null &&
+  base.version === scene.version &&
+  hasSameElements(base, scene.elements) &&
+  !hasAppStateChanged(base, scene.appState) &&
+  Object.keys(base.files).every((id) => Object.hasOwn(scene.files ?? {}, id));
 
 export const prepareScenePatch = (
   drawingId: string,

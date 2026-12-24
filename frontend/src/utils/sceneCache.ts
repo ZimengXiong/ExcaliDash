@@ -195,6 +195,7 @@ export const writeCachedScene = async (
   userId: string,
   drawingId: string,
   { version, ...content }: CachedScene,
+  replaceNewer = false,
 ): Promise<void> => {
   const generation = getAuthSessionGeneration();
   const payload = JSON.stringify(content);
@@ -210,7 +211,7 @@ export const writeCachedScene = async (
     const current = store.get([userId, drawingId]);
     current.onsuccess = () => {
       const stored = current.result as SceneRow | undefined;
-      if (stored && stored.version > version) return;
+      if (!replaceNewer && stored && stored.version > version) return;
       store.put({
         userId,
         drawingId,

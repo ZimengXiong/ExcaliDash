@@ -16,7 +16,7 @@ import {
   hasRenderableElements,
 } from "./shared";
 import { rebaseLibrary, resetLibrarySync } from "./librarySync";
-import { createSceneBase, type SceneBase } from "./sceneBase";
+import { createSceneBase, matchesScene, type SceneBase } from "./sceneBase";
 import type { SceneStore } from "./useSceneStore";
 import { classifyUploadError, getUploadBackoffMs } from "./uploadRetryPolicy";
 import type { CachedScene, StoredDraft } from "../../utils/sceneCache";
@@ -368,14 +368,13 @@ export const useEditorSceneLoader = ({
           ? data.files || {}
           : files;
         refs.currentDrawingVersion.current = data.version;
-        if (refs.sceneBase) {
-          refs.sceneBase.current = createSceneBase(
-            data.version,
-            data.elements,
-            data.appState,
-            data.files,
-          );
-        }
+        const serverBase = createSceneBase(
+          data.version,
+          data.elements,
+          data.appState,
+          data.files,
+        );
+        if (refs.sceneBase) refs.sceneBase.current = serverBase;
         refs.lastPersistedElements.current = merged.recovered
           ? data.elements
           : elements;
@@ -395,7 +394,7 @@ export const useEditorSceneLoader = ({
             files: withoutStoredSvgs(files),
             scrollToContent: true,
           });
-        } else if (shown.version !== data.version || merged.recovered) {
+        } else if (merged.recovered || !matchesScene(serverBase, shown)) {
           await replaceShownScene(
             { ...persistedAppState, ...styleAppState },
             files,
