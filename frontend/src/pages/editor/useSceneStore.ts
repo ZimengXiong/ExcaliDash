@@ -12,6 +12,7 @@ import {
   type SceneDraft,
   type StoredDraft,
 } from "../../utils/sceneCache";
+import { getAuthSessionGeneration } from "../../utils/authSession";
 import { uuidv4 } from "../../utils/uuid";
 import {
   diffElements,
@@ -98,10 +99,15 @@ const createSceneStore = (
   refs: SceneStoreRefs,
 ): SceneStore & { update: (state: SceneState) => void } => {
   const sessionId = uuidv4();
+  const sessionGeneration = getAuthSessionGeneration();
+  let forgotten = false;
   let state: SceneState | null = null;
   let claimedDrafts: StoredDraft[] = [];
   let draftTimer: number | null = null;
   let cacheTimer: number | null = null;
+
+  const canWrite = () =>
+    !forgotten && sessionGeneration === getAuthSessionGeneration();
 
   const isDirty = () =>
     refs.localSceneRevision.current !== refs.savedSceneRevision.current;
@@ -143,6 +149,7 @@ const createSceneStore = (
   const saveDraftNow = (leaving = false) => {
     if (draftTimer !== null) window.clearTimeout(draftTimer);
     draftTimer = null;
+    if (!canWrite()) return;
     const draft = captureDraft();
     if (!draft) return;
     const revision = refs.localSceneRevision.current;
@@ -156,6 +163,7 @@ const createSceneStore = (
   const cacheSceneNow = () => {
     if (cacheTimer !== null) window.clearTimeout(cacheTimer);
     cacheTimer = null;
+    if (!canWrite()) return;
     const base = refs.sceneBase.current;
     const editor = refs.excalidrawAPI.current;
     if (
@@ -195,7 +203,9 @@ const createSceneStore = (
       if (!recovered) discardClaimedDrafts();
     },
     cacheScene: (scene) =>
-      whenIdle(() => void writeCachedScene(userId, drawingId, scene, true)),
+      whenIdle(() => {
+        if (canWrite()) void writeCachedScene(userId, drawingId, scene, true);
+      }),
     cacheSceneSoon,
     saveDraftSoon,
     saveDraftNow,
@@ -205,7 +215,10 @@ const createSceneStore = (
       if (isDirty()) saveDraftSoon();
       else cacheSceneSoon();
     },
-    forget: () => void forgetCachedDrawing(userId, drawingId),
+    forget: () => {
+      forgotten = true;
+      void forgetCachedDrawing(userId, drawingId);
+    },
     close: () => {
       saveDraftNow();
       cacheSceneNow();

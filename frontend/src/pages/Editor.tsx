@@ -56,7 +56,7 @@ const ExcalidrawEditor: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
-  const { user, authEnabled } = useAuth();
+  const { user, authEnabled, loading: isAuthLoading } = useAuth();
   const [accessLevel, setAccessLevel] = useState<
     "none" | "view" | "edit" | "owner"
   >("none");
@@ -166,7 +166,7 @@ const ExcalidrawEditor: React.FC = () => {
   const sceneStore = useSceneStore({
     drawingId: id,
     drawingName,
-    userId: sceneCacheUserId(user, authEnabled),
+    userId: isAuthLoading ? null : sceneCacheUserId(user, authEnabled),
     canEdit,
     refs: sceneStoreRefs,
     resolveSafeSnapshot,
