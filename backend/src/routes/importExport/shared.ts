@@ -69,6 +69,13 @@ export const backupHistorySchema = z
   )
   .max(10000);
 
+/**
+ * Prisma rolls an interactive transaction back after 5 seconds by default. An
+ * import writes every drawing and history snapshot in one transaction, so it
+ * gets as long as proxy_read_timeout in frontend/nginx.conf.template.
+ */
+export const IMPORT_TRANSACTION_OPTIONS = { timeout: 5 * 60 * 1000 };
+
 export type RegisterImportExportDeps = {
   app: express.Express;
   prisma: PrismaClient;
