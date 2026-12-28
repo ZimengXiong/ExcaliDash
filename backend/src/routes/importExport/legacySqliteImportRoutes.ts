@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import {
+  IMPORT_TRANSACTION_OPTIONS,
   RegisterImportExportDeps,
   ImportValidationError,
   findFirstDuplicate,
@@ -520,7 +521,7 @@ export const registerLegacySqliteImportRoutes = (
                 idConflicts: drawingIdConflicts,
               },
             };
-          });
+          }, IMPORT_TRANSACTION_OPTIONS);
           return res.json({ success: true, ...result });
         } catch (error) {
           if (error instanceof ImportValidationError) {

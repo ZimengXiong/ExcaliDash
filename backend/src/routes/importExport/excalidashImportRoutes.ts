@@ -3,6 +3,7 @@ import path from "path";
 import JSZip from "jszip";
 import { randomUUID } from "crypto";
 import {
+  IMPORT_TRANSACTION_OPTIONS,
   RegisterImportExportDeps,
   ImportValidationError,
   assertSafeZipArchive,
@@ -624,7 +625,7 @@ export const registerExcalidashImportRoutes = (
                 idConflicts: drawingIdConflicts,
               },
             };
-          });
+          }, IMPORT_TRANSACTION_OPTIONS);
           return res.json({
             success: true,
             message: "Backup imported successfully",

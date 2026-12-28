@@ -40,6 +40,12 @@ vi.mock("../fileProcessing", async (importOriginal) => {
   return { ...actual, internDrawingFiles: vi.fn(actual.internDrawingFiles) };
 });
 
+vi.mock("../snapshots/snapshotCodec", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../snapshots/snapshotCodec")>();
+  return { ...actual, encodeSnapshotField: vi.fn(actual.encodeSnapshotField) };
+});
+
 const withoutRevision = (elements: Record<string, unknown>[]) =>
   elements.map(
     ({ version: _version, versionNonce: _nonce, updated: _updated, ...rest }) =>
@@ -726,6 +732,41 @@ describe("Import compatibility (legacy exports)", () => {
     });
     expect(JSON.parse(row!.elements)).toEqual(elements);
   });
+
+  it.each(["excalidash", "legacy"])(
+    "finishes a %s import that writes for more than 5 seconds",
+    async (format) => {
+      const id = "legacy-drawing-1";
+      const { version } = await seedDrawingBeforeInvalidImport(id);
+      const legacy = format === "legacy";
+      const upload = legacy
+        ? createLegacySqliteDb({
+            tableStyle: "prisma",
+            includeCollections: true,
+            includeMigrationsTable: false,
+            includeTrashDrawing: false,
+          })
+        : await downloadExport();
+      vi.mocked(encodeSnapshotField).mockImplementationOnce((value) => {
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5500);
+        return value;
+      });
+
+      const res = await agent
+        .post(legacy ? "/import/sqlite/legacy" : "/import/excalidash")
+        .set("User-Agent", userAgent)
+        .set(csrfHeaderName, csrfToken)
+        .attach(
+          legacy ? "db" : "archive",
+          upload,
+          legacy ? "legacy.db" : "backup.excalidash",
+        );
+
+      expect(res.status).toBe(200);
+      const drawing = await prisma.drawing.findUnique({ where: { id } });
+      expect(drawing!.version).toBe(version + 1);
+    },
+  );
 
   it("exports managed image references as portable inline data URLs", async () => {
     const imageBytes = Buffer.from("portable backup image");
