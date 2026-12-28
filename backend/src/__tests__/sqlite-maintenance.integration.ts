@@ -6,6 +6,7 @@ import {
   reclaimSqliteFreeSpace,
   type SqliteSpaceMetrics,
 } from "../db/sqliteMaintenance";
+import { PrismaClient } from "../generated/client";
 
 const Database = require("better-sqlite3") as any;
 const MB = 1024 * 1024;
@@ -36,10 +37,12 @@ const fillThenDelete = (db: any, megabytes: number) => {
 };
 
 const createClient = (db: any, beforeExecute?: () => Promise<void>) => ({
-  $queryRawUnsafe: async <T>(query: string): Promise<T> =>
-    db.pragma(query.replace(/^PRAGMA\s+/i, "")) as T,
+  $queryRawUnsafe: async <T>(query: string): Promise<T> => {
+    if (beforeExecute && query.includes("incremental_vacuum"))
+      await beforeExecute();
+    return db.pragma(query.replace(/^PRAGMA\s+/i, "")) as T;
+  },
   $executeRawUnsafe: async (query: string): Promise<number> => {
-    if (beforeExecute) await beforeExecute();
     db.exec(query);
     return 0;
   },
@@ -83,6 +86,25 @@ describe("SQLite free-space maintenance", () => {
       expect(db.pragma("auto_vacuum", { simple: true })).toBe(2);
     } finally {
       db.close();
+    }
+  });
+
+  it("returns free pages to the filesystem through Prisma", async () => {
+    const { db, databasePath } = createDatabase("vacuum-prisma", true);
+    fillThenDelete(db, 12);
+    db.close();
+    const databaseUrl = `file:${databasePath}`;
+    const prisma = new PrismaClient({
+      datasources: { db: { url: databaseUrl } },
+    });
+    try {
+      const result = await reclaimSqliteFreeSpace(prisma, databaseUrl);
+
+      expect(result?.mode).toBe("incremental");
+      expect(result?.before.freeBytes).toBeGreaterThan(8 * MB);
+      expect(result?.after.freePageCount).toBe(0);
+    } finally {
+      await prisma.$disconnect();
     }
   });
 

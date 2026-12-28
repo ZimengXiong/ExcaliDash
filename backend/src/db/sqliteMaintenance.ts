@@ -130,7 +130,7 @@ const reclaim = async (
   if (autoVacuum === AUTO_VACUUM_INCREMENTAL) {
     if (before.freeBytes < INCREMENTAL_MIN_FREE_BYTES) return null;
     const pages = Math.min(before.freePageCount, INCREMENTAL_PAGE_BUDGET);
-    await client.$executeRawUnsafe(`PRAGMA incremental_vacuum(${pages})`);
+    await client.$queryRawUnsafe(`PRAGMA incremental_vacuum(${pages})`);
     mode = "incremental";
   } else {
     const freeRatio = before.freePageCount / before.pageCount;
