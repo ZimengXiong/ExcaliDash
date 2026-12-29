@@ -273,6 +273,72 @@ export const normalizePreviewSvg = (
   return svg ? normalizeSvgElement(svg) : null;
 };
 
+const SVG_NON_DRAWABLE_TAGS = new Set([
+  "defs",
+  "metadata",
+  "style",
+  "title",
+  "desc",
+  "mask",
+  "clippath",
+]);
+
+const SVG_VECTOR_PRIMITIVE_SELECTOR =
+  "path, rect, circle, ellipse, line, polyline, polygon, text, foreignObject";
+
+const DARK_THEME_FILTER = "invert(93%) hue-rotate(180deg)";
+const RASTER_COUNTER_FILTER = "invert(100%) hue-rotate(180deg) saturate(1.25)";
+
+const topLevelSvgChild = (svg: Element, node: Element): Element | null => {
+  let current: Element | null = node;
+  while (current && current.parentElement !== svg) {
+    current = current.parentElement;
+  }
+  return current;
+};
+
+const isRasterOnlySubtree = (root: Element): boolean => {
+  const tag = root.tagName.toLowerCase();
+  if (tag === "image" || tag === "use") return true;
+  for (const primitive of root.querySelectorAll(
+    SVG_VECTOR_PRIMITIVE_SELECTOR,
+  )) {
+    if (!primitive.closest("mask, clipPath, defs")) return false;
+  }
+  return true;
+};
+
+/**
+ * Rewrites an Excalidraw dark-mode exported SVG so dark-mode inversion is
+ * applied only to non-raster layers instead of inverting the root `<svg>` and
+ * lossily counter-filtering embedded raster images.
+ */
+export const preserveRasterColorsInDarkSvg = (svg: Element): void => {
+  if (svg.getAttribute("filter") !== DARK_THEME_FILTER) return;
+
+  const rasterNodes = Array.from(svg.querySelectorAll("use, image")).filter(
+    (node) => node.getAttribute("filter") === RASTER_COUNTER_FILTER,
+  );
+  if (rasterNodes.length === 0) return;
+
+  const rasterTopLevels = new Set<Element>();
+  for (const node of rasterNodes) {
+    const topLevel = topLevelSvgChild(svg, node);
+    if (topLevel && isRasterOnlySubtree(topLevel)) {
+      node.removeAttribute("filter");
+      rasterTopLevels.add(topLevel);
+    }
+  }
+  if (rasterTopLevels.size === 0) return;
+
+  svg.removeAttribute("filter");
+  for (const child of Array.from(svg.children)) {
+    const tag = child.tagName.toLowerCase();
+    if (SVG_NON_DRAWABLE_TAGS.has(tag) || rasterTopLevels.has(child)) continue;
+    child.setAttribute("filter", DARK_THEME_FILTER);
+  }
+};
+
 export const normalizeSvgElement = (svg: Element): string => {
   if (!svg.hasAttribute("viewBox")) {
     const backgroundRect = svg.querySelector("rect[x='0'][y='0']");
@@ -324,14 +390,11 @@ export const normalizeSvgElement = (svg: Element): string => {
 
   // Match Excalidraw's SVG exporter, but let the app's theme own presentation.
   // Strip its known legacy export filters to avoid applying dark mode twice.
-  if (svg.getAttribute("filter") === "invert(93%) hue-rotate(180deg)") {
+  if (svg.getAttribute("filter") === DARK_THEME_FILTER) {
     svg.removeAttribute("filter");
   }
   for (const node of svg.querySelectorAll("use, image")) {
-    if (
-      node.getAttribute("filter") ===
-      "invert(100%) hue-rotate(180deg) saturate(1.25)"
-    )
+    if (node.getAttribute("filter") === RASTER_COUNTER_FILTER)
       node.removeAttribute("filter");
     const href =
       node.getAttribute("href") || node.getAttribute("xlink:href") || "";
@@ -340,7 +403,8 @@ export const normalizeSvgElement = (svg: Element): string => {
       node.tagName.toLowerCase() === "image"
         ? node
         : reference
-          ? (svg instanceof SVGSVGElement
+          ? (typeof SVGSVGElement !== "undefined" &&
+            svg instanceof SVGSVGElement
               ? svg.getElementById(reference)
               : svg.ownerDocument.getElementById(reference)
             )?.querySelector("image")
@@ -349,11 +413,16 @@ export const normalizeSvgElement = (svg: Element): string => {
       image?.getAttribute("href") || image?.getAttribute("xlink:href") || "";
     if (
       /^data:image\//i.test(source) &&
+      !/^data:image\/svg\+xml[;,]/i.test(source) &&
       !node.closest("defs") &&
       // A whole-scene raster thumbnail is themed like vector content.
       node.getAttribute("id") !== SCENE_RASTER_IMAGE_ID
     ) {
       node.setAttribute("data-preview-raster", "true");
+      const topLevel = topLevelSvgChild(svg, node);
+      if (topLevel && isRasterOnlySubtree(topLevel)) {
+        topLevel.setAttribute("data-preview-raster", "true");
+      }
     }
   }
 

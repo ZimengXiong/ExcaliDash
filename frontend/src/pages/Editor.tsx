@@ -36,6 +36,7 @@ import type { DefaultElementStyle } from "../utils/defaultElementStyle";
 import { freezeScene, useSceneStore } from "./editor/useSceneStore";
 import type { SceneBase } from "./editor/sceneBase";
 import { useKeyboardLayoutFix } from "./editor/useKeyboardLayoutFix";
+import { useDarkModeImageFix } from "./editor/useDarkModeImageFix";
 import { useKeepTextEditingOnWindowBlur } from "./editor/useKeepTextEditingOnWindowBlur";
 import { createCommittedScene } from "../utils/sync";
 import { DEFAULT_GRID_STEP } from "../components/GridStepSelector";
@@ -51,6 +52,7 @@ export const Editor: React.FC = () => {
 
 const ExcalidrawEditor: React.FC = () => {
   useKeyboardLayoutFix();
+  useDarkModeImageFix();
   useKeepTextEditingOnWindowBlur();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();

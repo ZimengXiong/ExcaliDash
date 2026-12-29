@@ -14,6 +14,7 @@ import type {
   BinaryFiles,
   ExcalidrawImperativeAPI,
 } from "@excalidraw/excalidraw/types";
+import { preserveRasterColorsInDarkSvg } from "../../../utils/previewSvg";
 
 /** Excalidraw's dark-mode export filter (THEME_FILTER, not exported). */
 export const DARK_THEME_FILTER = "invert(93%) hue-rotate(180deg)";
@@ -110,7 +111,7 @@ export const renderSlideSvg = async (
   const files = api.getFiles();
   const slideElements = getSlideExportElements(elements, frame);
   warnAboutMissingImages(frameId, slideElements, files);
-  return exportToSvg({
+  const svg = await exportToSvg({
     elements: slideElements,
     appState: {
       exportBackground: true,
@@ -122,6 +123,10 @@ export const renderSlideSvg = async (
     exportPadding: 0,
     ...(inlineFonts ? {} : { skipInliningFonts: true as const }),
   });
+  if (appState.theme === "dark") {
+    preserveRasterColorsInDarkSvg(svg);
+  }
+  return svg;
 };
 
 /**
