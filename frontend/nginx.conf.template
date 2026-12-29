@@ -28,7 +28,7 @@ http {
     keepalive_timeout 65;
     gzip on;
     gzip_vary on;
-    gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
+    gzip_types text/plain text/css application/json application/manifest+json application/javascript text/xml application/xml application/xml+rss text/javascript;
 
     client_max_body_size __CLIENT_MAX_BODY_SIZE__;
     large_client_header_buffers 4 16k;
@@ -106,6 +106,15 @@ http {
             add_header Cache-Control "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0" always;
             expires -1;
             try_files /index.html =404;
+        }
+
+        # Serve the web app manifest with its standard MIME type so browsers
+        # accept it under X-Content-Type-Options: nosniff, and allow revalidation.
+        location = /manifest.webmanifest {
+            default_type application/manifest+json;
+            add_header Cache-Control "no-cache" always;
+            add_header X-Content-Type-Options "nosniff" always;
+            try_files /manifest.webmanifest =404;
         }
 
         # Cache static assets

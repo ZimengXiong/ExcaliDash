@@ -180,6 +180,30 @@ describe("ThemeProvider", () => {
     expect(htmlClasses.has("dark")).toBe(true);
   });
 
+  it("only updates the SVG favicon link when raster fallback links are present", async () => {
+    const svgIcon = { href: "/favicon.svg" };
+    const pngIcon = { href: "/favicon-32x32.png" };
+    vi.stubGlobal("document", {
+      documentElement: {
+        classList: {
+          add: (name: string) => htmlClasses.add(name),
+          remove: (name: string) => htmlClasses.delete(name),
+        },
+      },
+      querySelector: (selector: string) => {
+        if (selector.includes("image/svg+xml")) return svgIcon;
+        if (selector.includes("icon")) return pngIcon;
+        return null;
+      },
+    });
+
+    darkScheme.matches = true;
+    await renderProvider();
+
+    expect(svgIcon.href).toBe("/favicon-dark.svg");
+    expect(pngIcon.href).toBe("/favicon-32x32.png");
+  });
+
   it("stops listening to the OS after unmount", async () => {
     const renderer = await renderProvider();
     const removeSpy = vi.spyOn(darkScheme, "removeEventListener");

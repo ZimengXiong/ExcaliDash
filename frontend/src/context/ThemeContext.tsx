@@ -63,7 +63,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     themePreference === "system" ? systemTheme : themePreference;
 
   useEffect(() => {
-    const link = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
+    const link = (document.querySelector(
+      "link[rel~='icon'][type='image/svg+xml']",
+    ) ?? document.querySelector("link[rel~='icon']")) as HTMLLinkElement | null;
     if (link) {
       link.href = theme === "dark" ? "/favicon-dark.svg" : "/favicon-light.svg";
     }
