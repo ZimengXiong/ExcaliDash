@@ -370,10 +370,30 @@ html.dark body {
   font-style: normal;
 }
 
-/* Same filters as Excalidraw: preserve hue and counter-filter raster images. */
-.dark .drawing-preview > svg {
+/* Invert non-raster preview layers directly in dark mode so embedded raster
+   images keep exact RGB colors without a lossy double filter. */
+.dark
+  .drawing-preview
+  > svg
+  > :not(defs):not(metadata):not(style):not(title):not(desc):not(mask):not(
+    clipPath
+  ):not([data-preview-raster="true"]) {
   filter: invert(93%) hue-rotate(180deg);
 }
-.dark .drawing-preview [data-preview-raster="true"] {
+/* Fallback for any hand-crafted SVG group mixing vectors and raster images. */
+.dark
+  .drawing-preview
+  > svg
+  > :not([data-preview-raster="true"])
+  [data-preview-raster="true"] {
   filter: invert(100%) hue-rotate(180deg) saturate(1.25);
+}
+
+/* When darkModeImageFix applies Excalidraw's dark-mode filter per element in
+   Canvas2D, disable the whole-canvas CSS filter on scene canvases (.static and
+   NewElementCanvas) so embedded raster images render with exact RGB colors. */
+html.excalidash-dark-canvas-filter
+  .excalidraw.theme--dark
+  canvas.excalidraw__canvas:not(.interactive) {
+  filter: none;
 }
