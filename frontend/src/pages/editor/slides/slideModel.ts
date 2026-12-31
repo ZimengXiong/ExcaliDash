@@ -154,6 +154,27 @@ export const getVisibleSlides = <F extends FrameLike>(
   slides: readonly Slide<F>[],
 ): Slide<F>[] => slides.filter((slide) => !slide.hidden);
 
+/**
+ * Slide to jump to from `currentId`, skipping hidden ones. Stays on the first
+ * or last slide at the ends; starts at the first one when there is no current
+ * slide. Null when every slide is hidden.
+ */
+export const getAdjacentSlideId = (
+  slides: readonly Slide[],
+  currentId: string | null,
+  step: 1 | -1,
+): string | null => {
+  const visible = getVisibleSlides(slides);
+  if (visible.length === 0) return null;
+  const current = slides.find((slide) => slide.frameId === currentId);
+  if (!current) return visible[0].frameId;
+  const target =
+    step === 1
+      ? visible.find((slide) => slide.index > current.index)
+      : visible.filter((slide) => slide.index < current.index).at(-1);
+  return (target ?? visible[step === 1 ? visible.length - 1 : 0]).frameId;
+};
+
 /** Moves one id within a list; out-of-range indexes return a copy unchanged. */
 export const moveItem = <T>(list: readonly T[], from: number, to: number) => {
   const next = [...list];

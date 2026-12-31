@@ -635,6 +635,7 @@ export const zhCN: LocaleMessages = {
   "slides.add": "添加幻灯片",
   "slides.empty": "还没有画框",
   "slides.emptyHint": "按 F 添加画框。",
+  "slides.jumpHint": "{keys} 切换幻灯片",
   "slides.untitled": "幻灯片 {n}",
   "slides.count": "共 {total} 张，显示 {visible} 张",
   "slides.hidden": "已隐藏",

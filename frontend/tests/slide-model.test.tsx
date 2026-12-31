@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   computeOrderPatches,
+  getAdjacentSlideId,
   getArrowLabelCenter,
   getApproxBounds,
   getFrameContent,
@@ -136,6 +137,29 @@ describe("getSlides", () => {
     expect(slides[0]).toMatchObject({ hidden: true, notes: "secret" });
     expect(slides[1]).toMatchObject({ hidden: false, notes: "" });
     expect(ids(getVisibleSlides(slides))).toEqual(["b"]);
+  });
+});
+
+describe("jumping between slides", () => {
+  const slides = getSlides([
+    frame("a", 0, 0, { order: 0 }),
+    frame("hidden", 400, 0, { order: 1, hidden: true }),
+    frame("b", 800, 0, { order: 2 }),
+  ]);
+
+  it("goes to the next or previous slide, skipping hidden ones", () => {
+    expect(getAdjacentSlideId(slides, "a", 1)).toBe("b");
+    expect(getAdjacentSlideId(slides, "b", -1)).toBe("a");
+    expect(getAdjacentSlideId(slides, "hidden", 1)).toBe("b");
+    expect(getAdjacentSlideId(slides, "hidden", -1)).toBe("a");
+  });
+
+  it("stays on the first and last slide, and starts at the first", () => {
+    expect(getAdjacentSlideId(slides, "a", -1)).toBe("a");
+    expect(getAdjacentSlideId(slides, "b", 1)).toBe("b");
+    expect(getAdjacentSlideId(slides, null, 1)).toBe("a");
+    expect(getAdjacentSlideId(slides, "deleted", -1)).toBe("a");
+    expect(getAdjacentSlideId([], null, 1)).toBeNull();
   });
 });
 

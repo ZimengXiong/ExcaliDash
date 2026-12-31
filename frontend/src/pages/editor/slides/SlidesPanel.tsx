@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { Sidebar } from "@excalidraw/excalidraw";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { Play, Plus, Presentation } from "lucide-react";
@@ -6,6 +6,7 @@ import clsx from "clsx";
 import { useLocale } from "../../../context/useLocale";
 import { ExportMenu } from "./ExportMenu";
 import { focusEditor, focusFrame } from "./focusFrame";
+import { SLIDE_SHORTCUT_KEYS, useSlideShortcuts } from "./useSlideShortcuts";
 import { startPresentation } from "./presenterStore";
 import { addSlide, deleteSlide, duplicateSlide } from "./sceneSlides";
 import { SlideCard } from "./SlideCard";
@@ -18,7 +19,7 @@ import {
 } from "./slideModel";
 import {
   applyFrameCustomData,
-  useSelectedFrameId,
+  useFrameSelection,
   useSlides,
 } from "./useSlides";
 import {
@@ -55,6 +56,11 @@ type SlidesSidebarProps = {
 
 export const SlidesSidebar: React.FC<SlidesSidebarProps> = (props) => {
   const { sidebarRef, docked, setDocked, ...width } = usePanelWidth();
+  // Kept here, not in the body, so it also works while the panel is closed.
+  const { api } = props;
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  useFrameSelection(api, setPickedId);
+  useSlideShortcuts(api, pickedId, setPickedId, width.getPanelWidth);
   return (
     <Sidebar
       name={SLIDES_SIDEBAR_NAME}
@@ -63,7 +69,12 @@ export const SlidesSidebar: React.FC<SlidesSidebarProps> = (props) => {
       docked={docked}
       onDock={setDocked}
     >
-      <SlidesPanelBody {...props} {...width} />
+      <SlidesPanelBody
+        {...props}
+        {...width}
+        pickedId={pickedId}
+        setPickedId={setPickedId}
+      />
     </Sidebar>
   );
 };
@@ -73,25 +84,28 @@ type PanelWidthControls = Pick<
   "width" | "setWidth" | "previewWidth" | "getPanelWidth"
 >;
 
-const SlidesPanelBody: React.FC<SlidesSidebarProps & PanelWidthControls> = ({
+type PickedSlide = {
+  pickedId: string | null;
+  setPickedId: (frameId: string | null) => void;
+};
+
+const SlidesPanelBody: React.FC<
+  SlidesSidebarProps & PanelWidthControls & PickedSlide
+> = ({
   api,
   canEdit,
   drawingName,
   getPanelWidth,
+  pickedId,
+  setPickedId,
   ...resize
 }) => {
   const { t } = useLocale();
   const { slides, contentKeys, renderKey } = useSlides(api);
-  const selectedFrameId = useSelectedFrameId(api);
-  const [pickedId, setPickedId] = useState<string | null>(selectedFrameId);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
   const [sideBySide, setSideBySide] = useState(false);
   const listRef = useRef<HTMLOListElement>(null);
-
-  useEffect(() => {
-    if (selectedFrameId) setPickedId(selectedFrameId);
-  }, [selectedFrameId]);
 
   const activeId = slides.some((slide) => slide.frameId === pickedId)
     ? pickedId
@@ -192,36 +206,43 @@ const SlidesPanelBody: React.FC<SlidesSidebarProps & PanelWidthControls> = ({
         </div>
       </Sidebar.Header>
       {slides.length > 0 ? (
-        <div className="relative z-10 flex gap-2 border-b-2 border-slate-200 px-4 pb-3.5 dark:border-neutral-700">
-          <button
-            type="button"
-            onClick={() => startPresentation()}
-            disabled={visibleCount === 0}
-            className="ui-button-primary h-10 min-w-0 flex-1 basis-0"
-          >
-            <Play size={14} fill="currentColor" className="shrink-0" />
-            <span className="truncate">{t("slides.present")}</span>
-          </button>
-          {canEdit ? (
+        <div className="relative z-10 border-b-2 border-slate-200 px-4 pb-3.5 dark:border-neutral-700">
+          <div className="flex gap-2">
             <button
               type="button"
-              onClick={() => api && goTo(addSlide(api, activeId))}
-              title={t("slides.add")}
-              aria-label={t("slides.add")}
-              className={clsx(
-                "ui-button-secondary h-10 shrink-0",
-                compact && "w-10 px-0",
-              )}
+              onClick={() => startPresentation()}
+              disabled={visibleCount === 0}
+              className="ui-button-primary h-10 min-w-0 flex-1 basis-0"
             >
-              <Plus size={16} strokeWidth={2.5} className="shrink-0" />
-              {compact ? null : t("slides.add")}
+              <Play size={14} fill="currentColor" className="shrink-0" />
+              <span className="truncate">{t("slides.present")}</span>
             </button>
+            {canEdit ? (
+              <button
+                type="button"
+                onClick={() => api && goTo(addSlide(api, activeId))}
+                title={t("slides.add")}
+                aria-label={t("slides.add")}
+                className={clsx(
+                  "ui-button-secondary h-10 shrink-0",
+                  compact && "w-10 px-0",
+                )}
+              >
+                <Plus size={16} strokeWidth={2.5} className="shrink-0" />
+                {compact ? null : t("slides.add")}
+              </button>
+            ) : null}
+            <ExportMenu
+              api={api}
+              drawingName={drawingName}
+              visibleCount={visibleCount}
+            />
+          </div>
+          {visibleCount > 1 ? (
+            <p className="mt-2.5 text-center text-xs font-medium text-slate-500 dark:text-neutral-400 [@media(hover:none)]:hidden">
+              {t("slides.jumpHint", { keys: SLIDE_SHORTCUT_KEYS })}
+            </p>
           ) : null}
-          <ExportMenu
-            api={api}
-            drawingName={drawingName}
-            visibleCount={visibleCount}
-          />
         </div>
       ) : (
         <div className="px-4">

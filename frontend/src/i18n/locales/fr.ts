@@ -723,6 +723,7 @@ export const fr: LocaleMessages = {
   "slides.add": "Ajouter",
   "slides.empty": "Aucun cadre",
   "slides.emptyHint": "Appuyez sur F pour ajouter un cadre.",
+  "slides.jumpHint": "{keys} pour changer de diapositive",
   "slides.untitled": "Diapositive {n}",
   "slides.count": "{visible} sur {total} affichées",
   "slides.hidden": "Masquée",

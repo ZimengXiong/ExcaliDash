@@ -19,6 +19,8 @@ Every frame in a drawing is a slide. ExcaliDash lists the frames in a **Slides**
 
 Frames you have not ordered yet are appended in reading order: top to bottom, then left to right. Select the target icon on a card to zoom the canvas to that frame. The panel can be docked so it stays open while you draw, and resized by dragging its left edge.
 
+Press <kbd>Alt</kbd>+<kbd>→</kbd> or <kbd>Alt</kbd>+<kbd>←</kbd> (<kbd>Option</kbd> on Mac) to move the canvas to the next or previous slide, in deck order and skipping slides left out of the deck. This works with the Slides panel open or closed. While a single shape connected to others by elbow arrows is selected, the same keys follow its arrows instead; press <kbd>Esc</kbd> to deselect it first.
+
 Slide order, the include toggle, and notes are stored on the frame elements themselves, so they follow the drawing through saves, version history, collaboration, and `.excalidraw` export and import.
 
 ## Present full screen

@@ -663,6 +663,7 @@ export const en = {
   "slides.add": "Add slide",
   "slides.empty": "No frames yet",
   "slides.emptyHint": "Press F to add a frame.",
+  "slides.jumpHint": "{keys} to move between slides",
   "slides.untitled": "Slide {n}",
   "slides.count": "{visible} of {total} in deck",
   "slides.hidden": "Hidden",

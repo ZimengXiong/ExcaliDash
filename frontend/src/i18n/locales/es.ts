@@ -702,6 +702,7 @@ export const es: LocaleMessages = {
   "slides.add": "Añadir",
   "slides.empty": "Aún no hay marcos",
   "slides.emptyHint": "Pulsa F para añadir un marco.",
+  "slides.jumpHint": "{keys} para cambiar de diapositiva",
   "slides.untitled": "Diapositiva {n}",
   "slides.count": "{visible} de {total} visibles",
   "slides.hidden": "Oculta",

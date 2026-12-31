@@ -684,6 +684,7 @@ export const ja: LocaleMessages = {
   "slides.add": "スライドを追加",
   "slides.empty": "フレームはまだありません",
   "slides.emptyHint": "F キーでフレームを追加。",
+  "slides.jumpHint": "{keys} でスライドを移動",
   "slides.untitled": "スライド {n}",
   "slides.count": "{total} 枚中 {visible} 枚を表示",
   "slides.hidden": "非表示",
