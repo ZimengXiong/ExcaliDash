@@ -5,6 +5,12 @@ import { getAdjacentSlideId, getSlides } from "./slideModel";
 
 const KEY_STEPS: Record<string, 1 | -1> = { ArrowRight: 1, ArrowLeft: -1 };
 
+const ALT_KEY = /Mac|iPod|iPhone|iPad/.test(navigator.platform)
+  ? "Option"
+  : "Alt";
+/** The shortcuts as shown to the user, named as on their keyboard. */
+export const SLIDE_SHORTCUT_KEYS = `${ALT_KEY}+← / ${ALT_KEY}+→`;
+
 /**
  * Alt+arrow in Excalidraw goes from a single selected shape to the shapes it
  * is connected to by elbow arrows; other arrows are not followed.

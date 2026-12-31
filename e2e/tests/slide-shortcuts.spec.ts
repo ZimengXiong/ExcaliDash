@@ -155,6 +155,9 @@ test.describe("Slide shortcuts", () => {
     await page.getByTitle("Slides", { exact: true }).click();
     const active = page.locator("[data-testid=slides-item][aria-current]");
     await expect(active).toContainText("two");
+    await expect(
+      page.getByText(/^(Alt|Option)\+← \/ \1\+→ to move between slides$/),
+    ).toBeVisible();
     await page.keyboard.press("Alt+ArrowLeft");
     await expect(active).toContainText("one");
     await expect.poll(inOne).toBe(true);

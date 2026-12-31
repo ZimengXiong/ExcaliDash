@@ -719,6 +719,7 @@ export const de: LocaleMessages = {
   "slides.add": "Neue Folie",
   "slides.empty": "Noch keine Rahmen",
   "slides.emptyHint": "F drücken, um einen Rahmen hinzuzufügen.",
+  "slides.jumpHint": "{keys}: zwischen Folien wechseln",
   "slides.untitled": "Folie {n}",
   "slides.count": "{visible} von {total} sichtbar",
   "slides.hidden": "Ausgeblendet",
