@@ -11,6 +11,8 @@ import {
 } from "./viewport";
 
 const DURATION_MS = 300;
+/** Slower, so an audience can follow where the canvas moves. */
+export const PRESENTING_DURATION_MS = 600;
 const easeInOut = (t: number) =>
   t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
@@ -28,6 +30,7 @@ export const focusFrame = (
   api: ExcalidrawImperativeAPI,
   frame: { x: number; y: number; width: number; height: number },
   panelWidth: number,
+  durationMs = DURATION_MS,
 ) => {
   cancelRunning?.();
   const appState = api.getAppState();
@@ -62,7 +65,7 @@ export const focusFrame = (
   let frameRequest = 0;
   const start = performance.now();
   const step = (now: number) => {
-    const t = Math.min(1, (now - start) / DURATION_MS);
+    const t = Math.min(1, (now - start) / durationMs);
     apply(t >= 1 ? to : interpolateViewport(from, to, viewport, easeInOut(t)));
     if (t < 1) frameRequest = requestAnimationFrame(step);
     else cancelRunning = null;
