@@ -701,6 +701,14 @@ export const useEditorPersistence = ({
             ),
             exportWithDarkMode: false,
             viewBackgroundColor: appState.viewBackgroundColor || "#ffffff",
+            // Zen mode hides these for this user; the thumbnail is shared.
+            frameRendering: {
+              enabled: true,
+              clip: true,
+              ...appState.frameRendering,
+              name: true,
+              outline: true,
+            },
           },
           files: currentFiles,
         },

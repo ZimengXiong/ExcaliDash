@@ -37,6 +37,7 @@ import { freezeScene, useSceneStore } from "./editor/useSceneStore";
 import type { SceneBase } from "./editor/sceneBase";
 import { useKeyboardLayoutFix } from "./editor/useKeyboardLayoutFix";
 import { useKeepTextEditingOnWindowBlur } from "./editor/useKeepTextEditingOnWindowBlur";
+import { useZenModeFrames } from "./editor/slides/useZenModeFrames";
 import { createCommittedScene } from "../utils/sync";
 import { DEFAULT_GRID_STEP } from "../components/GridStepSelector";
 import { sceneCacheUserId } from "../utils/sceneCache";
@@ -256,6 +257,7 @@ const ExcalidrawEditor: React.FC = () => {
   useEditorGridStep({ excalidrawAPI, isReady, gridStep });
   // State mirror of the Excalidraw API so the Slides panel re-renders when it is set.
   const [slidesAPI, setSlidesAPI] = useState<any>(null);
+  useZenModeFrames(slidesAPI);
   const handleSetExcalidrawAPI = useCallback(
     (excalidrawApi: any) => {
       setExcalidrawAPI(excalidrawApi);

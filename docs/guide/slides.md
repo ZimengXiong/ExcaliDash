@@ -39,6 +39,10 @@ Presentation clickers that send <kbd>Page Up</kbd> / <kbd>Page Down</kbd> work o
 
 <ThemeScreenshot light="/images/screenshots/slides-present-light.png" dark="/images/screenshots/slides-present.png" alt="Full-screen slide with the presentation toolbar" />
 
+## Present from the canvas in zen mode
+
+To present on a screen share while still moving around the drawing, turn on zen mode with <kbd>Alt</kbd>+<kbd>Z</kbd> (<kbd>Option</kbd>+<kbd>Z</kbd> on Mac). Along with its usual simplified controls, zen mode hides frame outlines and names; content is still cut off at the edge of its frame. Collaborators and the dashboard thumbnail still show them, but an image you export while zen mode is on does not. Press the shortcut again to bring them back.
+
 ## Presenter view
 
 Press <kbd>P</kbd> during a presentation, or select the presenter icon next to the full-screen toggle, to open the presenter view in a separate window. It shows the current and next slide, your speaker notes (with adjustable text size), an elapsed timer you can pause and restart, and the clock. Navigating in either window moves both.
