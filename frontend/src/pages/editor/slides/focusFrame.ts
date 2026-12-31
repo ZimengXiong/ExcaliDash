@@ -34,6 +34,13 @@ export const focusFrame = (
 ) => {
   cancelRunning?.();
   const appState = api.getAppState();
+  // As when panning by hand; the followed user would pull the view back.
+  if (appState.userToFollow) {
+    api.updateScene({
+      appState: { userToFollow: null },
+      captureUpdate: CaptureUpdateAction.NEVER,
+    });
+  }
   const viewport = { width: appState.width, height: appState.height };
   const to = fitBoundsInViewport(frame, viewport, {
     ...DEFAULT_FOCUS_INSETS,

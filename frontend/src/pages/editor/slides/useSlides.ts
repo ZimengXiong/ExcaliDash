@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { CaptureUpdateAction, newElementWith } from "@excalidraw/excalidraw";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import {
@@ -85,14 +85,28 @@ const getSelectedFrameId = (api: ExcalidrawImperativeAPI): string | null => {
   return frameIds.size === 1 ? [...frameIds][0] : null;
 };
 
-export const useSelectedFrameId = (api: ExcalidrawImperativeAPI | null) => {
-  const subscribe = useCallback(
-    (notify: () => void) => (api ? api.onChange(notify) : () => {}),
-    [api],
-  );
-  return useSyncExternalStore(subscribe, () =>
-    api ? getSelectedFrameId(api) : null,
-  );
+/**
+ * Calls `onSelect` with the frame of the selected elements whenever the
+ * selection changes, also from one element to another in the same frame.
+ */
+export const useFrameSelection = (
+  api: ExcalidrawImperativeAPI | null,
+  onSelect: (frameId: string) => void,
+) => {
+  useEffect(() => {
+    if (!api) return;
+    let previous = "";
+    const check = () => {
+      const frameId = getSelectedFrameId(api);
+      const ids = Object.keys(api.getAppState().selectedElementIds);
+      const selection = [frameId, ...ids].join();
+      if (selection === previous) return;
+      previous = selection;
+      if (frameId) onSelect(frameId);
+    };
+    check();
+    return api.onChange(check);
+  }, [api, onSelect]);
 };
 
 /**

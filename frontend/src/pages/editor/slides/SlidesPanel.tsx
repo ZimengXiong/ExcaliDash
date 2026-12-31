@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { Sidebar } from "@excalidraw/excalidraw";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { Play, Plus, Presentation } from "lucide-react";
@@ -6,6 +6,7 @@ import clsx from "clsx";
 import { useLocale } from "../../../context/useLocale";
 import { ExportMenu } from "./ExportMenu";
 import { focusEditor, focusFrame } from "./focusFrame";
+import { useSlideShortcuts } from "./useSlideShortcuts";
 import { startPresentation } from "./presenterStore";
 import { addSlide, deleteSlide, duplicateSlide } from "./sceneSlides";
 import { SlideCard } from "./SlideCard";
@@ -18,7 +19,7 @@ import {
 } from "./slideModel";
 import {
   applyFrameCustomData,
-  useSelectedFrameId,
+  useFrameSelection,
   useSlides,
 } from "./useSlides";
 import {
@@ -55,6 +56,11 @@ type SlidesSidebarProps = {
 
 export const SlidesSidebar: React.FC<SlidesSidebarProps> = (props) => {
   const { sidebarRef, docked, setDocked, ...width } = usePanelWidth();
+  // Kept here, not in the body, so it also works while the panel is closed.
+  const { api } = props;
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  useFrameSelection(api, setPickedId);
+  useSlideShortcuts(api, pickedId, setPickedId, width.getPanelWidth);
   return (
     <Sidebar
       name={SLIDES_SIDEBAR_NAME}
@@ -63,7 +69,12 @@ export const SlidesSidebar: React.FC<SlidesSidebarProps> = (props) => {
       docked={docked}
       onDock={setDocked}
     >
-      <SlidesPanelBody {...props} {...width} />
+      <SlidesPanelBody
+        {...props}
+        {...width}
+        pickedId={pickedId}
+        setPickedId={setPickedId}
+      />
     </Sidebar>
   );
 };
@@ -73,25 +84,28 @@ type PanelWidthControls = Pick<
   "width" | "setWidth" | "previewWidth" | "getPanelWidth"
 >;
 
-const SlidesPanelBody: React.FC<SlidesSidebarProps & PanelWidthControls> = ({
+type PickedSlide = {
+  pickedId: string | null;
+  setPickedId: (frameId: string | null) => void;
+};
+
+const SlidesPanelBody: React.FC<
+  SlidesSidebarProps & PanelWidthControls & PickedSlide
+> = ({
   api,
   canEdit,
   drawingName,
   getPanelWidth,
+  pickedId,
+  setPickedId,
   ...resize
 }) => {
   const { t } = useLocale();
   const { slides, contentKeys, renderKey } = useSlides(api);
-  const selectedFrameId = useSelectedFrameId(api);
-  const [pickedId, setPickedId] = useState<string | null>(selectedFrameId);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
   const [sideBySide, setSideBySide] = useState(false);
   const listRef = useRef<HTMLOListElement>(null);
-
-  useEffect(() => {
-    if (selectedFrameId) setPickedId(selectedFrameId);
-  }, [selectedFrameId]);
 
   const activeId = slides.some((slide) => slide.frameId === pickedId)
     ? pickedId
