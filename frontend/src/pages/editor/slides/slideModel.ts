@@ -253,27 +253,71 @@ export const getApproxBounds = (
   return [x1, y1, x2, y2];
 };
 
+type Rect = Pick<FrameLike, "x" | "y" | "width" | "height">;
+
+/**
+ * The areas of `frame` shared with frames nested in it or around it, by frame
+ * id. An element belongs to one frame at most, so with an overview frame and a
+ * detail frame inside it, one of them shows content owned by the other.
+ *
+ * Nested means more than half of the smaller frame is inside the larger one:
+ * a detail frame may stick out a little, while neighbours that happen to
+ * overlap at the edge stay separate slides.
+ */
+export const getNestedFrameAreas = (
+  elements: readonly (Rect & { id: string; type: string })[],
+  frame: Rect & { id: string },
+): Map<string, Rect> => {
+  const areas = new Map<string, Rect>();
+  for (const other of elements) {
+    if (other.type !== "frame" && other.type !== "magicframe") continue;
+    if (other.id === frame.id) continue;
+    const x = Math.max(frame.x, other.x);
+    const y = Math.max(frame.y, other.y);
+    const width = Math.min(frame.x + frame.width, other.x + other.width) - x;
+    const height = Math.min(frame.y + frame.height, other.y + other.height) - y;
+    if (width <= 0 || height <= 0) continue;
+    const smaller = Math.min(
+      frame.width * frame.height,
+      other.width * other.height,
+    );
+    if (width * height > smaller / 2) {
+      areas.set(other.id, { x, y, width, height });
+    }
+  }
+  return areas;
+};
+
 /**
  * Elements that may appear in a frame's export: its children, plus elements
- * that belong to no frame and overlap it (what Excalidraw's frame export
- * includes). Errs on including too much; used to decide when a thumbnail must
- * be re-rendered, while the export itself uses Excalidraw's exact test.
+ * overlapping it that belong to no frame or to a nested one. Errs on including
+ * too much; used to decide when a thumbnail must be re-rendered, while the
+ * export itself uses Excalidraw's exact test.
  */
 export const getFrameContent = <E extends ElementLike>(
   elements: readonly E[],
   frame: FrameLike,
 ): E[] => {
-  const fx2 = frame.x + frame.width;
-  const fy2 = frame.y + frame.height;
+  const nestedAreas = getNestedFrameAreas(
+    elements.filter((element) => element && !element.isDeleted),
+    frame,
+  );
   const included = new Set<string>();
   for (const element of elements) {
     if (!element || element.isDeleted || element.id === frame.id) continue;
-    if (element.frameId) {
-      if (element.frameId === frame.id) included.add(element.id);
+    if (element.frameId === frame.id) {
+      included.add(element.id);
       continue;
     }
+    const area = element.frameId ? nestedAreas.get(element.frameId) : frame;
+    if (!area) continue;
     const [x1, y1, x2, y2] = getApproxBounds(element);
-    if (x1 <= fx2 && x2 >= frame.x && y1 <= fy2 && y2 >= frame.y) {
+    if (
+      x1 <= area.x + area.width &&
+      x2 >= area.x &&
+      y1 <= area.y + area.height &&
+      y2 >= area.y
+    ) {
       included.add(element.id);
     }
   }
