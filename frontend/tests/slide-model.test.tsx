@@ -207,6 +207,40 @@ describe("frame content", () => {
     ]);
   });
 
+  it("includes overlapping content of frames nested in or around the frame", () => {
+    const outer = frame("outer", 0, 0, undefined, { width: 400, height: 400 });
+    // sticks out of the overview a little: still nested
+    const inner = frame("inner", 310, 10, undefined, {
+      width: 100,
+      height: 100,
+    });
+    // overlaps the overview's edge only: a separate slide
+    const beside = frame("beside", 390, 0, undefined, {
+      width: 400,
+      height: 400,
+    });
+    const elements = [
+      outer,
+      inner,
+      beside,
+      el("by-inner", 330, 30, { frameId: "inner" }),
+      el("by-outer", 350, 50, { frameId: "outer" }),
+      el("by-outer-elsewhere", 10, 300, { frameId: "outer" }),
+      el("by-beside", 380, 200, { frameId: "beside" }),
+    ];
+    const content = (f: Parameters<typeof getFrameContent>[1]) =>
+      getFrameContent(elements, f)
+        .filter((e) => e.type !== "frame")
+        .map((e) => e.id);
+    expect(content(outer)).toEqual([
+      "by-inner",
+      "by-outer",
+      "by-outer-elsewhere",
+    ]);
+    expect(content(inner)).toEqual(["by-inner", "by-outer"]);
+    expect(content(beside)).toEqual(["by-beside"]);
+  });
+
   it("keeps the label of an included arrow even when its saved position is elsewhere", () => {
     const arrow = el("arrow", 10, 10, { frameId: "f" });
     const staleLabel = {

@@ -9,7 +9,7 @@ import type {
   ExcalidrawFrameElement,
   NonDeletedExcalidrawElement,
 } from "@excalidraw/excalidraw/element/types";
-import { getArrowLabelCenter } from "./slideModel";
+import { getArrowLabelCenter, getNestedFrameAreas } from "./slideModel";
 import type {
   BinaryFiles,
   ExcalidrawImperativeAPI,
@@ -19,16 +19,17 @@ import type {
 export const DARK_THEME_FILTER = "invert(93%) hue-rotate(180deg)";
 
 /**
- * Elements rendered for a frame, in scene (z) order: the frame, every element
- * attached to it, unattached elements overlapping it (as Excalidraw's own
- * "export frame"), and the text label of any included container.
+ * Elements shown on a frame's slide, in scene (z) order: the frame, every
+ * element attached to it, unattached elements overlapping it (as Excalidraw's
+ * own "export frame"), elements of nested frames overlapping it, and the text
+ * label of any included container.
  *
  * Attached elements and labels are kept whatever their stored position:
  * Excalidraw places arrow labels from the arrow at render time, so a label's
  * saved x/y can be stale (e.g. after copying a frame) and fail the overlap
  * test, which made labels disappear from slides.
  */
-export const getSlideExportElements = (
+const getSlideElements = (
   elements: readonly NonDeletedExcalidrawElement[],
   frame: ExcalidrawFrameElement,
 ): NonDeletedExcalidrawElement[] => {
@@ -43,6 +44,16 @@ export const getSlideExportElements = (
   for (const element of elements) {
     if (element.frameId === frame.id) included.add(element.id);
   }
+  for (const [nestedId, area] of getNestedFrameAreas(elements, frame)) {
+    const owned = elements.filter((element) => element.frameId === nestedId);
+    for (const element of elementsOverlappingBBox({
+      elements: owned,
+      bounds: [area.x, area.y, area.x + area.width, area.y + area.height],
+      type: "overlap",
+    })) {
+      included.add(element.id);
+    }
+  }
   for (const element of elements) {
     if (
       element.type === "text" &&
@@ -56,6 +67,50 @@ export const getSlideExportElements = (
   return elements
     .filter((element) => included.has(element.id))
     .map((element) => withArrowLabelOnArrow(element, byId));
+};
+
+/**
+ * Elements to render for a frame. Excalidraw's export drops every element
+ * attached to another frame, which left the inner frame's area blank on an
+ * overview slide (or a detail slide blank when the overview owns the content).
+ * Those elements are returned as unattached copies, which it keeps. The copies
+ * are no longer clipped to their own frame, so only use them for rendering.
+ */
+const getSlideExportElements = (
+  elements: readonly NonDeletedExcalidrawElement[],
+  frame: ExcalidrawFrameElement,
+): NonDeletedExcalidrawElement[] =>
+  getSlideElements(elements, frame).map((element) =>
+    element.frameId && element.frameId !== frame.id
+      ? { ...element, frameId: null }
+      : element,
+  );
+
+/**
+ * Elements to copy when duplicating a slide: its content and the frames nested
+ * inside it with theirs, but no frame around or beside it. Content owned by
+ * such a frame is attached to the slide itself.
+ */
+export const getSlideCopyElements = (
+  elements: readonly NonDeletedExcalidrawElement[],
+  frame: ExcalidrawFrameElement,
+): NonDeletedExcalidrawElement[] => {
+  const nested = getNestedFrameAreas(elements, frame);
+  const area = frame.width * frame.height;
+  const isFrame = (element: NonDeletedExcalidrawElement) =>
+    element.type === "frame" || element.type === "magicframe";
+  const copied = getSlideElements(elements, frame).filter(
+    (element) =>
+      !isFrame(element) ||
+      element.id === frame.id ||
+      (nested.has(element.id) && element.width * element.height < area),
+  );
+  const frameIds = new Set(copied.filter(isFrame).map(({ id }) => id));
+  return copied.map((element) =>
+    element.frameId && !frameIds.has(element.frameId)
+      ? { ...element, frameId: frame.id }
+      : element,
+  );
 };
 
 /**

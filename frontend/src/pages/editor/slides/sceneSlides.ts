@@ -10,7 +10,7 @@ import type {
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { createDroppedId } from "../droppedImages";
 import { prepareSceneElementsForAppend } from "../droppedScenes";
-import { getSlideExportElements } from "./renderSlide";
+import { getSlideCopyElements } from "./renderSlide";
 import {
   findFreeSpot,
   getSlideDeletePatches,
@@ -98,17 +98,16 @@ export const duplicateSlide = (
   const frame = findFrame(api, frameId);
   if (!frame) return null;
   const page = new URL(window.location.href);
-  const copies = prepareSceneElementsForAppend(
-    getSlideExportElements(api.getSceneElements(), frame),
-    {
-      bounds: [frame.x, frame.y, frame.x + frame.width, frame.y + frame.height],
-      origin: findFreeSpot(api.getSceneElements(), frame),
-      createId: createDroppedId,
-      destination: page,
-      source: page.href,
-    },
-  ) as ExcalidrawElement[];
-  const copy = copies.find((element) => element.type === "frame");
+  const originals = getSlideCopyElements(api.getSceneElements(), frame);
+  const copies = prepareSceneElementsForAppend(originals, {
+    bounds: [frame.x, frame.y, frame.x + frame.width, frame.y + frame.height],
+    origin: findFreeSpot(api.getSceneElements(), frame),
+    createId: createDroppedId,
+    destination: page,
+    source: page.href,
+  }) as ExcalidrawElement[];
+  // Copies keep the order; there can be nested frames before the slide's own.
+  const copy = copies[originals.findIndex(({ id }) => id === frameId)];
   if (!copy) return null;
   insertSlideElements(api, copies, copy.id, frameId);
   return copy.id;
